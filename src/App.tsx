@@ -29,13 +29,6 @@ import {
   type SfxKey,
   type TheaterBranchId,
 } from "./utils/theaterSfx";
-import {
-  exportDeckAsPdf,
-  exportSlideAsPng,
-  exportStandaloneSvgElement,
-  renderSlideToSvgString,
-  triggerDownload,
-} from "./utils/figmaExport";
 
 type SlideProps = {
   active: boolean;
@@ -2703,9 +2696,6 @@ export default function App() {
   const [lightbox, setLightbox] = useState<LightboxItem | null>(null);
   const [armoryOpen, setArmoryOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [exportOpen, setExportOpen] = useState(false);
-  const [exportStatus, setExportStatus] = useState<string | null>(null);
-  const [exportBoardMode, setExportBoardMode] = useState<null | "svg" | "pdf">(null);
   const [scoreState, setScoreState] = useState<DeckScoreState>({
     playing: false,
     loading: false,
@@ -2718,8 +2708,6 @@ export default function App() {
   }, []);
 
   const stageRef = useRef<HTMLDivElement>(null);
-  const exportMenuRef = useRef<HTMLDivElement>(null);
-  const boardHostRef = useRef<HTMLDivElement>(null);
   const touchSwipeRef = useRef<{ x: number; y: number; ignore: boolean } | null>(null);
 
   const goTo = (index: number) => {
@@ -2775,25 +2763,10 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!exportOpen) return;
-    const onPointerDown = (event: MouseEvent) => {
-      if (exportMenuRef.current && !exportMenuRef.current.contains(event.target as Node)) {
-        setExportOpen(false);
-      }
-    };
-    window.addEventListener("mousedown", onPointerDown);
-    return () => window.removeEventListener("mousedown", onPointerDown);
-  }, [exportOpen]);
-
-  useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
       if (armoryOpen) return;
       if (lightbox) {
         if (event.key === "Escape") setLightbox(null);
-        return;
-      }
-      if (exportOpen && event.key === "Escape") {
-        setExportOpen(false);
         return;
       }
       if (["ArrowRight", "PageDown", " "].includes(event.key)) {
@@ -2809,158 +2782,9 @@ export default function App() {
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [current, lightbox, armoryOpen, exportOpen]);
-
-  const slideSlug = `${String(current + 1).padStart(2, "0")}-${slideNames[current]
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")}`;
-
-  const getActiveSlideEl = (): HTMLElement | null =>
-    stageRef.current?.querySelector(".slide") as HTMLElement | null;
-
-  const getActiveDiagramSvg = (): SVGSVGElement | null => {
-    const slideEl = getActiveSlideEl();
-    if (!slideEl) return null;
-    return (slideEl.querySelector(".coop-svg") ??
-      slideEl.querySelector(".file-photo svg")) as SVGSVGElement | null;
-  };
-
-  const handleExportCurrentSlideSvg = async () => {
-    const slideEl = getActiveSlideEl();
-    if (!slideEl || exportStatus) return;
-    setExportStatus("Exporting slide SVG...");
-    try {
-      await document.fonts?.ready;
-      const svg = await renderSlideToSvgString(slideEl);
-      triggerDownload(`ink-and-iron-slide-${slideSlug}.svg`, svg, "image/svg+xml;charset=utf-8");
-      setExportOpen(false);
-    } finally {
-      setExportStatus(null);
-    }
-  };
-
-  const handleExportCurrentSlidePng = async () => {
-    const slideEl = getActiveSlideEl();
-    if (!slideEl || exportStatus) return;
-    setExportStatus("Exporting 1080p PNG...");
-    try {
-      await document.fonts?.ready;
-      await exportSlideAsPng(slideEl, `ink-and-iron-slide-${slideSlug}.png`);
-      setExportOpen(false);
-    } finally {
-      setExportStatus(null);
-    }
-  };
-
-  const handleExportDiagramSvg = () => {
-    const svgEl = getActiveDiagramSvg();
-    if (!svgEl) return;
-    exportStandaloneSvgElement(svgEl, `ink-and-iron-diagram-${slideSlug}.svg`);
-    setExportOpen(false);
-  };
-
-  const handleExportFullDeckSvg = () => {
-    if (exportStatus) return;
-    setExportStatus("Building 10-slide Figma SVG...");
-    setExportBoardMode("svg");
-  };
-
-  const handleExportFullDeckPdf = () => {
-    if (exportStatus) return;
-    setExportStatus("Preparing 10-page PDF...");
-    setExportBoardMode("pdf");
-  };
-
-  useEffect(() => {
-    if (!exportBoardMode) return;
-    let cancelled = false;
-
-    const run = async () => {
-      try {
-        await document.fonts?.ready;
-        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-        const host = boardHostRef.current;
-        if (!host || cancelled) return;
-
-        const imgs = Array.from(host.querySelectorAll("img"));
-        await Promise.all(
-          imgs.map((img) => {
-            img.loading = "eager";
-            if (img.complete) return Promise.resolve();
-            return new Promise<void>((resolve) => {
-              img.addEventListener("load", () => resolve(), { once: true });
-              img.addEventListener("error", () => resolve(), { once: true });
-            });
-          })
-        );
-
-        const slideNodes = Array.from(
-          host.querySelectorAll(".export-slide-slot > .slide")
-        ) as HTMLElement[];
-
-        if (exportBoardMode === "pdf") {
-          await exportDeckAsPdf(
-            slideNodes,
-            "ink-and-iron-concept-deck.pdf",
-            (page, total) => {
-              if (!cancelled) {
-                setExportStatus(`Rendering PDF page ${page}/${total}...`);
-              }
-            }
-          );
-          if (!cancelled) setExportOpen(false);
-          return;
-        }
-
-        const gap = 100;
-        const pad = 100;
-        const labelH = 44;
-        const colW = 1920;
-        const rowH = 1080 + labelH;
-        const totalW = pad * 2 + colW * 2 + gap;
-        const totalH = pad * 2 + rowH * 5 + gap * 4;
-
-        const groups: string[] = [];
-        for (let i = 0; i < slideNodes.length; i++) {
-          if (cancelled) return;
-          const col = i % 2;
-          const row = Math.floor(i / 2);
-          const ox = pad + col * (colW + gap);
-          const oy = pad + row * (rowH + gap) + labelH;
-          const label = `SLIDE ${String(i + 1).padStart(2, "0")} · ${slideNames[i].toUpperCase()}`;
-          groups.push(
-            `<text x="${ox}" y="${oy - 14}" fill="#d6cba9" font-family="monospace" font-size="22" font-weight="700" letter-spacing="2">${label}</text>`
-          );
-          const slideGroup = await renderSlideToSvgString(slideNodes[i], {
-            standalone: false,
-            offsetX: ox,
-            offsetY: oy,
-          });
-          groups.push(slideGroup);
-        }
-
-        if (cancelled) return;
-        const fullSvg = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}">\n<rect x="0" y="0" width="${totalW}" height="${totalH}" fill="#0c0e0b" />\n${groups.join(
-          "\n"
-        )}\n</svg>`;
-        triggerDownload("ink-and-iron-all-slides-figma.svg", fullSvg, "image/svg+xml;charset=utf-8");
-        setExportOpen(false);
-      } finally {
-        if (!cancelled) {
-          setExportBoardMode(null);
-          setExportStatus(null);
-        }
-      }
-    };
-
-    run();
-    return () => {
-      cancelled = true;
-    };
-  }, [exportBoardMode]);
+  }, [current, lightbox, armoryOpen]);
 
   const CurrentSlide = slideComponents[current];
-  const hasDiagram = current === 7 || current === 8;
 
   return (
     <main className="deck-shell">
@@ -2997,69 +2821,6 @@ export default function App() {
                   : "PLAY MOH THEME"}
             </span>
           </button>
-          <div className="export-wrap" ref={exportMenuRef}>
-            <button
-              type="button"
-              className={`export-btn ${exportOpen ? "active" : ""}`}
-              aria-expanded={exportOpen}
-              aria-haspopup="menu"
-              onClick={() => setExportOpen((v) => !v)}
-            >
-              EXPORT DECK
-            </button>
-            {exportOpen && (
-              <div className="export-menu" role="menu" aria-label="Export deck options">
-                <button
-                  type="button"
-                  role="menuitem"
-                  disabled={Boolean(exportStatus)}
-                  onClick={handleExportFullDeckPdf}
-                >
-                  <b>Entire Deck (.pdf)</b>
-                  <span>Multi-page 16:9 presentation PDF (10 slides)</span>
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  disabled={Boolean(exportStatus)}
-                  onClick={handleExportFullDeckSvg}
-                >
-                  <b>All 10 Slides (.svg)</b>
-                  <span>Full 2×5 storyboard canvas for Figma</span>
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  disabled={Boolean(exportStatus)}
-                  onClick={handleExportCurrentSlideSvg}
-                >
-                  <b>Current Slide (.svg)</b>
-                  <span>Editable vectors, text &amp; embedded plates</span>
-                </button>
-                {hasDiagram && (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    disabled={Boolean(exportStatus)}
-                    onClick={handleExportDiagramSvg}
-                  >
-                    <b>Active Vector Diagram (.svg)</b>
-                    <span>Pure inline vector graphic only</span>
-                  </button>
-                )}
-                <button
-                  type="button"
-                  role="menuitem"
-                  disabled={Boolean(exportStatus)}
-                  onClick={handleExportCurrentSlidePng}
-                >
-                  <b>Current Slide (1080p .png)</b>
-                  <span>High-resolution slide image</span>
-                </button>
-                {exportStatus && <div className="export-status">{exportStatus}</div>}
-              </div>
-            )}
-          </div>
           <button
             type="button"
             className="fullscreen"
@@ -3084,16 +2845,6 @@ export default function App() {
           onOpenArmory={() => setArmoryOpen(true)}
         />
       </div>
-
-      {exportBoardMode && (
-        <div className="export-board-host" ref={boardHostRef} aria-hidden="true">
-          {slideComponents.map((SlideComp, i) => (
-            <div className="export-slide-slot" key={i}>
-              <SlideComp active />
-            </div>
-          ))}
-        </div>
-      )}
 
       <nav className="deck-nav" aria-label="Slide navigation">
         <button
