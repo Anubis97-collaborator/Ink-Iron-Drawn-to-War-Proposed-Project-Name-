@@ -1,0 +1,6 @@
+{
+  "name": "Ink & Iron — WWII Shooter Pitch Deck",
+  "description": "Concept pitch deck for a combined-arms WWII shooter anthology starring 1940s cartoon icons, inspired by Steven Spielberg's unmade Roger Rabbit: Toon Platoon.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
