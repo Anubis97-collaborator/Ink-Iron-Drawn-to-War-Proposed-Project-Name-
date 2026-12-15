@@ -1,3 +1,5 @@
+import { deckScore } from "./deckScore";
+
 export type NewsreelClipId = "eisenhower" | "roosevelt" | "correspondent";
 
 export interface NewsreelClip {
@@ -71,6 +73,7 @@ class NewsreelAudioEngine {
   }
 
   private emit(playingId: NewsreelClipId | null, statusText: string) {
+    deckScore.setDucked("newsreel", Boolean(playingId));
     this.listeners.forEach((cb) => cb({ playingId, statusText }));
   }
 

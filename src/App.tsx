@@ -1,11 +1,34 @@
 import { useEffect, useRef, useState } from "react";
-import { SlidersHorizontal, Square, Volume2 } from "lucide-react";
+import {
+  Crosshair,
+  Flame,
+  Gauge,
+  Music,
+  Radio,
+  SlidersHorizontal,
+  Square,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { ArmoryCustomizer3D } from "./components/ArmoryCustomizer3D";
+import { deckScore, type DeckScoreState } from "./utils/deckScore";
 import {
   NEWSREEL_CLIPS,
   newsreelAudio,
   type NewsreelClipId,
 } from "./utils/newsreelAudio";
+import {
+  CHARACTER_VOICES,
+  characterVoiceEngine,
+} from "./utils/characterVoice";
+import {
+  BRANCH_SFX_PRESETS,
+  makeSfxKey,
+  theaterSfx,
+  type SfxCategory,
+  type SfxKey,
+  type TheaterBranchId,
+} from "./utils/theaterSfx";
 import {
   exportDeckAsPdf,
   exportSlideAsPng,
@@ -304,7 +327,10 @@ function Slide02({ active, onInspect }: SlideProps) {
                     type="button"
                     aria-pressed={isPlaying}
                     className={`newsreel-btn ${isPlaying ? "is-playing" : ""}`}
-                    onClick={() => newsreelAudio.toggle(clip)}
+                    onClick={() => {
+                      theaterSfx.stopAll();
+                      newsreelAudio.toggle(clip);
+                    }}
                   >
                     {isPlaying ? (
                       <Square className="w-3 h-3 shrink-0" />
@@ -332,7 +358,19 @@ function Slide02({ active, onInspect }: SlideProps) {
   );
 }
 
+const SFX_CATEGORIES: Array<{
+  category: SfxCategory;
+  label: string;
+  Icon: typeof Crosshair;
+}> = [
+  { category: "gunfire", label: "GUNFIRE", Icon: Crosshair },
+  { category: "engine", label: "ENGINE", Icon: Gauge },
+  { category: "artillery", label: "ARTILLERY", Icon: Flame },
+  { category: "comms", label: "COMMS", Icon: Radio },
+];
+
 function RosterCard({
+  branchId,
   name,
   unit,
   copy,
@@ -341,8 +379,13 @@ function RosterCard({
   portraitAlt,
   insignia,
   insigniaAlt,
+  activeSfx,
+  activeVoiceId,
+  onToggleSfx,
+  onPlayVoice,
   onInspect,
 }: {
+  branchId: TheaterBranchId;
   name: string;
   unit: string;
   copy: string;
@@ -351,8 +394,16 @@ function RosterCard({
   portraitAlt: string;
   insignia: string;
   insigniaAlt: string;
+  activeSfx: Set<SfxKey>;
+  activeVoiceId: string | null;
+  onToggleSfx: (branchId: TheaterBranchId, category: SfxCategory) => void;
+  onPlayVoice: (branchId: string) => void;
   onInspect?: (item: LightboxItem) => void;
 }) {
+  const presets = BRANCH_SFX_PRESETS[branchId];
+  const voicePreset = CHARACTER_VOICES[branchId];
+  const isVoicePlaying = activeVoiceId === branchId;
+
   return (
     <div
       className="roster-card"
@@ -378,15 +429,121 @@ function RosterCard({
         <img src={portrait} alt={portraitAlt} loading="lazy" />
       </button>
       <div className="roster-info">
-        <h4>{name}</h4>
+        <div className="roster-info-top">
+          <h4>{name}</h4>
+          <button
+            type="button"
+            aria-pressed={isVoicePlaying}
+            className={`roster-voice-btn ${isVoicePlaying ? "is-playing" : ""}`}
+            onClick={() => onPlayVoice(branchId)}
+            title={`Play 1940s character voiceover (${voicePreset?.actor ?? "1940s Cast"})`}
+          >
+            <Volume2 className="roster-voice-icon" aria-hidden="true" />
+            <span>{isVoicePlaying ? "ON AIR" : "VOICE"}</span>
+            {isVoicePlaying && (
+              <span className="roster-sfx-eq" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+            )}
+          </button>
+        </div>
         <p>{copy}</p>
+        <div
+          className="roster-sfx-row"
+          role="group"
+          aria-label={`${unit} WWII combat sound effects`}
+        >
+          {SFX_CATEGORIES.map(({ category, label, Icon }) => {
+            const key = makeSfxKey(branchId, category);
+            const isPlaying = activeSfx.has(key);
+            const hw = presets[category].hardwareLabel;
+            return (
+              <button
+                key={category}
+                type="button"
+                aria-pressed={isPlaying}
+                title={`${hw} (${isPlaying ? "Click to stop" : "Click to toggle"})`}
+                className={`roster-sfx-btn ${isPlaying ? "is-playing" : ""}`}
+                onClick={() => onToggleSfx(branchId, category)}
+              >
+                <Icon className="roster-sfx-icon" aria-hidden="true" />
+                <span>{label}</span>
+                {isPlaying && (
+                  <span className="roster-sfx-eq" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
 }
 
-function Slide03({ onInspect }: SlideProps) {
+function Slide03({ active, onInspect }: SlideProps) {
   const base = import.meta.env.BASE_URL || "/";
+  const [activeSfx, setActiveSfx] = useState<Set<SfxKey>>(new Set());
+  const [activeLabels, setActiveLabels] = useState<string[]>([]);
+  const [activeVoiceId, setActiveVoiceId] = useState<string | null>(null);
+
+  useEffect(() => {
+    return theaterSfx.subscribe((keys, labels) => {
+      setActiveSfx(keys);
+      setActiveLabels(labels);
+    });
+  }, []);
+
+  useEffect(() => {
+    return characterVoiceEngine.subscribe((voiceId) => {
+      setActiveVoiceId(voiceId);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!active) {
+      theaterSfx.stopAll();
+      characterVoiceEngine.stop();
+    }
+  }, [active]);
+
+  useEffect(() => {
+    return () => {
+      theaterSfx.stopAll();
+      characterVoiceEngine.stop();
+    };
+  }, []);
+
+  const handleToggleSfx = (branchId: TheaterBranchId, category: SfxCategory) => {
+    newsreelAudio.stop();
+    characterVoiceEngine.stop();
+    theaterSfx.toggle(branchId, category);
+  };
+
+  const handlePlayVoice = (branchId: string) => {
+    newsreelAudio.stop();
+    theaterSfx.stopAll();
+    const preset = CHARACTER_VOICES[branchId];
+    if (preset) {
+      characterVoiceEngine.play(preset);
+    }
+  };
+
+  const handleToggleTheaterComms = (theater: "pacific" | "europe") => {
+    newsreelAudio.stop();
+    theaterSfx.toggleTheaterComms(theater);
+  };
+
+  const pacCommsActive =
+    activeSfx.has("1st_mar:comms") || activeSfx.has("usn:comms");
+  const etoCommsActive =
+    activeSfx.has("9th_inf:comms") || activeSfx.has("2nd_armd:comms");
+
   return (
     <article className="slide theater-slide">
       <header className="center-head">
@@ -394,6 +551,50 @@ function Slide03({ onInspect }: SlideProps) {
         <h2>
           TWO FRONTS. <em>TWO DISTINCT TONES.</em>
         </h2>
+        <div className="theater-sfx-bar" aria-live="polite">
+          <button
+            type="button"
+            aria-pressed={pacCommsActive}
+            className={`theater-comms-btn ${pacCommsActive ? "is-playing" : ""}`}
+            onClick={() => handleToggleTheaterComms("pacific")}
+            title="Toggle 1945 Pacific archival radio chatter & USMC beachhead combat shouts"
+          >
+            <Radio className="w-3 h-3 shrink-0" aria-hidden="true" />
+            <span>PACIFIC RADIO &amp; SHOUTS</span>
+          </button>
+          {activeSfx.size > 0 ? (
+            <>
+              <span className="theater-sfx-status is-active">
+                <Volume2 className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <b>{activeSfx.size} ACTIVE</b>
+                <small>{activeLabels.join(" · ")}</small>
+              </span>
+              <button
+                type="button"
+                className="theater-sfx-stop"
+                onClick={() => theaterSfx.stopAll()}
+              >
+                <VolumeX className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <span>SILENCE ALL</span>
+              </button>
+            </>
+          ) : (
+            <span className="theater-sfx-status">
+              <Volume2 className="w-3 h-3 shrink-0" aria-hidden="true" />
+              <span>ARCHIVAL FIELD AUDIO · GUNFIRE, ENGINES, ARTILLERY &amp; COMMS</span>
+            </span>
+          )}
+          <button
+            type="button"
+            aria-pressed={etoCommsActive}
+            className={`theater-comms-btn is-europe ${etoCommsActive ? "is-playing" : ""}`}
+            onClick={() => handleToggleTheaterComms("europe")}
+            title="Toggle 1944 Normandy archival combat shouts & field artillery commands"
+          >
+            <Radio className="w-3 h-3 shrink-0" aria-hidden="true" />
+            <span>ETO RADIO &amp; SHOUTS</span>
+          </button>
+        </div>
       </header>
       <div className="theater-columns">
         <section className="theater pacific">
@@ -412,6 +613,7 @@ function Slide03({ onInspect }: SlideProps) {
           </p>
           <div className="roster">
             <RosterCard
+              branchId="usn"
               accent="#c95436"
               unit="USN"
               name="Seaman Donald Duck"
@@ -420,9 +622,14 @@ function Slide03({ onInspect }: SlideProps) {
               portraitAlt="Archival portrait of Seaman Donald Duck in WWII U.S. Navy sailor uniform"
               insignia={`${base}assets/slide5/patch_pac_fleet.svg`}
               insigniaAlt="U.S. Pacific Fleet WWII insignia"
+              activeSfx={activeSfx}
+              activeVoiceId={activeVoiceId}
+              onToggleSfx={handleToggleSfx}
+              onPlayVoice={handlePlayVoice}
               onInspect={onInspect}
             />
             <RosterCard
+              branchId="cv6"
               accent="#c95436"
               unit="CV-6"
               name="Capt. Panchito Pistoles"
@@ -431,9 +638,14 @@ function Slide03({ onInspect }: SlideProps) {
               portraitAlt="Archival portrait of Capt. Panchito Pistoles in an F6F Hellcat cockpit aboard USS Enterprise CV-6"
               insignia={`${base}assets/slide5/patch_navy_wings.png`}
               insigniaAlt="U.S. Naval Aviator wings insignia"
+              activeSfx={activeSfx}
+              activeVoiceId={activeVoiceId}
+              onToggleSfx={handleToggleSfx}
+              onPlayVoice={handlePlayVoice}
               onInspect={onInspect}
             />
             <RosterCard
+              branchId="1st_mar"
               accent="#c95436"
               unit="1ST MAR"
               name="MSgt. Bugs Bunny"
@@ -442,6 +654,10 @@ function Slide03({ onInspect }: SlideProps) {
               portraitAlt="Archival combat portrait of MSgt. Bugs Bunny in P42 frogskin helmet at Peleliu"
               insignia={`${base}assets/slide5/patch_1st_marines.svg`}
               insigniaAlt="1st Marine Division Guadalcanal diamond insignia"
+              activeSfx={activeSfx}
+              activeVoiceId={activeVoiceId}
+              onToggleSfx={handleToggleSfx}
+              onPlayVoice={handlePlayVoice}
               onInspect={onInspect}
             />
           </div>
@@ -461,6 +677,7 @@ function Slide03({ onInspect }: SlideProps) {
           </p>
           <div className="roster">
             <RosterCard
+              branchId="9th_inf"
               accent="#c69d58"
               unit="9TH INF"
               name="Zé, Mickey, Mortimer & Daffy"
@@ -469,9 +686,14 @@ function Slide03({ onInspect }: SlideProps) {
               portraitAlt="Archival portrait of Pvt. José Carioca in 9th Infantry Division field uniform in Normandy"
               insignia={`${base}assets/slide5/patch_9th_id.svg`}
               insigniaAlt="9th Infantry Division WWII octofoil insignia"
+              activeSfx={activeSfx}
+              activeVoiceId={activeVoiceId}
+              onToggleSfx={handleToggleSfx}
+              onPlayVoice={handlePlayVoice}
               onInspect={onInspect}
             />
             <RosterCard
+              branchId="2nd_armd"
               accent="#c69d58"
               unit="2ND ARMD"
               name="Sgt. Goofy"
@@ -480,9 +702,14 @@ function Slide03({ onInspect }: SlideProps) {
               portraitAlt="1943 archival wartime frame of Goofy serving in WWII victory vehicle operations"
               insignia={`${base}assets/slide5/patch_2nd_armored.svg`}
               insigniaAlt="2nd Armored Division Hell on Wheels insignia"
+              activeSfx={activeSfx}
+              activeVoiceId={activeVoiceId}
+              onToggleSfx={handleToggleSfx}
+              onPlayVoice={handlePlayVoice}
               onInspect={onInspect}
             />
             <RosterCard
+              branchId="8th_af"
               accent="#c69d58"
               unit="8TH AF"
               name="Capt. Porky Pig"
@@ -491,6 +718,10 @@ function Slide03({ onInspect }: SlideProps) {
               portraitAlt="Archival portrait of Capt. Porky Pig beside a P-47 Thunderbolt in the Eighth Air Force"
               insignia={`${base}assets/slide5/patch_8th_af.png`}
               insigniaAlt="U.S. Eighth Air Force WWII shoulder patch"
+              activeSfx={activeSfx}
+              activeVoiceId={activeVoiceId}
+              onToggleSfx={handleToggleSfx}
+              onPlayVoice={handlePlayVoice}
               onInspect={onInspect}
             />
           </div>
@@ -1085,8 +1316,19 @@ function Slide05({ onInspect }: SlideProps) {
           </div>
         </div>
         <div className="unit-timelines">
-          {visibleRows.map((row) => (
-            <div className="unit-row" key={row.unit}>
+          {visibleRows.map((row, rowIdx) => {
+            const isActiveUnit = selectedMilestone?.unit === row.unit;
+            const glowId = `rail-glow-${activeTheater}-${rowIdx}`;
+            const beamGradId = `rail-beam-${activeTheater}-${rowIdx}`;
+            const baseStroke = activeTheater === "pacific" ? "#5d4c42" : "#5e5742";
+            const accentStroke = activeTheater === "pacific" ? "#df6848" : "#d8ab54";
+            const coreStroke = activeTheater === "pacific" ? "#ffd2b3" : "#fff0c4";
+
+            return (
+            <div
+              className={`unit-row ${isActiveUnit ? "is-active-row" : ""}`}
+              key={row.unit}
+            >
               <div className="unit-label">
                 <div className="unit-insignia" title={`${row.unit} WWII Insignia`}>
                   <img src={row.insignia} alt={row.insigniaAlt} loading="lazy" />
@@ -1105,10 +1347,64 @@ function Slide05({ onInspect }: SlideProps) {
                   <span />
                 </div>
                 <div
-                  className="unit-rail"
+                  className={`unit-rail ${isActiveUnit ? "is-active" : ""}`}
                   style={{ gridColumn: `${row.trackStart} / ${row.trackEnd + 1}` }}
                   aria-hidden="true"
-                />
+                >
+                  <svg
+                    className="unit-rail-svg"
+                    viewBox="0 0 1000 14"
+                    preserveAspectRatio="none"
+                  >
+                    <defs>
+                      <filter id={glowId} x="-8%" y="-120%" width="116%" height="340%">
+                        <feGaussianBlur stdDeviation="2.1" result="blur" />
+                        <feMerge>
+                          <feMergeNode in="blur" />
+                          <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                      </filter>
+                      <linearGradient id={beamGradId} x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stopColor={accentStroke} stopOpacity="0.15" />
+                        <stop offset="50%" stopColor={coreStroke} stopOpacity="1" />
+                        <stop offset="100%" stopColor={accentStroke} stopOpacity="0.25" />
+                      </linearGradient>
+                    </defs>
+                    <line
+                      x1="0"
+                      y1="7"
+                      x2="1000"
+                      y2="7"
+                      stroke={baseStroke}
+                      strokeWidth="2"
+                      strokeOpacity="0.85"
+                    />
+                    <line
+                      className="unit-rail-halo"
+                      x1="0"
+                      y1="7"
+                      x2="1000"
+                      y2="7"
+                      stroke={accentStroke}
+                      strokeWidth={isActiveUnit ? "3.2" : "2"}
+                      strokeOpacity={isActiveUnit ? "0.48" : "0.18"}
+                      filter={`url(#${glowId})`}
+                    />
+                    <line
+                      className="unit-rail-pulse"
+                      x1="0"
+                      y1="7"
+                      x2="1000"
+                      y2="7"
+                      stroke={`url(#${beamGradId})`}
+                      strokeWidth={isActiveUnit ? "2.4" : "1.8"}
+                      strokeLinecap="round"
+                      strokeDasharray="190 810"
+                      strokeOpacity={isActiveUnit ? "0.95" : "0.35"}
+                      filter={`url(#${glowId})`}
+                    />
+                  </svg>
+                </div>
                 {row.milestones.map((m, i) => {
                   const key = `${row.unit}::${m.year}`;
                   const isSelected = selectedKey === key;
@@ -1138,7 +1434,8 @@ function Slide05({ onInspect }: SlideProps) {
                 })}
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
       <div className="progression-note">
@@ -2409,6 +2706,16 @@ export default function App() {
   const [exportOpen, setExportOpen] = useState(false);
   const [exportStatus, setExportStatus] = useState<string | null>(null);
   const [exportBoardMode, setExportBoardMode] = useState<null | "svg" | "pdf">(null);
+  const [scoreState, setScoreState] = useState<DeckScoreState>({
+    playing: false,
+    loading: false,
+    ducked: false,
+    timecode: "0:00",
+  });
+
+  useEffect(() => {
+    return deckScore.subscribe(setScoreState);
+  }, []);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const exportMenuRef = useRef<HTMLDivElement>(null);
@@ -2668,6 +2975,28 @@ export default function App() {
           <span>CAMPAIGN PITCH</span>
         </div>
         <div className="topbar-actions">
+          <button
+            type="button"
+            aria-pressed={scoreState.playing}
+            className={`score-btn ${scoreState.playing ? "is-playing" : ""} ${
+              scoreState.loading ? "is-loading" : ""
+            }`}
+            onClick={() => deckScore.toggle()}
+            title="Play or pause Medal of Honor Main Theme across the pitch deck"
+          >
+            {scoreState.playing ? (
+              <Square className="w-3 h-3 shrink-0" aria-hidden="true" />
+            ) : (
+              <Music className="w-3 h-3 shrink-0" aria-hidden="true" />
+            )}
+            <span>
+              {scoreState.loading
+                ? "LOADING THEME..."
+                : scoreState.playing
+                  ? `MOH THEME · ${scoreState.timecode}`
+                  : "PLAY MOH THEME"}
+            </span>
+          </button>
           <div className="export-wrap" ref={exportMenuRef}>
             <button
               type="button"
