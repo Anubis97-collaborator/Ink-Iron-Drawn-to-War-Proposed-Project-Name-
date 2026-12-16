@@ -9,76 +9,96 @@ export interface CharacterVoicePreset {
   actor: string;
   quote: string;
   badge: string;
-  voiceParams: {
-    pitch: number;
-    rate: number;
-    barkType: "duck" | "mariachi" | "carrot" | "radio" | "goofy" | "porky";
-  };
+  voiceUrl: string;
 }
+
+const BASE_URL =
+  typeof import.meta !== "undefined" && import.meta.env?.BASE_URL
+    ? import.meta.env.BASE_URL
+    : "/";
+const VOICES_DIR = `${BASE_URL}assets/audio/voices`;
 
 export const CHARACTER_VOICES: Record<string, CharacterVoicePreset> = {
   usn: {
     id: "usn",
     branchId: "usn",
     name: "Seaman Donald Duck",
-    actor: "Clarence E. Nash (1941–1945)",
-    quote: "Aw phooey! Battle stations on deck! Those Zeroes are dropping torpedoes right down the stack!",
+    actor: "Clarence E. Nash Profile (1941–1945)",
+    quote:
+      "Aw, phooey! Battle stations on deck, ya knuckleheads! Those Zeroes are droppin' torpedoes right down the smokestack! Doggone it, man the guns!",
     badge: "USN DECK CALL",
-    voiceParams: { pitch: 2.0, rate: 1.25, barkType: "duck" },
+    voiceUrl: `${VOICES_DIR}/usn.mp3`,
   },
   cv6: {
     id: "cv6",
     branchId: "cv6",
     name: "Capt. Panchito Pistoles",
-    actor: "José Oliveira / Joaquin Garay",
-    quote: "Aye, caramba! Swing down from the sun, amigos! Let 'em taste our six .50-cals over Leyte Gulf!",
+    actor: "José Oliveira / Joaquin Garay Profile",
+    quote:
+      "Ay-ay-ay-ay! ¡Caramba, amigos! Swing down out of the sun! Let 'em taste our fifty-caliber guns over Leyte Gulf! Yee-haw!",
     badge: "CARRIER WING",
-    voiceParams: { pitch: 1.4, rate: 1.15, barkType: "mariachi" },
+    voiceUrl: `${VOICES_DIR}/cv6.mp3`,
   },
   "1st_mar": {
     id: "1st_mar",
     branchId: "1st_mar",
     name: "MSgt. Bugs Bunny",
-    actor: "Mel Blanc (USMC Frogskin Grunt)",
-    quote: "Ain't I a stinker? Hey Mac, tell Tojo we brought fresh carrots for Shuri Castle!",
+    actor: "Mel Blanc Profile (USMC Frogskin)",
+    quote:
+      "Nyeaaah, what's up, Mac? Tell Tojo we brought fresh carrots straight to Shuri Castle! Heh-heh, ain't I a stinker?",
     badge: "POINT MAN",
-    voiceParams: { pitch: 1.1, rate: 1.1, barkType: "carrot" },
+    voiceUrl: `${VOICES_DIR}/1st_mar.mp3`,
   },
   "9th_inf": {
     id: "9th_inf",
     branchId: "9th_inf",
     name: "Zé, Mickey, Mortimer & Daffy",
-    actor: "Mel Blanc & Multi-Cast Squad",
-    quote: "Th-th-that's enemy armor at the crossroads! Pour in the BAR crossfire and get that 105mm howling!",
+    actor: "José Oliveira & Mel Blanc Squad Profile",
+    quote:
+      "Ei, amigos! Enemy armor at the crossroads—keep low! / Gosh, fellas! Pour in that B-A-R crossfire! / You're despicable! Get that 105mm howlin', boys!",
     badge: "SQUAD COMMS",
-    voiceParams: { pitch: 0.85, rate: 0.95, barkType: "radio" },
+    voiceUrl: `${VOICES_DIR}/9th_inf.mp3`,
   },
   "2nd_armd": {
     id: "2nd_armd",
     branchId: "2nd_armd",
     name: "Sgt. Goofy",
-    actor: "Pinto Colvig (Hell on Wheels Armor)",
-    quote: "Ah-hyuk! Full throttle through the hedgerow, boys! Patton’s Thunder Run ain't stopping for nobody!",
+    actor: "Pinto Colvig Profile (Hell on Wheels)",
+    quote:
+      "Ah-hyuk! Gawrsh, boys! Full throttle right through that hedgerow! Patton's Thunder Run ain't stoppin' for nobody!",
     badge: "ARMORED SPEARHEAD",
-    voiceParams: { pitch: 1.6, rate: 0.9, barkType: "goofy" },
+    voiceUrl: `${VOICES_DIR}/2nd_armd.mp3`,
   },
   "8th_af": {
     id: "8th_af",
     branchId: "8th_af",
     name: "Capt. Porky Pig",
-    actor: "Mel Blanc (8th Air Force Fighter Escort)",
-    quote: "B-b-b-bogies at twelve o'clock high! Dive-bomb the freight yards and clear the skies over Berlin!",
+    actor: "Mel Blanc Profile (8th Air Force)",
+    quote:
+      "B-b-b-bogies at twelve o'clock high! Everybody dive-bomb the freight yards and clear the skies over Berlin!",
     badge: "ESCORT SWEEP",
-    voiceParams: { pitch: 1.0, rate: 0.88, barkType: "porky" },
+    voiceUrl: `${VOICES_DIR}/8th_af.mp3`,
   },
 };
+
+export function getCharacterVoicePreset(branchId: string): CharacterVoicePreset | undefined {
+  return CHARACTER_VOICES[branchId];
+}
+
+export function listCharacterVoiceIds(): string[] {
+  return Object.keys(CHARACTER_VOICES);
+}
 
 type VoiceListener = (activeId: string | null) => void;
 
 class CharacterVoiceEngine {
   private activeId: string | null = null;
+  private audioEl: HTMLAudioElement | null = null;
   private listeners = new Set<VoiceListener>();
-  private audioCtx: AudioContext | null = null;
+
+  getActiveId(): string | null {
+    return this.activeId;
+  }
 
   subscribe(cb: VoiceListener): () => void {
     this.listeners.add(cb);
@@ -92,119 +112,23 @@ class CharacterVoiceEngine {
     this.listeners.forEach((cb) => cb(this.activeId));
   }
 
-  private getAudioContext(): AudioContext {
-    if (!this.audioCtx) {
-      const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      this.audioCtx = new AudioContextClass();
-    }
-    if (this.audioCtx.state === "suspended") {
-      this.audioCtx.resume();
-    }
-    return this.audioCtx;
-  }
-
-  private playBark(barkType: CharacterVoicePreset["voiceParams"]["barkType"]) {
-    try {
-      const ctx = this.getAudioContext();
-      const now = ctx.currentTime;
-
-      if (barkType === "duck") {
-        // Donald Duck staccato quack (Clarence E. Nash)
-        [0, 0.15, 0.3].forEach((offset, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(320 + idx * 40, now + offset);
-          osc.frequency.exponentialRampToValueAtTime(180, now + offset + 0.1);
-          gain.gain.setValueAtTime(0.3, now + offset);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + offset + 0.12);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + offset);
-          osc.stop(now + offset + 0.12);
-        });
-      } else if (barkType === "mariachi") {
-        // Panchito trumpet flourish
-        [0, 0.12, 0.24, 0.36].forEach((offset, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "triangle";
-          const freqs = [440, 554, 659, 880];
-          osc.frequency.setValueAtTime(freqs[idx] || 440, now + offset);
-          gain.gain.setValueAtTime(0.25, now + offset);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + offset + 0.1);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + offset);
-          osc.stop(now + offset + 0.1);
-        });
-      } else if (barkType === "carrot") {
-        // Bugs Bunny carrot crunch / pop
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(600, now);
-        osc.frequency.exponentialRampToValueAtTime(120, now + 0.15);
-        gain.gain.setValueAtTime(0.35, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.15);
-      } else if (barkType === "radio") {
-        // Military radio squawk
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "square";
-        osc.frequency.setValueAtTime(1200, now);
-        osc.frequency.setValueAtTime(800, now + 0.05);
-        gain.gain.setValueAtTime(0.2, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.15);
-      } else if (barkType === "goofy") {
-        // Goofy ah-hyuk holler
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(250, now);
-        osc.frequency.exponentialRampToValueAtTime(600, now + 0.2);
-        osc.frequency.exponentialRampToValueAtTime(300, now + 0.4);
-        gain.gain.setValueAtTime(0.3, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.45);
-      } else if (barkType === "porky") {
-        // Porky stutter pop
-        [0, 0.1, 0.2].forEach((offset) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(350, now + offset);
-          gain.gain.setValueAtTime(0.25, now + offset);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + offset + 0.08);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + offset);
-          osc.stop(now + offset + 0.08);
-        });
-      }
-    } catch {
-      // AudioContext policy
-    }
-  }
-
   stop() {
+    const hadActive = this.activeId !== null || this.audioEl !== null;
     this.activeId = null;
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
+    if (this.audioEl) {
+      try {
+        this.audioEl.pause();
+        this.audioEl.removeAttribute("src");
+        this.audioEl.load();
+      } catch {
+        // ignore teardown errors
+      }
+      this.audioEl = null;
     }
     deckScore.setDucked("character-voice", false);
-    this.emit();
+    if (hadActive) {
+      this.emit();
+    }
   }
 
   play(preset: CharacterVoicePreset) {
@@ -221,50 +145,32 @@ class CharacterVoiceEngine {
     newsreelAudio.stop();
     deckScore.setDucked("character-voice", true);
 
-    // Play iconic character bark first
-    this.playBark(preset.voiceParams.barkType);
-
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(preset.quote);
-      utterance.pitch = preset.voiceParams.pitch;
-      utterance.rate = preset.voiceParams.rate;
-      utterance.volume = 1.0;
-
-      const voices = window.speechSynthesis.getVoices();
-      const englishVoice =
-        voices.find((v) => v.lang.startsWith("en-US") || v.lang.startsWith("en-GB")) ||
-        voices[0];
-      if (englishVoice) {
-        utterance.voice = englishVoice;
-      }
-
-      utterance.onend = () => {
-        if (this.activeId === preset.id) {
-          this.stop();
-        }
-      };
-
-      utterance.onerror = () => {
-        if (this.activeId === preset.id) {
-          this.stop();
-        }
-      };
-
-      // Slight delay after bark before speech
-      setTimeout(() => {
-        if (this.activeId === preset.id) {
-          window.speechSynthesis.speak(utterance);
-        }
-      }, 400);
-    } else {
-      // Fallback timer if speech synthesis not supported
-      setTimeout(() => {
-        if (this.activeId === preset.id) {
-          this.stop();
-        }
-      }, 4000);
+    if (typeof Audio === "undefined") {
+      return;
     }
+
+    const audio = new Audio(preset.voiceUrl);
+    audio.preload = "auto";
+    audio.volume = 0.96;
+    this.audioEl = audio;
+
+    audio.addEventListener("ended", () => {
+      if (this.activeId === preset.id) {
+        this.stop();
+      }
+    });
+
+    audio.addEventListener("error", () => {
+      if (this.activeId === preset.id) {
+        this.stop();
+      }
+    });
+
+    audio.play().catch(() => {
+      if (this.activeId === preset.id) {
+        this.stop();
+      }
+    });
   }
 }
 

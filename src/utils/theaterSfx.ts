@@ -21,7 +21,7 @@ export interface SfxPreset {
   gain: number;
 }
 
-const BASE_URL = import.meta.env.BASE_URL || "/";
+const BASE_URL = import.meta.env?.BASE_URL || "/";
 const SFX_DIR = `${BASE_URL}assets/audio/sfx`;
 
 export const BRANCH_SFX_PRESETS: Record<TheaterBranchId, Record<SfxCategory, SfxPreset>> = {

@@ -529,6 +529,7 @@ function Slide03({ active, onInspect }: SlideProps) {
 
   const handleToggleTheaterComms = (theater: "pacific" | "europe") => {
     newsreelAudio.stop();
+    characterVoiceEngine.stop();
     theaterSfx.toggleTheaterComms(theater);
   };
 
@@ -536,6 +537,7 @@ function Slide03({ active, onInspect }: SlideProps) {
     activeSfx.has("1st_mar:comms") || activeSfx.has("usn:comms");
   const etoCommsActive =
     activeSfx.has("9th_inf:comms") || activeSfx.has("2nd_armd:comms");
+  const activeVoicePreset = activeVoiceId ? CHARACTER_VOICES[activeVoiceId] : undefined;
 
   return (
     <article className="slide theater-slide">
@@ -555,7 +557,25 @@ function Slide03({ active, onInspect }: SlideProps) {
             <Radio className="w-3 h-3 shrink-0" aria-hidden="true" />
             <span>PACIFIC RADIO &amp; SHOUTS</span>
           </button>
-          {activeSfx.size > 0 ? (
+          {activeVoicePreset ? (
+            <>
+              <span className="theater-sfx-status is-active">
+                <Volume2 className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <b>{activeVoicePreset.name.toUpperCase()}</b>
+                <small>
+                  {activeVoicePreset.actor} · “{activeVoicePreset.quote}”
+                </small>
+              </span>
+              <button
+                type="button"
+                className="theater-sfx-stop"
+                onClick={() => characterVoiceEngine.stop()}
+              >
+                <VolumeX className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <span>SILENCE</span>
+              </button>
+            </>
+          ) : activeSfx.size > 0 ? (
             <>
               <span className="theater-sfx-status is-active">
                 <Volume2 className="w-3 h-3 shrink-0" aria-hidden="true" />
