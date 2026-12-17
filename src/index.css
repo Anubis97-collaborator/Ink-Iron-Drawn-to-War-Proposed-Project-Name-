@@ -178,6 +178,10 @@
   display: inline-block;
 }
 
+.fullscreen-label {
+  font-style: normal;
+}
+
 .export-wrap {
   position: relative;
 }
@@ -4801,6 +4805,520 @@
   border-color: #6b532e;
 }
 
+.deck-1987 .score-control-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.deck-1987 .score-control-group {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid #2c3c42;
+  background: #0f1619;
+  flex-shrink: 0;
+  transition: border-color 0.18s ease;
+}
+
+.deck-1987 .score-control-group.is-playing.is-sdi87 {
+  border-color: #e29a3b;
+}
+
+.deck-1987 .score-control-group.is-playing.is-anthem86 {
+  border-color: #4bb8a9;
+}
+
+.deck-1987 .score-control-group .score-btn {
+  border: 0;
+  border-right: 1px solid #243238;
+  background: transparent;
+  padding: 6px 9px;
+}
+
+.deck-1987 .score-control-group .score-btn.is-empty {
+  color: #9ba59f;
+}
+
+.deck-1987 .score-control-group .score-btn:hover {
+  color: #fff3d6;
+}
+
+.deck-1987 .score-control-group .score-btn.is-playing.is-sdi87 {
+  background: rgba(226, 154, 59, 0.22);
+  color: #fff2d6;
+}
+
+.deck-1987 .score-control-group .score-btn.is-playing.is-anthem86 {
+  background: rgba(75, 184, 169, 0.22);
+  color: #e1fffb;
+}
+
+.deck-1987 .score-track-pill {
+  display: inline-flex;
+  align-items: stretch;
+  background: #090e10;
+  padding: 2px;
+  gap: 2px;
+}
+
+.deck-1987 .score-track-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 4px 7px;
+  color: #7c8c8e;
+  font: 700 8.5px/1 var(--mono);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.deck-1987 .score-slot-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  border: 1px solid #485b5e;
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.deck-1987 .score-track-btn.is-anthem86 .score-slot-dot.is-loaded {
+  border-color: #4bb8a9;
+  background: #4bb8a9;
+}
+
+.deck-1987 .score-track-btn.is-sdi87 .score-slot-dot.is-loaded {
+  border-color: #e29a3b;
+  background: #e29a3b;
+}
+
+.deck-1987 .score-track-btn:hover {
+  color: #d6dfd9;
+}
+
+.deck-1987 .score-track-btn.is-anthem86.is-active {
+  border-color: rgba(75, 184, 169, 0.65);
+  background: rgba(75, 184, 169, 0.16);
+  color: #9ff7ec;
+}
+
+.deck-1987 .score-track-btn.is-sdi87.is-active {
+  border-color: rgba(226, 154, 59, 0.65);
+  background: rgba(226, 154, 59, 0.16);
+  color: #ffd99c;
+}
+
+.deck-1987 .score-loader-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  border-left: 1px solid #243238;
+  background: #0d1417;
+  padding: 6px 8px;
+  color: #96a5a4;
+  font: 700 8.5px/1 var(--mono);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: color 0.16s ease, background-color 0.16s ease;
+}
+
+.deck-1987 .score-loader-toggle:hover,
+.deck-1987 .score-loader-toggle.is-open {
+  background: #172327;
+  color: #f4ead0;
+}
+
+.deck-1987 .score-track-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 7px);
+  z-index: 60;
+  width: 348px;
+  max-width: calc(100vw - 20px);
+  padding: 12px;
+  background: #0d1316;
+  border: 1px solid #354950;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.84);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.deck-1987 .score-popover-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #223035;
+}
+
+.deck-1987 .score-popover-kicker {
+  display: block;
+  font: 700 8px/1.2 var(--mono);
+  letter-spacing: 0.12em;
+  color: #6b8186;
+}
+
+.deck-1987 .score-popover-head h3 {
+  margin: 3px 0 0;
+  font: 700 11px/1.2 var(--mono);
+  letter-spacing: 0.1em;
+  color: #efe6cc;
+}
+
+.deck-1987 .score-popover-close {
+  border: 1px solid #2a3a3f;
+  background: #121a1e;
+  color: #93a3a4;
+  padding: 4px;
+  cursor: pointer;
+}
+
+.deck-1987 .score-popover-close:hover {
+  border-color: #e29a3b;
+  color: #fff3d6;
+}
+
+.deck-1987 .score-popover-prompt {
+  padding: 8px 10px;
+  border: 1px solid rgba(226, 154, 59, 0.45);
+  background: rgba(226, 154, 59, 0.1);
+  color: #f4dfba;
+  font: 500 11.5px/1.35 var(--condensed);
+}
+
+.deck-1987 .score-popover-prompt.is-anthem86 {
+  border-color: rgba(75, 184, 169, 0.5);
+  background: rgba(75, 184, 169, 0.1);
+  color: #d3f7f2;
+}
+
+.deck-1987 .score-popover-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.deck-1987 .score-slot-card {
+  border: 1px solid #233136;
+  background: #11181b;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.deck-1987 .score-slot-card.is-anthem86.is-current,
+.deck-1987 .score-slot-card.is-anthem86.is-prompted {
+  border-color: rgba(75, 184, 169, 0.65);
+}
+
+.deck-1987 .score-slot-card.is-sdi87.is-current,
+.deck-1987 .score-slot-card.is-sdi87.is-prompted {
+  border-color: rgba(226, 154, 59, 0.65);
+}
+
+.deck-1987 .score-slot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.deck-1987 .score-slot-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: #e9dfc4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.deck-1987 .score-slot-year {
+  font: 700 8px/1 var(--mono);
+  letter-spacing: 0.08em;
+  padding: 3px 5px;
+  border: 1px solid #35474c;
+  color: #a6b7b9;
+}
+
+.deck-1987 .score-slot-year.is-anthem86 {
+  border-color: rgba(75, 184, 169, 0.5);
+  color: #7eeadf;
+}
+
+.deck-1987 .score-slot-year.is-sdi87 {
+  border-color: rgba(226, 154, 59, 0.5);
+  color: #f4c377;
+}
+
+.deck-1987 .score-slot-title {
+  font: 500 12px/1.2 var(--condensed);
+  color: #ded6be;
+}
+
+.deck-1987 .score-slot-status {
+  font: 700 8px/1 var(--mono);
+  letter-spacing: 0.08em;
+  color: #728486;
+  white-space: nowrap;
+}
+
+.deck-1987 .score-slot-status.is-loaded {
+  color: #7ce696;
+}
+
+.deck-1987 .score-slot-loaded-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px;
+  background: #0a1012;
+  border: 1px solid #202d32;
+}
+
+.deck-1987 .score-slot-filename {
+  font: 500 10px/1.2 var(--mono);
+  color: #d6ceb6;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deck-1987 .score-slot-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  padding: 2px 4px;
+  font: 700 8px/1 var(--mono);
+  letter-spacing: 0.08em;
+  color: #d1745c;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.deck-1987 .score-slot-clear:hover {
+  color: #ff9a80;
+}
+
+.deck-1987 .score-slot-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.deck-1987 .score-file-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px dashed #384c52;
+  background: #0c1215;
+  color: #d8d0b8;
+  font: 700 8.5px/1 var(--mono);
+  letter-spacing: 0.09em;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.deck-1987 .score-file-btn:hover {
+  border-color: #e29a3b;
+  background: #171f22;
+  color: #fff3d6;
+}
+
+.deck-1987 .score-file-btn input[type="file"] {
+  display: none;
+}
+
+.deck-1987 .score-url-form {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 4px 3px 7px;
+  border: 1px solid #243338;
+  background: #090e10;
+}
+
+.deck-1987 .score-url-form input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: #eee5cc;
+  font: 500 10.5px/1.2 var(--mono);
+  outline: none;
+}
+
+.deck-1987 .score-url-form input::placeholder {
+  color: #536569;
+}
+
+.deck-1987 .score-url-form button {
+  border: 1px solid #30444a;
+  background: #141d21;
+  padding: 4px 7px;
+  color: #d7cfb8;
+  font: 700 8px/1 var(--mono);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.deck-1987 .score-url-form button:hover {
+  border-color: #4bb8a9;
+  color: #ffffff;
+}
+
+.deck-1987 .score-slot-error {
+  margin: 0;
+  font: 600 10.5px/1.25 var(--condensed);
+  color: #ff8a70;
+}
+
+.deck-1987 .yt-score-dock {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 7px);
+  z-index: 55;
+  width: 256px;
+  max-width: calc(100vw - 20px);
+  background: #0d1316;
+  border: 1px solid #304248;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+  transition: right 0.18s ease, border-color 0.18s ease;
+}
+
+.deck-1987 .yt-score-dock.is-sdi87 {
+  border-color: rgba(226, 154, 59, 0.65);
+}
+
+.deck-1987 .yt-score-dock.is-anthem86 {
+  border-color: rgba(75, 184, 169, 0.65);
+}
+
+.deck-1987 .yt-score-dock.has-popover {
+  right: 356px;
+}
+
+.deck-1987 .yt-dock-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px;
+  background: #0a1012;
+  border-bottom: 1px solid #223035;
+}
+
+.deck-1987 .yt-dock-badge {
+  font: 700 7.5px/1 var(--mono);
+  letter-spacing: 0.08em;
+  padding: 2px 4px;
+  border: 1px solid #35474c;
+  color: #9bb1b4;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.deck-1987 .yt-dock-badge.is-sdi87 {
+  border-color: rgba(226, 154, 59, 0.55);
+  color: #f4c377;
+}
+
+.deck-1987 .yt-dock-badge.is-anthem86 {
+  border-color: rgba(75, 184, 169, 0.55);
+  color: #7eeadf;
+}
+
+.deck-1987 .yt-dock-title {
+  min-width: 0;
+  flex: 1;
+  font: 500 11px/1.15 var(--condensed);
+  color: #e6dec5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deck-1987 .yt-dock-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.deck-1987 .yt-dock-link,
+.deck-1987 .yt-dock-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid #27373c;
+  background: #121a1e;
+  color: #9eb0b2;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.deck-1987 .yt-dock-link:hover,
+.deck-1987 .yt-dock-btn:hover {
+  border-color: #4bb8a9;
+  color: #fff3d6;
+}
+
+.deck-1987 .yt-dock-btn.is-stop:hover {
+  border-color: #e29a3b;
+  color: #ffd59e;
+}
+
+.deck-1987 .yt-dock-frame-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #050809;
+  transition: height 0.18s ease, opacity 0.18s ease;
+}
+
+.deck-1987 .yt-dock-frame-wrap iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.deck-1987 .yt-score-dock.is-compact .yt-dock-frame-wrap {
+  aspect-ratio: auto;
+  height: 36px;
+  opacity: 0.92;
+}
+
+.deck-1987 .yt-dock-error {
+  margin: 0;
+  padding: 6px 8px;
+  background: #1a100e;
+  border-top: 1px solid #4a231c;
+  font: 600 10.5px/1.25 var(--condensed);
+  color: #ff9d85;
+}
+
 .deck-1987 .slide {
   background: #0f1518;
 }
@@ -5377,6 +5895,16 @@
     font-size: 8px;
   }
 
+  .deck-1987 .score-control-group .score-btn {
+    padding: 5px 7px;
+    font-size: 8px;
+  }
+
+  .deck-1987 .score-track-btn {
+    padding: 3px 5px;
+    font-size: 7.5px;
+  }
+
   .deck-1987 .cw87-hero-content {
     width: 100%;
   }
@@ -5450,6 +5978,100 @@
     flex-direction: column;
   }
 }
+
+@media (max-width: 640px) {
+  .deck-1987 .topbar {
+    padding: 0 4px;
+    gap: 3px;
+  }
+
+  .deck-1987 .mini-brand b {
+    font-size: 10.5px;
+    padding: 2px 4px;
+  }
+
+  .deck-1987 .mini-brand span {
+    display: none;
+  }
+
+  .deck-1987 .topbar-actions {
+    gap: 3px;
+  }
+
+  .deck-1987 .deck-switch-btn {
+    padding: 4px 4px;
+    gap: 3px;
+    font-size: 6.2px;
+    letter-spacing: 0.01em;
+  }
+
+  .deck-1987 .deck-switch-btn svg {
+    width: 8.5px;
+    height: 8.5px;
+  }
+
+  .deck-1987 .score-control-group .score-btn {
+    padding: 4px 4px;
+    font-size: 6px;
+    letter-spacing: 0.01em;
+    gap: 2.5px;
+  }
+
+  .deck-1987 .score-control-group .score-btn svg {
+    width: 8.5px;
+    height: 8.5px;
+  }
+
+  .deck-1987 .score-track-pill {
+    padding: 1px;
+    gap: 1px;
+  }
+
+  .deck-1987 .score-track-btn {
+    padding: 3px 3.5px;
+    gap: 2.5px;
+    font-size: 6px;
+    letter-spacing: 0.01em;
+  }
+
+  .deck-1987 .score-slot-dot {
+    width: 4px;
+    height: 4px;
+  }
+
+  .deck-1987 .score-loader-toggle {
+    padding: 4px 4px;
+  }
+
+  .deck-1987 .score-loader-label {
+    display: none;
+  }
+
+  .deck-1987 .score-track-popover {
+    position: fixed;
+    top: 44px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-width: none;
+  }
+
+  .deck-1987 .yt-score-dock,
+  .deck-1987 .yt-score-dock.has-popover {
+    position: fixed;
+    top: auto;
+    bottom: 58px;
+    right: 8px;
+    width: 224px;
+    max-width: calc(100vw - 16px);
+  }
+
+  .deck-1987 .fullscreen {
+    display: none;
+  }
+}
+
+
 
 
 

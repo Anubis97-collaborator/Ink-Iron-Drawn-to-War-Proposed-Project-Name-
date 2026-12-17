@@ -27,10 +27,16 @@ import {
 } from "../data/coldWar1987";
 import {
   coldWarAudio,
+  COLD_WAR_SCORE_TRACKS,
+  COLD_WAR_SCORE_TRACK_META,
   makeColdWarSfxKey,
+  type ColdWarScoreTrack,
   type ColdWarSfxKey,
+  type CustomScoreSlotState,
 } from "../utils/coldWarAudio";
 import { Armory1987Modal } from "../components/coldwar1987/Armory1987Modal";
+import { ScoreTrackPopover } from "../components/coldwar1987/ScoreTrackPopover";
+import { YouTubeScoreDock } from "../components/coldwar1987/YouTubeScoreDock";
 import {
   AbramsTacticalPlateSvg,
   UnitBadge1987,
@@ -1955,12 +1961,21 @@ export function ColdWar1987Deck({
   const [scorePlaying, setScorePlaying] = useState(
     () => coldWarAudio.getState().scorePlaying
   );
+  const [scoreTrack, setScoreTrack] = useState<ColdWarScoreTrack>(
+    () => coldWarAudio.getState().scoreTrack
+  );
+  const [scoreSlots, setScoreSlots] = useState<
+    Record<ColdWarScoreTrack, CustomScoreSlotState>
+  >(() => coldWarAudio.getState().scoreSlots);
+  const [trackPopoverOpen, setTrackPopoverOpen] = useState(false);
 
   const stageRef = useRef<HTMLDivElement>(null);
+  const scoreWrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const prevTitle = document.title;
     document.title = "Ink & Iron II: Red Storm ’87 — Cold War Gone Hot Pitch Deck";
+    void coldWarAudio.initScoreStorage();
     return () => {
       document.title = prevTitle;
       coldWarAudio.shutdown();
@@ -1969,9 +1984,27 @@ export function ColdWar1987Deck({
 
   useEffect(() => {
     return coldWarAudio.subscribe(() => {
-      setScorePlaying(coldWarAudio.getState().scorePlaying);
+      const next = coldWarAudio.getState();
+      setScorePlaying(next.scorePlaying);
+      setScoreTrack(next.scoreTrack);
+      setScoreSlots(next.scoreSlots);
     });
   }, []);
+
+  useEffect(() => {
+    if (!trackPopoverOpen) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (
+        scoreWrapRef.current &&
+        event.target instanceof Node &&
+        !scoreWrapRef.current.contains(event.target)
+      ) {
+        setTrackPopoverOpen(false);
+      }
+    };
+    window.addEventListener("mousedown", onPointerDown);
+    return () => window.removeEventListener("mousedown", onPointerDown);
+  }, [trackPopoverOpen]);
 
   const goTo = (index: number) => {
     const next = Math.max(0, Math.min(SLIDES_1987.length - 1, index));
@@ -1987,6 +2020,17 @@ export function ColdWar1987Deck({
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (armoryOpen) return;
+      if (trackPopoverOpen && event.key === "Escape") {
+        setTrackPopoverOpen(false);
+        return;
+      }
+      if (
+        event.target instanceof HTMLInputElement ||
+        event.target instanceof HTMLTextAreaElement ||
+        event.target instanceof HTMLSelectElement
+      ) {
+        return;
+      }
       if (lightbox) {
         if (event.key === "Escape") setLightbox(null);
         return;
@@ -2004,7 +2048,7 @@ export function ColdWar1987Deck({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [current, lightbox, armoryOpen]);
+  }, [current, lightbox, armoryOpen, trackPopoverOpen]);
 
   useEffect(() => {
     const onFs = () => setIsFullscreen(Boolean(document.fullscreenElement));
@@ -2021,6 +2065,9 @@ export function ColdWar1987Deck({
   };
 
   const CurrentSlide = SLIDES_1987[current];
+  const activeMeta = COLD_WAR_SCORE_TRACK_META[scoreTrack];
+  const activeSlot = scoreSlots[scoreTrack];
+  const activeHasSource = Boolean(activeSlot.url || activeSlot.youtubeId);
 
   return (
     <main className="deck-shell deck-1987">
@@ -2044,20 +2091,105 @@ export function ColdWar1987Deck({
             <ShieldAlert className="w-3 h-3 shrink-0" aria-hidden="true" />
             <span>1941–45 ORIGINAL</span>
           </button>
-          <button
-            type="button"
-            aria-pressed={scorePlaying}
-            className={`score-btn ${scorePlaying ? "is-playing" : ""}`}
-            onClick={() => coldWarAudio.toggleScore()}
-            title="Play or pause 1987 Cold War analog synth tension pulse"
-          >
-            {scorePlaying ? (
-              <Square className="w-3 h-3 shrink-0" aria-hidden="true" />
-            ) : (
-              <Music className="w-3 h-3 shrink-0" aria-hidden="true" />
+          <div className="score-control-wrap" ref={scoreWrapRef}>
+            <div
+              className={`score-control-group is-${scoreTrack} ${scorePlaying ? "is-playing" : ""}`}
+              role="group"
+              aria-label="1986–1987 soundtrack player"
+            >
+              <button
+                type="button"
+                aria-pressed={scorePlaying}
+                className={`score-btn is-${scoreTrack} ${scorePlaying ? "is-playing" : ""} ${
+                  activeHasSource ? "has-source" : "is-empty"
+                }`}
+                onClick={() => coldWarAudio.toggleScore()}
+                title={`${activeMeta.fullTitle} (${activeSlot.label})`}
+              >
+                {scorePlaying ? (
+                  <Square className="w-3 h-3 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Music className="w-3 h-3 shrink-0" aria-hidden="true" />
+                )}
+                <span>
+                  {scorePlaying ? activeMeta.activeLabel : activeMeta.playLabel}
+                </span>
+              </button>
+              <div
+                className="score-track-pill"
+                role="group"
+                aria-label="Switch soundtrack era mode"
+              >
+                {COLD_WAR_SCORE_TRACKS.map((trackId) => {
+                  const meta = COLD_WAR_SCORE_TRACK_META[trackId];
+                  const isSelected = scoreTrack === trackId;
+                  const slotLoaded = Boolean(
+                    scoreSlots[trackId].url || scoreSlots[trackId].youtubeId
+                  );
+                  return (
+                    <button
+                      key={trackId}
+                      type="button"
+                      aria-pressed={isSelected}
+                      className={`score-track-btn is-${trackId} ${isSelected ? "is-active" : ""}`}
+                      onClick={() => coldWarAudio.setScoreTrack(trackId)}
+                      title={meta.fullTitle}
+                    >
+                      <span
+                        className={`score-slot-dot ${slotLoaded ? "is-loaded" : ""}`}
+                        aria-hidden="true"
+                      />
+                      <span>{meta.pillLabel}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <button
+                type="button"
+                aria-expanded={trackPopoverOpen}
+                aria-label="Manage YouTube or custom audio sources"
+                className={`score-loader-toggle ${trackPopoverOpen ? "is-open" : ""}`}
+                onClick={() => setTrackPopoverOpen((open) => !open)}
+                title="Swap YouTube URL or upload your own MP3 for The Final Countdown & S.D.I."
+              >
+                <SlidersHorizontal className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <span className="score-loader-label">TRACKS</span>
+              </button>
+            </div>
+
+            {scorePlaying &&
+              activeSlot.sourceType === "youtube" &&
+              activeSlot.youtubeId && (
+                <YouTubeScoreDock
+                  trackId={scoreTrack}
+                  slot={activeSlot}
+                  popoverOpen={trackPopoverOpen}
+                  onStop={() => {
+                    if (coldWarAudio.getState().scorePlaying) {
+                      coldWarAudio.toggleScore();
+                    }
+                  }}
+                  onEmbedError={(trackId, msg) => coldWarAudio.setTrackError(trackId, msg)}
+                />
+              )}
+
+            {trackPopoverOpen && (
+              <ScoreTrackPopover
+                activeTrack={scoreTrack}
+                slots={scoreSlots}
+                onClose={() => setTrackPopoverOpen(false)}
+                onSelectTrack={(trackId) => {
+                  coldWarAudio.setScoreTrack(trackId);
+                  if (!coldWarAudio.getState().scorePlaying) {
+                    coldWarAudio.toggleScore();
+                  }
+                }}
+                onUploadFile={(trackId, file) => coldWarAudio.setTrackFile(trackId, file)}
+                onSubmitUrl={(trackId, url) => coldWarAudio.setTrackUrl(trackId, url)}
+                onResetTrack={(trackId) => coldWarAudio.resetTrackToDefault(trackId)}
+              />
             )}
-            <span>{scorePlaying ? "’87 PULSE · ON" : "PLAY ’87 SCORE"}</span>
-          </button>
+          </div>
           <button
             type="button"
             className="fullscreen"
@@ -2065,7 +2197,9 @@ export function ColdWar1987Deck({
             aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
           >
             <span />
-            {isFullscreen ? "EXIT FULLSCREEN" : "FULLSCREEN"}
+            <em className="fullscreen-label">
+              {isFullscreen ? "EXIT FULLSCREEN" : "FULLSCREEN"}
+            </em>
           </button>
         </div>
       </header>

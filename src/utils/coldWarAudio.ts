@@ -1,4 +1,27 @@
 import type { ColdWarBriefingClip, ColdWarSfxCategory, ColdWarUnitId } from "../data/coldWar1987";
+import {
+  classifyTrackUrl,
+  COLD_WAR_SCORE_TRACKS,
+  COLD_WAR_SCORE_TRACK_META,
+  createDefaultScoreSlot,
+  createDefaultScoreSlots,
+  isSupportedAudioFile,
+  type ColdWarScoreTrack,
+  type CustomScoreSlotState,
+} from "./coldWarScorePresets";
+import {
+  clearStoredAudioTrack,
+  hydrateStoredAudioSlots,
+  saveLocalAudioTrack,
+  saveUrlAudioTrack,
+} from "./coldWarTrackStorage";
+
+export type { ColdWarScoreTrack, CustomScoreSlotState } from "./coldWarScorePresets";
+export {
+  buildYouTubeEmbedUrl,
+  COLD_WAR_SCORE_TRACKS,
+  COLD_WAR_SCORE_TRACK_META,
+} from "./coldWarScorePresets";
 
 export type ColdWarSfxKey = `${ColdWarUnitId}:${ColdWarSfxCategory}`;
 
@@ -193,7 +216,12 @@ class ColdWarAudioEngine {
   private briefingTimer: number | null = null;
   private voiceTimer: number | null = null;
   private scorePlaying = false;
-  private scoreNodes: { stop: () => void } | null = null;
+  private scoreTrack: ColdWarScoreTrack = "sdi87";
+  private scoreAudioEl: HTMLAudioElement | null = null;
+  private scoreSlots: Record<ColdWarScoreTrack, CustomScoreSlotState> = createDefaultScoreSlots();
+  private dirtyTracks = new Set<ColdWarScoreTrack>();
+  private hydratedPromise: Promise<void> | null = null;
+  private tracksHydrated = false;
   private listeners = new Set<() => void>();
 
   subscribe(cb: () => void): () => void {
@@ -224,6 +252,12 @@ class ColdWarAudioEngine {
       activeVoiceId: this.activeVoiceId,
       activeBriefingId: this.activeBriefingId,
       scorePlaying: this.scorePlaying,
+      scoreTrack: this.scoreTrack,
+      scoreSlots: {
+        anthem86: { ...this.scoreSlots.anthem86 },
+        sdi87: { ...this.scoreSlots.sdi87 },
+      },
+      tracksHydrated: this.tracksHydrated,
     };
   }
 
@@ -390,71 +424,237 @@ class ColdWarAudioEngine {
     this.activeBriefingId = null;
   }
 
+  initScoreStorage(): Promise<void> {
+    if (this.tracksHydrated) return Promise.resolve();
+    if (this.hydratedPromise) return this.hydratedPromise;
+
+    this.hydratedPromise = hydrateStoredAudioSlots()
+      .then((hydrated) => {
+        for (const trackId of COLD_WAR_SCORE_TRACKS) {
+          if (!this.dirtyTracks.has(trackId)) {
+            this.scoreSlots[trackId] = hydrated[trackId];
+          }
+        }
+        this.tracksHydrated = true;
+        this.emit();
+      })
+      .catch(() => {
+        this.tracksHydrated = true;
+        this.emit();
+      });
+
+    return this.hydratedPromise;
+  }
+
+  private revokeBlobUrlIfOwned(slot: CustomScoreSlotState) {
+    if (
+      slot.sourceType === "file" &&
+      slot.url &&
+      slot.url.startsWith("blob:") &&
+      typeof URL !== "undefined" &&
+      typeof URL.revokeObjectURL === "function"
+    ) {
+      try {
+        URL.revokeObjectURL(slot.url);
+      } catch {
+        // ignore
+      }
+    }
+  }
+
+
+  async setTrackFile(
+    trackId: ColdWarScoreTrack,
+    file: File
+  ): Promise<{ ok: true } | { ok: false; error: string }> {
+    if (!isSupportedAudioFile(file.name, file.type)) {
+      const error = "Unsupported format. Choose an MP3, WAV, OGG, M4A, or FLAC audio file.";
+      this.scoreSlots[trackId] = {
+        ...this.scoreSlots[trackId],
+        error,
+      };
+      this.emit();
+      return { ok: false, error };
+    }
+
+    this.dirtyTracks.add(trackId);
+    const prev = this.scoreSlots[trackId];
+    this.revokeBlobUrlIfOwned(prev);
+
+    const objectUrl = (await saveLocalAudioTrack(trackId, file)) ?? "";
+    this.scoreSlots[trackId] = {
+      trackId,
+      sourceType: "file",
+      label: file.name,
+      url: objectUrl,
+      youtubeId: null,
+      isDefault: false,
+      error: null,
+    };
+
+    if (this.scorePlaying && this.scoreTrack === trackId) {
+      this.clearScoreAudioEl();
+      this.startScoreAudio(trackId);
+    }
+
+    this.emit();
+    return { ok: true };
+  }
+
+  async setTrackUrl(
+    trackId: ColdWarScoreTrack,
+    rawUrl: string
+  ): Promise<{ ok: true } | { ok: false; error: string }> {
+    const classified = classifyTrackUrl(rawUrl);
+    if (!classified.ok) {
+      this.scoreSlots[trackId] = {
+        ...this.scoreSlots[trackId],
+        error: classified.error,
+      };
+      this.emit();
+      return { ok: false, error: classified.error };
+    }
+
+    this.dirtyTracks.add(trackId);
+    const prev = this.scoreSlots[trackId];
+    this.revokeBlobUrlIfOwned(prev);
+
+    await saveUrlAudioTrack(trackId, {
+      sourceType: classified.sourceType,
+      url: classified.url,
+      youtubeId: classified.youtubeId,
+      label: classified.label,
+    });
+
+    this.scoreSlots[trackId] = {
+      trackId,
+      sourceType: classified.sourceType,
+      label: classified.label,
+      url: classified.url,
+      youtubeId: classified.youtubeId,
+      isDefault: false,
+      error: null,
+    };
+
+    if (this.scorePlaying && this.scoreTrack === trackId) {
+      this.clearScoreAudioEl();
+      if (classified.sourceType === "url") {
+        this.startScoreAudio(trackId);
+      }
+    }
+
+    this.emit();
+    return { ok: true };
+  }
+
+  async resetTrackToDefault(trackId: ColdWarScoreTrack): Promise<void> {
+    this.dirtyTracks.add(trackId);
+    const prev = this.scoreSlots[trackId];
+    this.revokeBlobUrlIfOwned(prev);
+    this.scoreSlots[trackId] = createDefaultScoreSlot(trackId);
+    await clearStoredAudioTrack(trackId);
+
+    if (this.scorePlaying && this.scoreTrack === trackId) {
+      this.clearScoreAudioEl();
+    }
+
+    this.emit();
+  }
+
+  setTrackError(trackId: ColdWarScoreTrack, error: string | null) {
+    this.scoreSlots[trackId] = {
+      ...this.scoreSlots[trackId],
+      error,
+    };
+    this.emit();
+  }
+
+  setScoreTrack(track: ColdWarScoreTrack) {
+    if (this.scoreTrack === track) return;
+    this.scoreTrack = track;
+
+    if (this.scorePlaying) {
+      this.clearScoreAudioEl();
+      const targetSlot = this.scoreSlots[track];
+      if (targetSlot.sourceType === "file" || targetSlot.sourceType === "url") {
+        this.startScoreAudio(track);
+      }
+    }
+
+    this.emit();
+  }
+
   toggleScore() {
     if (this.scorePlaying) {
       this.stopScore();
       this.emit();
       return;
     }
-    const ctx = this.ensureContext();
-    if (!ctx) return;
 
-    // 1987 Cold War analog synth bass ostinato (D minor tactical pulse)
-    const master = ctx.createGain();
-    master.gain.value = 0.08;
-    const filter = ctx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.value = 540;
-    filter.connect(master);
-    master.connect(ctx.destination);
-
-    const osc1 = ctx.createOscillator();
-    osc1.type = "sawtooth";
-    osc1.frequency.value = 73.42; // D2
-
-    const osc2 = ctx.createOscillator();
-    osc2.type = "triangle";
-    osc2.frequency.value = 110.0; // A2
-
-    osc1.connect(filter);
-    osc2.connect(filter);
-    osc1.start();
-    osc2.start();
-
-    const stepFreqs = [73.42, 73.42, 87.31, 82.41, 73.42, 98.0, 87.31, 65.41];
-    let step = 0;
-    const iv =
-      typeof window !== "undefined"
-        ? window.setInterval(() => {
-            step = (step + 1) % stepFreqs.length;
-            osc1.frequency.setTargetAtTime(stepFreqs[step], ctx.currentTime, 0.04);
-          }, 340)
-        : 0;
-
-    this.scoreNodes = {
-      stop: () => {
-        if (iv && typeof window !== "undefined") window.clearInterval(iv);
-        try {
-          osc1.stop();
-          osc2.stop();
-          osc1.disconnect();
-          osc2.disconnect();
-          filter.disconnect();
-          master.disconnect();
-        } catch {
-          // ignore
-        }
-      },
+    const slot = this.scoreSlots[this.scoreTrack];
+    this.scoreSlots[this.scoreTrack] = {
+      ...slot,
+      error: null,
     };
     this.scorePlaying = true;
+
+    if (slot.sourceType === "file" || slot.sourceType === "url") {
+      this.startScoreAudio(this.scoreTrack);
+    }
+
     this.emit();
   }
 
-  stopScore() {
-    if (this.scoreNodes) {
-      this.scoreNodes.stop();
-      this.scoreNodes = null;
+  private startScoreAudio(trackId: ColdWarScoreTrack) {
+    const slot = this.scoreSlots[trackId];
+    if (!slot.url || typeof Audio === "undefined") {
+      return;
     }
+
+    const audio = new Audio(slot.url);
+    audio.loop = true;
+    audio.volume = 0.48;
+    this.scoreAudioEl = audio;
+    this.scorePlaying = true;
+
+    audio.addEventListener("error", () => {
+      if (this.scoreAudioEl === audio) {
+        this.stopScore();
+        this.scoreSlots[trackId] = {
+          ...this.scoreSlots[trackId],
+          error: "Audio stream could not load — try a YouTube link or upload a local file.",
+        };
+        this.emit();
+      }
+    });
+
+    void audio.play().catch(() => {
+      if (this.scoreAudioEl === audio) {
+        this.stopScore();
+        this.scoreSlots[trackId] = {
+          ...this.scoreSlots[trackId],
+          error: "Browser blocked playback or URL is not a direct audio stream.",
+        };
+        this.emit();
+      }
+    });
+  }
+
+  private clearScoreAudioEl() {
+    if (this.scoreAudioEl) {
+      try {
+        this.scoreAudioEl.pause();
+        this.scoreAudioEl.removeAttribute("src");
+        this.scoreAudioEl.load();
+      } catch {
+        // ignore
+      }
+      this.scoreAudioEl = null;
+    }
+  }
+
+  stopScore() {
+    this.clearScoreAudioEl();
     this.scorePlaying = false;
   }
 

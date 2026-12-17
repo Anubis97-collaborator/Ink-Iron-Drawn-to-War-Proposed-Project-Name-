@@ -129,3 +129,106 @@ test("standalone deck router preserves / as 1941 and routes /1987 cleanly", () =
   assert.equal(buildDeckUrl("1941", "/"), "/");
   assert.equal(buildDeckUrl("1987", "/"), "/1987");
 });
+
+import {
+  buildYouTubeEmbedUrl,
+  classifyTrackUrl,
+  COLD_WAR_SCORE_TRACKS,
+  COLD_WAR_SCORE_TRACK_META,
+  createDefaultScoreSlots,
+  isSupportedAudioFile,
+  parseYouTubeVideoId,
+} from "./coldWarScorePresets.ts";
+import { coldWarAudio } from "./coldWarAudio.ts";
+
+test("1986 and 1987 track metadata includes built-in YouTube IDs and parses/classifies URLs cleanly", () => {
+  assert.deepEqual(COLD_WAR_SCORE_TRACKS, ["anthem86", "sdi87"]);
+  assert.equal(COLD_WAR_SCORE_TRACK_META.anthem86.artist, "Europe");
+  assert.equal(COLD_WAR_SCORE_TRACK_META.anthem86.trackName, "The Final Countdown");
+  assert.equal(COLD_WAR_SCORE_TRACK_META.anthem86.defaultYoutubeId, "9jK-NcRmVcw");
+  assert.equal(COLD_WAR_SCORE_TRACK_META.sdi87.artist, "Bonfire");
+  assert.equal(COLD_WAR_SCORE_TRACK_META.sdi87.trackName, "S.D.I.");
+  assert.equal(COLD_WAR_SCORE_TRACK_META.sdi87.defaultYoutubeId, "3LsY9WqxfcM");
+
+  const defaultSlots = createDefaultScoreSlots();
+  assert.equal(defaultSlots.anthem86.sourceType, "youtube");
+  assert.equal(defaultSlots.anthem86.youtubeId, "9jK-NcRmVcw");
+  assert.equal(defaultSlots.anthem86.isDefault, true);
+  assert.equal(defaultSlots.sdi87.sourceType, "youtube");
+  assert.equal(defaultSlots.sdi87.youtubeId, "3LsY9WqxfcM");
+  assert.equal(defaultSlots.sdi87.isDefault, true);
+
+  assert.equal(parseYouTubeVideoId("https://www.youtube.com/watch?v=9jK-NcRmVcw&t=12"), "9jK-NcRmVcw");
+  assert.equal(parseYouTubeVideoId("https://youtu.be/3LsY9WqxfcM?si=abc"), "3LsY9WqxfcM");
+  assert.equal(parseYouTubeVideoId("https://music.youtube.com/watch?v=dQw4w9WgXcQ"), "dQw4w9WgXcQ");
+  assert.equal(parseYouTubeVideoId("https://www.youtube.com/embed/dQw4w9WgXcQ"), "dQw4w9WgXcQ");
+  assert.equal(parseYouTubeVideoId("https://www.youtube.com/shorts/dQw4w9WgXcQ"), "dQw4w9WgXcQ");
+
+  const embedUrl = buildYouTubeEmbedUrl("3LsY9WqxfcM");
+  assert.match(embedUrl, /^https:\/\/www\.youtube\.com\/embed\/3LsY9WqxfcM\?/);
+  assert.match(embedUrl, /autoplay=1/);
+  assert.match(embedUrl, /loop=1/);
+  assert.match(embedUrl, /playlist=3LsY9WqxfcM/);
+
+  const ytRes = classifyTrackUrl("https://youtu.be/dQw4w9WgXcQ");
+  assert.equal(ytRes.ok, true);
+  if (ytRes.ok) {
+    assert.equal(ytRes.sourceType, "youtube");
+    assert.equal(ytRes.youtubeId, "dQw4w9WgXcQ");
+  }
+
+  const mp3Res = classifyTrackUrl("https://cdn.example.com/music/The%20Final%20Countdown.mp3");
+  assert.equal(mp3Res.ok, true);
+  if (mp3Res.ok) {
+    assert.equal(mp3Res.sourceType, "url");
+    assert.equal(mp3Res.label, "The Final Countdown.mp3");
+  }
+
+  assert.equal(classifyTrackUrl("").ok, false);
+  assert.equal(classifyTrackUrl("javascript:alert(1)").ok, false);
+  assert.equal(classifyTrackUrl("https://open.spotify.com/track/12345").ok, false);
+  assert.equal(classifyTrackUrl("not-a-valid-url").ok, false);
+
+  assert.equal(isSupportedAudioFile("sdi.mp3", "audio/mpeg"), true);
+  assert.equal(isSupportedAudioFile("countdown.flac", ""), true);
+  assert.equal(isSupportedAudioFile("poster.png", "image/png"), false);
+});
+
+test("coldWarAudio starts playing immediately on first click, switches tracks live, accepts custom YouTube URLs, and resets to default", async () => {
+  assert.equal(coldWarAudio.getState().scoreTrack, "sdi87");
+  assert.equal(coldWarAudio.getState().scorePlaying, false);
+
+  // First click plays immediately via built-in YouTube stream
+  coldWarAudio.toggleScore();
+  assert.equal(coldWarAudio.getState().scorePlaying, true);
+  assert.equal(coldWarAudio.getState().scoreSlots.sdi87.youtubeId, "3LsY9WqxfcM");
+
+  // Switching track while playing updates active track immediately without stopping
+  coldWarAudio.setScoreTrack("anthem86");
+  assert.equal(coldWarAudio.getState().scoreTrack, "anthem86");
+  assert.equal(coldWarAudio.getState().scorePlaying, true);
+  assert.equal(coldWarAudio.getState().scoreSlots.anthem86.youtubeId, "9jK-NcRmVcw");
+
+  // Reject unsafe URL and preserve error state
+  const badRes = await coldWarAudio.setTrackUrl("sdi87", "javascript:alert(1)");
+  assert.equal(badRes.ok, false);
+  assert.ok(coldWarAudio.getState().scoreSlots.sdi87.error);
+
+  // Pasting a custom YouTube link classifies it as youtube and overrides slot
+  const customYtRes = await coldWarAudio.setTrackUrl("anthem86", "https://youtu.be/dQw4w9WgXcQ");
+  assert.equal(customYtRes.ok, true);
+  assert.equal(coldWarAudio.getState().scoreSlots.anthem86.sourceType, "youtube");
+  assert.equal(coldWarAudio.getState().scoreSlots.anthem86.youtubeId, "dQw4w9WgXcQ");
+  assert.equal(coldWarAudio.getState().scoreSlots.anthem86.isDefault, false);
+
+  // Resetting restores built-in 1986 default video ID
+  await coldWarAudio.resetTrackToDefault("anthem86");
+  assert.equal(coldWarAudio.getState().scoreSlots.anthem86.youtubeId, "9jK-NcRmVcw");
+  assert.equal(coldWarAudio.getState().scoreSlots.anthem86.isDefault, true);
+
+  await coldWarAudio.resetTrackToDefault("sdi87");
+  assert.equal(coldWarAudio.getState().scoreSlots.sdi87.error, null);
+  coldWarAudio.shutdown();
+});
+
+
