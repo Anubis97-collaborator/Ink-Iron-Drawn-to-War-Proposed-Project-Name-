@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  DECK_1987_ASSETS,
   DECK_1987_ROSTER,
   DECK_1987_SLIDE_NAMES,
   get1987CoopScenario,
@@ -76,6 +77,22 @@ test("1987 briefing buttons reference real archived Cold War HF MP3s and Zé ope
   assert.match(cia?.eraTag ?? "", /CARTOON INTEL/i);
   assert.match(cia?.copy ?? "", /Cienfuegos/i);
   assert.match(cia?.quote ?? "", /Cienfuegos/i);
+
+  const goofyImgPath = path.resolve(process.cwd(), DECK_1987_ASSETS.goofyAbrams1stCav.replace(/^\//, ""));
+  assert.ok(fs.existsSync(goofyImgPath), `Missing Goofy Abrams image: ${goofyImgPath}`);
+  assert.ok(fs.statSync(goofyImgPath).size > 50_000, `Goofy Abrams image too small: ${goofyImgPath}`);
+
+  const launchpadImgPath = path.resolve(process.cwd(), DECK_1987_ASSETS.launchpadTomcatNimitz.replace(/^\//, ""));
+  assert.ok(fs.existsSync(launchpadImgPath), `Missing Launchpad Tomcat image: ${launchpadImgPath}`);
+  assert.ok(fs.statSync(launchpadImgPath).size > 50_000, `Launchpad Tomcat image too small: ${launchpadImgPath}`);
+
+  const bugsCubaImgPath = path.resolve(process.cwd(), DECK_1987_ASSETS.bugsCubaLanding.replace(/^\//, ""));
+  assert.ok(fs.existsSync(bugsCubaImgPath), `Missing Bugs Cuba image: ${bugsCubaImgPath}`);
+  assert.ok(fs.statSync(bugsCubaImgPath).size > 50_000, `Bugs Cuba image too small: ${bugsCubaImgPath}`);
+
+  const daffyTehranImgPath = path.resolve(process.cwd(), DECK_1987_ASSETS.daffyRangerTehran.replace(/^\//, ""));
+  assert.ok(fs.existsSync(daffyTehranImgPath), `Missing Daffy Tehran image: ${daffyTehranImgPath}`);
+  assert.ok(fs.statSync(daffyTehranImgPath).size > 50_000, `Daffy Tehran image too small: ${daffyTehranImgPath}`);
 });
 
 test("1987 Slide 3 roster uses real official unit heraldry files for all 9 requested units", () => {
@@ -95,8 +112,8 @@ test("1987 Slide 3 roster uses real official unit heraldry files for all 9 reque
   assert.match(byId.get("aegis_dd")?.unit ?? "", /U\.S\. NAVY/i);
   assert.match(byId.get("fa18")?.unit ?? "", /VFA-113/i);
   assert.match(byId.get("f14")?.unit ?? "", /VF-84/i);
-  assert.match(byId.get("usmc87")?.unit ?? "", /2ND MARINES/i);
-  assert.match(byId.get("usmc87")?.theaterBadge ?? "", /SILENT SECOND/i);
+  assert.match(byId.get("usmc87")?.unit ?? "", /1ST MARINES/i);
+  assert.match(byId.get("usmc87")?.theaterBadge ?? "", /1ST MARINES/i);
 
   const ciaSealPath = path.resolve(process.cwd(), "public", byId.get("cia")!.insigniaUrl);
   const ciaSvg = fs.readFileSync(ciaSealPath, "utf8");

@@ -58,7 +58,7 @@ const GENERATED_ASSETS = {
   slide1OkinawaBugs: "/src/assets/images/hero_okinawa_bugs_clean_1797257207793.jpg",
   slide1NinthIdJose: "/src/assets/images/hero_ninth_id_jose_1797257212830.jpg",
   slide2DraftPhysical: "/src/assets/images/slide2_bugs_draft_physical_1797235275144.jpg",
-  slide2Beachhead: "/assets/aistudio/image_be774414.png",
+  slide2Beachhead: "/assets/aistudio/image_be774414.jpg",
   slide4LandPeleliu: "/src/assets/images/slide4_bugs_peleliu_shadow_fix_1797251988266.jpg",
   slide4LandNinthId: "/src/assets/images/slide4_jose_ninth_id_scaled_1797238301405.jpg",
   slide4PanchitoAir: "/src/assets/images/slide4_panchito_dogfight_1797234416233.jpg",
@@ -68,7 +68,7 @@ const GENERATED_ASSETS = {
   shaderRawCel: "/src/assets/images/shader_raw_cel_m1a1_fixed_1797252918899.jpg",
   shaderContactLayer: "/src/assets/images/shader_contact_bugs_m1a1_1797252843732.jpg",
   slide8BugsDossier: "/src/assets/images/slide8_bugs_usmc_dossier_clean_1797253978857.jpg",
-  slide8JoseDossier: "/assets/aistudio/image_024c63b7.png",
+  slide8JoseDossier: "/assets/aistudio/image_024c63b7.jpg",
 };
 
 function ArchivalImage({

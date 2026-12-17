@@ -379,27 +379,46 @@ function RosterCard1987({
 }) {
   const isVoicePlaying = activeVoiceId === profile.id;
 
-  const inspectItem: Lightbox1987Item =
-    profile.id === "abrams"
-      ? {
-          customSvg: "abrams",
-          alt: `${profile.name} (${profile.unit}) M1A1 Abrams Fulda Gap thermal gunnery plate`,
-          title: `${profile.unit} · ${profile.name}`,
-          caption: `${profile.eraTag} — ${profile.copy} Signature Comms: "${profile.quote}"`,
-        }
-      : {
-          src:
-            profile.id === "cia"
-              ? DECK_1987_ASSETS.ciaZeDossier
-              : profile.id === "delta" || profile.id === "ranger"
-                ? DECK_1987_ASSETS.hookBerlinOps
-                : profile.id === "usmc87"
-                  ? DECK_1987_ASSETS.shaderNvgMarines
-                  : DECK_1987_ASSETS.heroMaritimeStealth,
-          alt: `${profile.name} (${profile.unit}) 1987 Cold War operational visual`,
-          title: `${profile.unit} · ${profile.name}`,
-          caption: `${profile.eraTag} — ${profile.copy} Comms: "${profile.quote}"`,
-        };
+  const inspectItem: Lightbox1987Item = {
+    src:
+      profile.id === "abrams"
+        ? DECK_1987_ASSETS.goofyAbrams1stCav
+        : profile.id === "aegis_dd"
+          ? DECK_1987_ASSETS.donaldVirginiaCruiser
+          : profile.id === "fa18"
+            ? DECK_1987_ASSETS.panchitoHornetHarpoon
+            : profile.id === "f14"
+              ? DECK_1987_ASSETS.launchpadTomcatNimitz
+              : profile.id === "f117"
+                ? DECK_1987_ASSETS.marvinF117Poland
+                : profile.id === "cia"
+                  ? DECK_1987_ASSETS.ciaZeDossier
+                  : profile.id === "delta"
+                    ? DECK_1987_ASSETS.hookBerlinOps
+                    : profile.id === "ranger"
+                      ? DECK_1987_ASSETS.daffyRangerTehran
+                      : profile.id === "usmc87"
+                        ? DECK_1987_ASSETS.bugsCubaLanding
+                        : DECK_1987_ASSETS.heroMaritimeStealth,
+    alt:
+      profile.id === "abrams"
+        ? `${profile.name} (${profile.unit}) 1987 Cold War 1st Cavalry M1A1 Abrams archival photograph`
+        : profile.id === "aegis_dd"
+          ? `${profile.name} (${profile.unit}) 1987 Virginia-class nuclear missile cruiser CGN-38 with PO1 Donald Duck`
+          : profile.id === "fa18"
+            ? `${profile.name} (${profile.unit}) 1987 F/A-18 Hornet anti-ship strike with AGM-84 Harpoon missiles against Soviet fleet`
+            : profile.id === "f14"
+              ? `${profile.name} (${profile.unit}) 1987 F-14 Tomcat catapult launch off USS Nimitz in 1986 Top Gun style`
+              : profile.id === "f117"
+                ? `${profile.name} (${profile.unit}) 1987 F-117 stealth night bombing over Poland dropping ACME piano, anvil, safe, and Illudium Q-36 bomb`
+                : profile.id === "ranger"
+                  ? `${profile.name} (${profile.unit}) in full 1980s Ranger combat gear on the streets of Tehran during the Iran-Iraq Tanker War escalation`
+                  : profile.id === "usmc87"
+                    ? `${profile.name} (${profile.unit}) 1987 amphibious beach landing at Cuba in an AAV-7 to liberate the island from Fidel Castro`
+                    : `${profile.name} (${profile.unit}) 1987 Cold War operational visual`,
+    title: `${profile.unit} · ${profile.name}`,
+    caption: `${profile.eraTag} — ${profile.copy} Signature Comms: "${profile.quote}"`,
+  };
 
   return (
     <div
@@ -578,9 +597,9 @@ function Slide03_1987({ active, onInspect }: Slide1987Props) {
         <section className="theater cw87-maritime">
           <div className="map-lines" />
           <div className="theater-title cw87-theater-title">
-            <span>02 // NORTHERN FLANK &amp; CARRIER · GIUK GAP · TROMSØ</span>
+            <span>02 // MARITIME &amp; AMPHIBIOUS · GIUK GAP · CUBA BEACHHEAD</span>
             <h3>
-              AEGIS FLEET, AIR WING &amp; <b>SILENT SECOND</b>
+              AEGIS FLEET, AIR WING &amp; <b>1ST MARINES</b>
             </h3>
           </div>
           <div className="cw87-roster cw87-roster-4">
@@ -633,12 +652,12 @@ function Slide04_1987({ onInspect }: Slide1987Props) {
                 src: DECK_1987_ASSETS.hookBerlinOps,
                 alt: "Berlin Wall Delta Force Wile E. Coyote, Road Runner and Army Ranger Daffy Duck",
                 primaryLabel: "BERLIN // DELTA COYOTE & RANGER DAFFY",
-                secondarySrc: DECK_1987_ASSETS.shaderNvgMarines,
-                secondaryAlt: "USMC GySgt. Bugs Bunny firing M16A2 under NVG moonlight",
-                secondaryLabel: "NORTHERN FLANK // 2ND MARINES BUGS BUNNY",
+                secondarySrc: DECK_1987_ASSETS.bugsCubaLanding,
+                secondaryAlt: "1st Marines GySgt. Bugs Bunny landing at Cuba in an AAV-7 to liberate the island from Fidel Castro",
+                secondaryLabel: "CUBA LIBERATION // 1ST MARINES BUGS BUNNY",
                 title: "01 · LAND & COVERT SPEC-OPS (1987)",
                 caption:
-                  "Rotate between Delta Force laser designation (Wile E. & Road Runner), 75th Ranger night drops (Daffy), CIA Havana & Cienfuegos espionage (Zé Carioca), and USMC fjord assaults (Bugs Bunny).",
+                  "Rotate between Delta Force laser designation (Wile E. & Road Runner), 75th Ranger Tehran Tanker War & Berlin raids (Daffy), CIA Havana & Cienfuegos espionage (Zé Carioca), and 1st Marine Division amphibious beach landings in Cuba (Bugs Bunny).",
               })
             }
           >
@@ -649,12 +668,12 @@ function Slide04_1987({ onInspect }: Slide1987Props) {
                 fallbackTitle="Delta & Ranger Berlin"
               />
               <PlateImage
-                src={DECK_1987_ASSETS.shaderNvgMarines}
-                alt="Marine Bugs Bunny firing M16A2 at night"
-                fallbackTitle="USMC Night Ops"
+                src={DECK_1987_ASSETS.bugsCubaLanding}
+                alt="1st Marines Bugs Bunny landing in Cuba with AAV-7 amtrac"
+                fallbackTitle="1st Marines Cuba Landing"
               />
               <div className="split-divider">
-                <span>DELTA // USMC</span>
+                <span>DELTA // 1ST MARINES</span>
               </div>
             </div>
             <div className="hud-scrim" />
@@ -684,24 +703,29 @@ function Slide04_1987({ onInspect }: Slide1987Props) {
             className="hud-image scene-sea-armor"
             onClick={() =>
               onInspect?.({
-                customSvg: "abrams",
-                alt: "M1A1 Abrams Fulda Gap thermal gunnery alongside USN Missile Destroyer",
+                src: DECK_1987_ASSETS.donaldVirginiaCruiser,
+                alt: "1987 Virginia-class nuclear guided missile cruiser CGN-38 commanded by PO1 Donald Duck alongside Sgt. Goofy's M1A1 Abrams",
                 title: "02 · SEA & ARMOR (DONALD · GOOFY)",
                 caption:
-                  "Command PO1 Donald Duck's VLS missile-age destroyer firing SM-2 & Tomahawks offshore—or drive Sgt. Goofy's 63-ton M1A1 Abrams across the Fulda Gap.",
+                  "Command PO1 Donald Duck aboard the Virginia-class nuclear cruiser (CGN-38) firing SM-2 from twin Mk 26 launchers offshore—or drive Sgt. Goofy's 63-ton M1A1 Abrams across the Fulda Gap.",
               })
             }
           >
             <div className="hud-photo-split">
               <PlateImage
-                src={DECK_1987_ASSETS.heroMaritimeStealth}
-                alt="USN missile-age destroyer firing Standard missile"
+                src={DECK_1987_ASSETS.donaldVirginiaCruiser}
+                alt="Virginia-class nuclear guided missile cruiser CGN-38 with Donald Duck"
                 className="cw87-crop-destroyer"
-                fallbackTitle="Aegis Missile Destroyer"
+                fallbackTitle="Virginia-Class Cruiser"
               />
-              <AbramsTacticalPlateSvg className="w-full h-full object-cover" />
+              <PlateImage
+                src={DECK_1987_ASSETS.goofyAbrams1stCav}
+                alt="1987 1st Cavalry Division M1A1 Abrams commanded by Sgt. Goofy"
+                className="cw87-crop-abrams"
+                fallbackTitle="1st Cav M1A1 Abrams"
+              />
               <div className="split-divider">
-                <span>DDG // M1A1</span>
+                <span>CGN-38 // M1A1</span>
               </div>
             </div>
             <div className="hud-scrim" />
@@ -732,20 +756,35 @@ function Slide04_1987({ onInspect }: Slide1987Props) {
             className="hud-image scene-air"
             onClick={() =>
               onInspect?.({
-                src: DECK_1987_ASSETS.heroMaritimeStealth,
-                alt: "Marvin F-117 Nighthawk, Panchito F/A-18 Hornet, and Launchpad F-14 Tomcat",
-                title: "03 · STEALTH & CARRIER AIR (MARVIN · PANCHITO · LAUNCHPAD)",
+                src: DECK_1987_ASSETS.panchitoHornetHarpoon,
+                primaryLabel: "VFA-113 // PANCHITO HORNET HARPOON",
+                secondarySrc: DECK_1987_ASSETS.launchpadTomcatNimitz,
+                secondaryAlt: "Ens. Launchpad McQuack catapult launch in F-14 Tomcat off USS Nimitz (CVN-68)",
+                secondaryLabel: "VF-84 // LAUNCHPAD F-14 NIMITZ TOP GUN CATAPULT",
+                alt: "Cdr. Panchito Pistoles launching F/A-18 Hornet with Harpoon missiles alongside rookie Ens. Launchpad McQuack's F-14 Tomcat catapult launch off USS Nimitz",
+                title: "03 · CARRIER AIR WING (PANCHITO · LAUNCHPAD · MARVIN)",
                 caption:
-                  "Stealth Paveway bombing in Marvin's black-project F-117A, multi-role Maverick strikes in Panchito's F/A-18 Hornet, and white-knuckle rookie F-14 intercepts with Launchpad McQuack.",
+                  "Cdr. Panchito's F/A-18 Hornet Harpoon anti-ship sweeps paired with rookie Ens. Launchpad McQuack's F-14 Tomcat catapult launch off the USS Nimitz in high-octane 1986 Top Gun naval style.",
               })
             }
           >
-            <PlateImage
-              src={DECK_1987_ASSETS.heroMaritimeStealth}
-              alt="F-117 Nighthawk, F/A-18 Hornet, and F-14 Tomcat formation"
-              className="hud-photo cw87-crop-aircraft"
-              fallbackTitle="F-117 · F/A-18 · F-14"
-            />
+            <div className="hud-photo-split">
+              <PlateImage
+                src={DECK_1987_ASSETS.panchitoHornetHarpoon}
+                alt="Panchito F/A-18 Hornet launching with Harpoon missiles against Soviet fleet"
+                className="cw87-crop-destroyer"
+                fallbackTitle="F/A-18 Hornet Anti-Ship Strike"
+              />
+              <PlateImage
+                src={DECK_1987_ASSETS.launchpadTomcatNimitz}
+                alt="Launchpad McQuack F-14 Tomcat launch off USS Nimitz"
+                className="cw87-crop-abrams"
+                fallbackTitle="F-14 Tomcat Nimitz Catapult"
+              />
+              <div className="split-divider">
+                <span>F/A-18 // F-14</span>
+              </div>
+            </div>
             <div className="hud-scrim" />
             <span className="hud-corner tl" />
             <span className="hud-corner tr" />
@@ -986,7 +1025,15 @@ function Slide05_1987() {
 /* SLIDE 06 · 1987 TOON PHYSICS                                               */
 /* -------------------------------------------------------------------------- */
 function Slide06_1987({ onInspect }: Slide1987Props) {
-  const panels = [
+  const panels: Array<{
+    step: string;
+    title: string;
+    tag: string;
+    src: string;
+    imgClassName?: string;
+    alt: string;
+    caption: string;
+  }> = [
     {
       step: "01",
       title: "ACME LASER TRAP",
@@ -1000,11 +1047,10 @@ function Slide06_1987({ onInspect }: Slide1987Props) {
       step: "02",
       title: "ANY CRASH COUNTS",
       tag: "F-14 // LAUNCHPAD",
-      src: DECK_1987_ASSETS.heroMaritimeStealth,
-      imgClassName: "cw87-story-tomcat",
-      alt: "Launchpad McQuack banking his F-14 Tomcat over the USN missile destroyer",
+      src: DECK_1987_ASSETS.launchpadTomcatNimitz,
+      alt: "Launchpad McQuack launching his F-14 Tomcat off the USS Nimitz in 1986 Top Gun style",
       caption:
-        "Launchpad survives catastrophic carrier traps via pure 1987 DuckTales cartoon elasticity—sparks fly, wings stay intact.",
+        "Launchpad launches his F-14 Tomcat off the USS Nimitz in high-octane 1986 Top Gun style, surviving chaotic carrier traps with pure 1987 DuckTales cartoon elasticity.",
     },
     {
       step: "03",
