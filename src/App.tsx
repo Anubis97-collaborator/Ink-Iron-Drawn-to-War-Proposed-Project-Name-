@@ -5,12 +5,19 @@ import {
   Gauge,
   Music,
   Radio,
+  ShieldAlert,
   SlidersHorizontal,
   Square,
   Volume2,
   VolumeX,
 } from "lucide-react";
 import { ArmoryCustomizer3D } from "./components/ArmoryCustomizer3D";
+import { ColdWar1987Deck } from "./decks/ColdWar1987Deck";
+import {
+  buildDeckUrl,
+  detectDeckFromLocation,
+  type DeckId,
+} from "./utils/deckRoute";
 import { deckScore, type DeckScoreState } from "./utils/deckScore";
 import {
   NEWSREEL_CLIPS,
@@ -2711,6 +2718,15 @@ const slideNames = [
 ];
 
 export default function App() {
+  const [deck, setDeck] = useState<DeckId>(() =>
+    typeof window !== "undefined"
+      ? detectDeckFromLocation(
+          window.location.pathname,
+          window.location.search,
+          window.location.hash
+        )
+      : "1941"
+  );
   const [current, setCurrent] = useState(0);
   const [transitioning, setTransitioning] = useState(false);
   const [lightbox, setLightbox] = useState<LightboxItem | null>(null);
@@ -2722,6 +2738,33 @@ export default function App() {
     ducked: false,
     timecode: "0:00",
   });
+
+  useEffect(() => {
+    const onPopState = () => {
+      setDeck(
+        detectDeckFromLocation(
+          window.location.pathname,
+          window.location.search,
+          window.location.hash
+        )
+      );
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  const switchDeck = (nextDeck: DeckId) => {
+    if (nextDeck === deck) return;
+    if (nextDeck === "1987") {
+      deckScore.stop();
+      newsreelAudio.stop();
+      theaterSfx.stopAll();
+      characterVoiceEngine.stop();
+    }
+    const base = import.meta.env.BASE_URL || "/";
+    window.history.pushState(null, "", buildDeckUrl(nextDeck, base));
+    setDeck(nextDeck);
+  };
 
   useEffect(() => {
     return deckScore.subscribe(setScoreState);
@@ -2804,6 +2847,10 @@ export default function App() {
     return () => window.removeEventListener("keydown", handleKey);
   }, [current, lightbox, armoryOpen]);
 
+  if (deck === "1987") {
+    return <ColdWar1987Deck onSwitchTo1941={() => switchDeck("1941")} />;
+  }
+
   const CurrentSlide = slideComponents[current];
 
   return (
@@ -2819,6 +2866,15 @@ export default function App() {
           <span>CAMPAIGN PITCH</span>
         </div>
         <div className="topbar-actions">
+          <button
+            type="button"
+            className="deck-switch-btn"
+            onClick={() => switchDeck("1987")}
+            title="Open standalone Ink & Iron II: Red Storm '87 (Cold War Gone Hot) sequel pitch deck"
+          >
+            <ShieldAlert className="w-3 h-3 shrink-0" aria-hidden="true" />
+            <span>1987 SEQUEL</span>
+          </button>
           <button
             type="button"
             aria-pressed={scoreState.playing}

@@ -1138,6 +1138,7 @@
   border: 1px solid currentColor;
   opacity: 0.12;
   transform: skew(-9deg) rotate(-3deg);
+  pointer-events: none;
 }
 
 .theater-title,
@@ -2311,6 +2312,10 @@
 .shader-specs span {
   color: #c8583e;
   font: 700 clamp(4px, 0.42vw, 7px)/1 var(--mono);
+}
+
+.shader-specs .armory-open-btn span {
+  color: #faf3df;
 }
 
 .armory-open-btn {
@@ -4754,5 +4759,693 @@
     gap: 4px;
   }
 }
+
+/* Deck Switch Button */
+.deck-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #8a642c;
+  background: #211b12;
+  padding: 6px 10px;
+  color: #f4d38a;
+  font: 700 9px/1 var(--mono);
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.deck-switch-btn:hover {
+  border-color: #e29a3b;
+  background: #332717;
+  color: #fff3d6;
+}
+
+/* Standalone 1987 Cold War Sequel Theme */
+.deck-1987 {
+  --cw-amber: #e29a3b;
+  --cw-cyan: #4bb8a9;
+  --cw-nvg: #5ce075;
+  background: radial-gradient(circle at 50% 0%, #1c282b 0, transparent 50%), #070a0c;
+}
+
+.deck-1987 .topbar,
+.deck-1987 .deck-nav {
+  background: #0a0f12;
+  border-color: #243238;
+}
+
+.deck-1987 .mini-brand b {
+  color: #e29a3b;
+  border-color: #6b532e;
+}
+
+.deck-1987 .slide {
+  background: #0f1518;
+}
+
+.deck-1987 .kicker-line {
+  background: #e29a3b;
+}
+
+.deck-1987 .slide-head h2 em,
+.deck-1987 .center-head h2 em,
+.deck-1987 .hero-subtitle span,
+.deck-1987 .elevator span {
+  color: #e29a3b;
+}
+
+.deck-1987 .cw87-hero-content {
+  width: 42%;
+}
+
+.deck-1987 .cw87-hero-title {
+  font-size: clamp(38px, 6.2vw, 98px);
+}
+
+.deck-1987 .cw87-hero-title i {
+  color: #e29a3b;
+}
+
+.deck-1987 .cw87-hero-title em {
+  color: #4bb8a9;
+  font-style: normal;
+}
+
+.deck-1987 .hero-wash {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(9, 13, 15, 0.94) 0%,
+      rgba(9, 13, 15, 0.84) 22%,
+      rgba(9, 13, 15, 0.24) 35%,
+      rgba(9, 13, 15, 0.04) 50%,
+      rgba(9, 13, 15, 0.03) 100%
+    ),
+    linear-gradient(0deg, rgba(8, 10, 11, 0.72), transparent 36%);
+}
+
+.deck-1987 .cw87-hero-left-img {
+  object-position: 34% 42%;
+}
+
+.deck-1987 .cw87-hero-right-img {
+  object-position: 86% 45%;
+}
+
+.deck-1987 .hero-stamp {
+  border-color: rgba(226, 154, 59, 0.8);
+  color: #e29a3b;
+  box-shadow: inset 0 0 0 3px rgba(226, 154, 59, 0.14);
+}
+
+.deck-1987 .paper-slide,
+.deck-1987 .slapstick-slide,
+.deck-1987 .vault-slide,
+.deck-1987 .roadmap-slide {
+  background: #c7c3b2;
+  color: #13181a;
+}
+
+.deck-1987 .paper-slide .slide-head h2 em,
+.deck-1987 .slapstick-slide .slide-head h2 em,
+.deck-1987 .vault-slide .slide-head h2 em,
+.deck-1987 .roadmap-slide .slide-head h2 em {
+  color: #9e4f16;
+}
+
+.deck-1987 .cw87-recon-img {
+  filter: contrast(1.06) saturate(0.88);
+}
+
+/* 1987 Slide 3 · 9-unit split roster with official unit heraldry */
+.cw87-theater-slide .center-head {
+  padding: 0.9% 5.2% 0.6%;
+}
+
+.cw87-theater-slide .theater {
+  padding: 1% 2.8% 5.6%;
+}
+
+.cw87-theater-slide .slide-number {
+  bottom: 1.15%;
+  right: 2.4%;
+}
+
+.theater.cw87-central {
+  background: linear-gradient(155deg, #252b23, #0e1312 76%);
+  color: #9ba88d;
+  border-right: 1px solid #3c4b47;
+}
+
+.theater.cw87-maritime {
+  background: linear-gradient(205deg, #1b2d36, #0d1519 76%);
+  color: #7ea3ad;
+}
+
+.cw87-theater-title {
+  position: relative;
+  z-index: 2;
+}
+
+.cw87-theater-title h3 {
+  font-size: clamp(15px, 1.75vw, 28px);
+  margin: 0.35% 0 1%;
+}
+
+.cw87-roster {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  gap: clamp(5px, 0.55vw, 9px);
+}
+
+.cw87-roster-5 {
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+}
+
+.cw87-roster-4 {
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+}
+
+.cw87-roster-card {
+  display: grid;
+  grid-template-columns: clamp(68px, 6.1vw, 96px) 1fr;
+  align-items: stretch;
+  background: linear-gradient(105deg, rgba(12, 17, 20, 0.88), rgba(7, 10, 12, 0.74));
+  border: 1px solid rgba(201, 212, 214, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  min-height: 0;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.cw87-roster-card:hover {
+  border-color: rgba(226, 154, 59, 0.45);
+}
+
+.cw87-maritime .cw87-roster-card:hover {
+  border-color: rgba(75, 184, 169, 0.52);
+}
+
+.cw87-roster-card.is-voice-active {
+  border-color: rgba(226, 154, 59, 0.75);
+  box-shadow: inset 0 0 0 1px rgba(226, 154, 59, 0.25);
+}
+
+.cw87-rank-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 5px;
+  border: 0;
+  border-right: 1px solid rgba(201, 212, 214, 0.15);
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(232, 224, 200, 0.14) 0%,
+    rgba(30, 42, 48, 0.42) 55%,
+    rgba(7, 10, 12, 0.85) 100%
+  );
+  color: #ebe3cc;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.cw87-rank-tab:hover {
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(242, 232, 202, 0.24) 0%,
+    rgba(48, 66, 74, 0.62) 58%,
+    rgba(9, 14, 17, 0.9) 100%
+  );
+}
+
+.cw87-emblem-mount {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(32px, 3vw, 48px);
+  height: clamp(32px, 3vw, 48px);
+  flex-shrink: 0;
+}
+
+.cw87-unit-badge {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.78));
+  transition: transform 0.16s ease;
+}
+
+.cw87-rank-tab:hover .cw87-unit-badge {
+  transform: scale(1.06);
+}
+
+.cw87-unit-code {
+  display: block;
+  max-width: 100%;
+  font: 700 clamp(5px, 0.46vw, 7.2px)/1.08 var(--mono);
+  letter-spacing: 0.04em;
+  color: #dfd6be;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cw87-roster-info {
+  padding: clamp(4px, 0.45vw, 7px) clamp(8px, 0.85vw, 13px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cw87-roster-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cw87-roster-title-group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.cw87-roster-top h4 {
+  margin: 0;
+  color: #f3ebd6;
+  text-transform: uppercase;
+  font: 700 clamp(8.5px, 0.9vw, 14.5px)/1.02 var(--display);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cw87-billet-tag {
+  display: inline-block;
+  padding: 1.5px 5px;
+  border: 1px solid rgba(226, 154, 59, 0.42);
+  background: rgba(226, 154, 59, 0.12);
+  color: #efc074;
+  font: 700 clamp(4.8px, 0.44vw, 7.2px)/1.1 var(--mono);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cw87-maritime .cw87-billet-tag {
+  border-color: rgba(75, 184, 169, 0.45);
+  background: rgba(75, 184, 169, 0.12);
+  color: #82dbd0;
+}
+
+.cw87-roster-info p {
+  margin: 0;
+  color: #bcc6ca;
+  font: 500 clamp(6.2px, 0.63vw, 10.4px)/1.16 var(--condensed);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal;
+}
+
+.cw87-roster-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cw87-roster-bottom .roster-sfx-row {
+  margin-top: 0;
+  flex-wrap: nowrap;
+}
+
+.cw87-spec-tag {
+  color: #8fa3a9;
+  font: 700 clamp(4.8px, 0.45vw, 7.5px)/1 var(--mono);
+  letter-spacing: 0.06em;
+  padding: 2px 5px;
+  border: 1px solid rgba(143, 163, 169, 0.25);
+  background: rgba(12, 18, 22, 0.72);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cw87-crop-destroyer {
+  object-position: 36% 88% !important;
+}
+
+.cw87-crop-aircraft {
+  object-position: 60% 24% !important;
+}
+
+.cw87-story-tomcat {
+  object-position: 92% 34% !important;
+}
+
+.cw87-hw-chip {
+  display: inline-block;
+  padding: 1px 4px;
+  border: 1px solid #49575c;
+  background: rgba(15, 22, 26, 0.88);
+  color: #9ec0c7;
+  font: 700 clamp(4.5px, 0.44vw, 7px)/1.15 var(--mono);
+  white-space: nowrap;
+}
+
+.cw87-progression-note {
+  padding: 6px 10px;
+  background: rgba(12, 18, 20, 0.82);
+  border: 1px solid #35444a;
+}
+
+.cw87-raw-cel-filter {
+  filter: brightness(1.32) saturate(0.75) contrast(0.84) hue-rotate(-35deg);
+}
+
+.deck-1987 .vault-progress > div i {
+  width: 68%;
+  background: #e29a3b;
+}
+
+.deck-1987 .progress button.active i {
+  background: #e29a3b;
+}
+
+.deck-1987 .nav-title b {
+  color: #e29a3b;
+}
+
+/* 1987 Armory & NVG Shader Lab Modal */
+.cw87-armory-shell {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 18px 22px;
+  gap: 14px;
+  background: radial-gradient(circle at 30% 10%, #152126 0%, #090d0f 100%);
+}
+
+.cw87-armory-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid #2b3a40;
+  padding-bottom: 12px;
+}
+
+.cw87-armory-head span {
+  display: block;
+  color: #e29a3b;
+  font: 700 10px/1 var(--mono);
+  letter-spacing: 0.12em;
+}
+
+.cw87-armory-head h3 {
+  margin: 5px 0 3px;
+  color: #f0e8d0;
+  font: 800 clamp(17px, 1.8vw, 26px)/1.05 var(--display);
+}
+
+.cw87-armory-head p {
+  margin: 0;
+  color: #9eb0b6;
+  font: 500 12px/1.3 var(--mono);
+  max-width: 760px;
+}
+
+.cw87-armory-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.cw87-armory-stage {
+  display: grid;
+  grid-template-columns: 1fr 310px;
+  gap: 16px;
+  min-height: 0;
+}
+
+.cw87-armory-canvas {
+  position: relative;
+  border: 1px solid #394c52;
+  background: #06090a;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.cw87-armory-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cw87-armory-img-raw {
+  filter: brightness(1.26) saturate(0.7) contrast(0.85);
+}
+
+.cw87-armory-wipe-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cw87-wipe-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #e29a3b;
+  box-shadow: 0 0 12px rgba(226, 154, 59, 0.8);
+  pointer-events: none;
+}
+
+.cw87-wipe-divider span {
+  position: absolute;
+  top: 12px;
+  left: 6px;
+  padding: 3px 6px;
+  background: #101618;
+  border: 1px solid #e29a3b;
+  color: #f6dfab;
+  font: 700 9px/1 var(--mono);
+}
+
+.cw87-tag-left,
+.cw87-tag-right {
+  position: absolute;
+  bottom: 12px;
+  z-index: 3;
+  padding: 5px 8px;
+  background: rgba(9, 13, 15, 0.86);
+  border: 1px solid #485b62;
+  color: #e4dcc4;
+  font: 700 9px/1 var(--mono);
+}
+
+.cw87-tag-left {
+  left: 12px;
+}
+
+.cw87-tag-right {
+  right: 12px;
+  border-color: #4bb8a9;
+  color: #b4f5eb;
+}
+
+.cw87-pin-btn {
+  position: absolute;
+  z-index: 4;
+  transform: translate(-50%, -50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #e29a3b;
+  background: rgba(12, 16, 18, 0.9);
+  color: #f7e3b3;
+  font: 800 10px/1 var(--mono);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+}
+
+.cw87-pin-btn.is-active {
+  background: #e29a3b;
+  color: #111516;
+}
+
+.cw87-armory-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.cw87-armory-slider-box,
+.cw87-armory-callout {
+  padding: 12px;
+  border: 1px solid #35454b;
+  background: #11181c;
+}
+
+.cw87-armory-slider-box label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: #d6ceb6;
+  font: 700 10px/1 var(--mono);
+}
+
+.cw87-armory-slider-box b {
+  color: #e29a3b;
+}
+
+.cw87-armory-slider-box input {
+  width: 100%;
+  accent-color: #e29a3b;
+}
+
+.cw87-armory-callout span {
+  color: #4bb8a9;
+  font: 700 9.5px/1 var(--mono);
+}
+
+.cw87-armory-callout h4 {
+  margin: 6px 0;
+  color: #f2ead2;
+  font: 700 16px/1.1 var(--display);
+}
+
+.cw87-armory-callout p {
+  margin: 0;
+  color: #b7c4c9;
+  font: 500 13px/1.35 var(--condensed);
+}
+
+.cw87-armory-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.cw87-armory-tabs button {
+  text-align: left;
+  padding: 9px 11px;
+  border: 1px solid #324248;
+  background: #121a1e;
+  color: #b4c2c7;
+  font: 700 10px/1.1 var(--mono);
+}
+
+.cw87-armory-tabs button.active {
+  border-color: #e29a3b;
+  background: #2b2316;
+  color: #f8e4b6;
+}
+
+@media (max-width: 900px),
+  (max-width: 1080px) and (orientation: portrait),
+  (max-height: 540px) and (pointer: coarse) {
+  .deck-switch-btn {
+    padding: 5px 7px;
+    font-size: 8px;
+  }
+
+  .deck-1987 .cw87-hero-content {
+    width: 100%;
+  }
+
+  .cw87-roster-5,
+  .cw87-roster-4 {
+    grid-template-rows: none;
+    gap: 10px;
+  }
+
+  .cw87-roster-card {
+    grid-template-columns: 78px 1fr;
+    min-height: 92px;
+  }
+
+  .cw87-emblem-mount {
+    width: 44px;
+    height: 44px;
+  }
+
+  .cw87-unit-code {
+    font-size: 7.5px;
+    white-space: normal;
+  }
+
+  .cw87-roster-info {
+    padding: 8px 10px;
+    gap: 5px;
+  }
+
+  .cw87-roster-title-group {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .cw87-roster-top h4 {
+    font-size: 14px;
+    white-space: normal;
+  }
+
+  .cw87-billet-tag {
+    font-size: 7.5px;
+  }
+
+  .cw87-roster-info p {
+    font-size: 12.5px;
+    line-height: 1.25;
+    -webkit-line-clamp: unset;
+  }
+
+  .cw87-roster-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .cw87-roster-bottom .roster-sfx-row {
+    flex-wrap: wrap;
+  }
+
+  .cw87-spec-tag {
+    font-size: 8px;
+  }
+
+  .cw87-armory-stage {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(220px, 1fr) auto;
+  }
+
+  .cw87-armory-head {
+    flex-direction: column;
+  }
+}
+
 
 
