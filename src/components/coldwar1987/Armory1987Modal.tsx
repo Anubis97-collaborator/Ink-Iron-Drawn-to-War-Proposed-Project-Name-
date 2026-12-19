@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import { DECK_1987_ASSETS } from "../../data/coldWar1987";
 
-type Armory1987PlateId = "nvg-shader" | "m16a2" | "f117-stealth" | "aegis-vls";
+type Armory1987PlateId = "nvg-shader" | "armor-evol" | "a10-warthog" | "cas-apache" | "seal-asw";
 
 interface PinSpec {
   id: string;
@@ -29,10 +29,10 @@ const PLATES: Record<Armory1987PlateId, PlateSpec> = {
   "nvg-shader": {
     id: "nvg-shader",
     tabLabel: "2.5D NVG & RIM SHADER",
-    kicker: "SHADER PIPELINE // 1987 NIGHT OPS",
+    kicker: "SHADER PIPELINE // 1987–1989 NIGHT OPS",
     title: "2.5D CONTACT & THERMAL / NVG SHADER",
     subtitle:
-      "Slide the wipe bar to inspect flat unlit 2D cel animation versus emerald AN/PVS-7 moonlight scatter and 5.56 muzzle-flash rim light.",
+      "Slide the wipe bar to inspect flat unlit 2D cel animation versus emerald AN/PVS-7 moonlight scatter and 5.56mm muzzle-flash rim light.",
     src: DECK_1987_ASSETS.shaderNvgMarines,
     beforeLabel: "UNSHADED CEL",
     afterLabel: "2.5D NVG + MUZZLE RIM",
@@ -44,7 +44,7 @@ const PLATES: Record<Armory1987PlateId, PlateSpec> = {
         y: 22,
         title: "Woodland M81 PASGT Kevlar Dome",
         detail:
-          "Micro-texel Woodland camouflage wrap conforms to cartoon ear cutouts while preserving crisp hand-inked silhouettes.",
+          "Micro-texel Woodland camouflage wrap conforms to Bugs Bunny's ear cutouts while preserving crisp hand-inked silhouettes.",
       },
       {
         id: "flash",
@@ -53,7 +53,7 @@ const PLATES: Record<Armory1987PlateId, PlateSpec> = {
         y: 52,
         title: "5.56mm Muzzle Rim Key Light",
         detail:
-          "Warm amber muzzle discharge wraps Bugs Bunny's gloves and receiver walls in real time against dark concrete.",
+          "Warm amber muzzle discharge wraps Bugs Bunny's gloves and receiver walls in real time across Crimean and Cuban bunkers.",
       },
       {
         id: "nvg",
@@ -62,109 +62,140 @@ const PLATES: Record<Armory1987PlateId, PlateSpec> = {
         y: 28,
         title: "AN/PVS-7 Moonlight Bloom & Rain Sheen",
         detail:
-          "Emerald phosphorus scatter and puddle ground-contact shadows anchor cel characters inside a late-2000s tactical engine.",
+          "Emerald phosphorus scatter and puddle ground-contact shadows anchor cel infantry inside a modern tactical engine.",
       },
     ],
   },
-  m16a2: {
-    id: "m16a2",
-    tabLabel: "COLT M16A2 / CAR-15",
-    kicker: "STANDARD & DELTA SMALL ARMS // 1987",
-    title: "U.S. M16A2 RIFLE & CAR-15 CARBINE",
+  "armor-evol": {
+    id: "armor-evol",
+    tabLabel: "2ND ARMD · M60A3 → M1A1",
+    kicker: "PART I · 2ND ARMORED & 8TH ID MECH",
+    title: "2ND ARMORED M60A3 TTS TO LATE-80S M1A1 ABRAMS",
     subtitle:
-      "Zero WWII anachronisms—every Ranger, Marine, and Delta operative carries authentic 1987 5.56mm rifles, 30-rd curved STANAG mags, and ribbed handguards.",
-    src: DECK_1987_ASSETS.hookBerlinOps,
-    beforeLabel: "BASE PLATE",
-    afterLabel: "NVG CONTRAST GRADE",
+      "Track Sgt. Goofy's hardware arc from 1987 German M60A3 defense to late-stage M1A1 Abrams variants alongside Mortimer's 8th ID mechanized squads.",
+    src: DECK_1987_ASSETS.goofyAbrams1stCav,
+    beforeLabel: "1987 M60A3 BASE",
+    afterLabel: "1988–89 M1A1 THERMAL",
     pins: [
       {
-        id: "bdu",
+        id: "turret",
         num: "01",
-        x: 33,
-        y: 58,
-        title: "Woodland M81 BDU & Ranger Black Beret",
+        x: 42,
+        y: 44,
+        title: "120mm M256 Smoothbore & Chobham",
         detail:
-          "Daffy Duck sports authentic 1987 75th Ranger fatigues with unit flash—shaded by sodium Berlin streetlights.",
+          "Replaces early-war 105mm gunnery mid-campaign in Czechoslovakia and Hungary to defeat late-Soviet explosive reactive armor.",
       },
       {
-        id: "nomex",
+        id: "mech",
         num: "02",
-        x: 61,
-        y: 56,
-        title: "1st SFOD-D Black Nomex Assault Rig",
+        x: 72,
+        y: 64,
+        title: "8th ID M113 & Bradley Dismount Coordination",
         detail:
-          "Wile E. Coyote wears 1987 Delta Force matte-black chest webbing and parachute leg harnesses for Berlin corridor raids.",
+          "Mortimer's 8th Infantry Division mechanized squads clear anti-tank teams in Poland and Baltic towns while Goofy locks retreating T-80Us.",
       },
     ],
   },
-  "f117-stealth": {
-    id: "f117-stealth",
-    tabLabel: "F-117A & HORNET / TOMCAT",
-    kicker: "BLACK PROJECT & CARRIER WINGS // 1987",
-    title: "TONOPAH STEALTH & NAVY FLEET AIR",
+  "a10-warthog": {
+    id: "a10-warthog",
+    tabLabel: "354TH FS · A-10A",
+    kicker: "PART I · 354TH FIGHTER SQUADRON (BULLDOGS)",
+    title: "CAPT. PORKY PIG · 354TH FS A-10A WARTHOG",
     subtitle:
-      "Faceted radar-absorbing F-117A panels (Marvin) paired with carrier-deck F/A-18 Hornet (Panchito) and variable-sweep F-14 Tomcat (Launchpad).",
-    src: DECK_1987_ASSETS.heroMaritimeStealth,
-    beforeLabel: "STUDIO CLEAN PASS",
-    afterLabel: "COMBAT RIM & EXHAUST",
+      "Inspect European-One woodland camouflage, Capt. Porky Pig inside the bubble canopy, and dynamic 30mm GAU-8 Avenger muzzle illumination over German Autobahn armor.",
+    src: DECK_1987_ASSETS.porkyA10Warthog,
+    beforeLabel: "UNSHADED CEL",
+    afterLabel: "GAU-8 + RIM LIGHTING",
     pins: [
       {
-        id: "nighthawk",
-        num: "01",
-        x: 37,
-        y: 23,
-        title: "F-117A Faceted RAM Canopy & Marvin",
-        detail:
-          "Still classified in real-world 1987, Marvin's Nighthawk drops into our alternate Red Storm timeline with baffled slot exhausts.",
-      },
-      {
-        id: "hornet",
-        num: "02",
-        x: 68,
-        y: 20,
-        title: "F/A-18 Hornet Multi-Role Strike",
-        detail:
-          "Panchito toggles Sidewinders and Harpoons seamlessly between fleet air defense and fjord close air support.",
-      },
-      {
-        id: "tomcat",
-        num: "03",
-        x: 84,
-        y: 34,
-        title: "F-14 Tomcat Rookie Handling (Launchpad)",
-        detail:
-          "Variable-sweep wings react dynamically to Launchpad's chaotic stick inputs and last-second carrier wave-offs.",
-      },
-    ],
-  },
-  "aegis-vls": {
-    id: "aegis-vls",
-    tabLabel: "MISSILE-AGE DESTROYER",
-    kicker: "USN SURFACE COMBATANT // 1987",
-    title: "MODERN MISSILE-AGE DESTROYER SYSTEMS",
-    subtitle:
-      "Donald Duck trades 1940s 5-inch manual turrets for SPY-1 phased-array radar, SM-2 Standard missiles, Harpoons, and 20mm Phalanx CIWS.",
-    src: DECK_1987_ASSETS.heroMaritimeStealth,
-    beforeLabel: "SEA STATE RAW",
-    afterLabel: "VLS PLUME LIGHTING",
-    pins: [
-      {
-        id: "vls",
+        id: "gau8",
         num: "01",
         x: 24,
-        y: 44,
-        title: "Standard Missile & Tomahawk Ignition",
+        y: 78,
+        title: "30mm GAU-8/A Avenger Burst",
         detail:
-          "Amber rocket plumes cast dynamic warm bounce light across the destroyer superstructure and storm swells.",
+          "Seven-barrel rotary cannon firing depleted-uranium rounds casts warm amber rim glow onto snowy Bavarian pines and retreating Soviet T-72s.",
       },
       {
-        id: "spy1",
+        id: "cockpit",
         num: "02",
-        x: 53,
-        y: 54,
-        title: "Phased-Array Bridge & Phalanx CIWS",
+        x: 47,
+        y: 31,
+        title: "Capt. Porky Pig Cockpit Rig",
         detail:
-          "Tracking sea-skimming Backfire bombers in real time while Donald yells damage-control orders over the 1MC.",
+          "Classic cel-animated Porky Pig sits inside the A-10A bubble canopy in a 1980s USAF olive HGU-55/P helmet and oxygen gear calling close air support.",
+      },
+      {
+        id: "euroone",
+        num: "03",
+        x: 74,
+        y: 34,
+        title: "European-One Woodland Airframe",
+        detail:
+          "Authentic dark green woodland camouflage, twin high-mounted TF34 turbofans, twin tails, and underwing AGM-65D Mavericks matched from archival USAF airframes.",
+      },
+    ],
+  },
+  "cas-apache": {
+    id: "cas-apache",
+    tabLabel: "1-6 CAV · AH-64A",
+    kicker: "PART I · 1-6 CAVALRY APACHE & 354TH FS",
+    title: "1-6 CAVALRY AH-64A APACHE & WARTHOG CAS",
+    subtitle:
+      "First permanently stationed AH-64 unit in Germany: inspect Elmer Fudd's emerald IHADSS targeting monocle and twin Hellfire launches paired with Porky's 354th FS Warthogs.",
+    src: DECK_1987_ASSETS.elmerApacheGermany,
+    beforeLabel: "CLEAN CEL COCKPIT",
+    afterLabel: "IHADSS + HELLFIRE PLUME",
+    pins: [
+      {
+        id: "ihadss",
+        num: "01",
+        x: 74,
+        y: 44,
+        title: "IHADSS Thermal Helmet Monocle",
+        detail:
+          "Real-time green phosphor targeting rim-lights Elmer Fudd inside the AH-64A canopy while flying nap-of-the-earth over Bavarian pines.",
+      },
+      {
+        id: "hellfire",
+        num: "02",
+        x: 34,
+        y: 46,
+        title: "AGM-114 Hellfire Tank Hunt Plumes",
+        detail:
+          "Dynamic exhaust light illuminates falling snow and armored Soviet T-72 columns as 1-6 Cavalry and 354th FS Warthogs coordinate gun runs.",
+      },
+    ],
+  },
+  "seal-asw": {
+    id: "seal-asw",
+    tabLabel: "SEAL TEAM 1 · NSWG-1",
+    kicker: "PART II · SEAL TEAM 1 VBSS & MARITIME",
+    title: "SEAL TEAM 1 VBSS BOARDING, ASW & CIA COVER",
+    subtitle:
+      "Pre-Darkwing Drake Mallard in authentic 1980s Navy SEAL VBSS shipboard gear sweeps decks beside Donald's ASW screen and Zé, Nestor & Pedrão's tour cover.",
+    src: DECK_1987_ASSETS.drakeSeal1Vbss,
+    beforeLabel: "SEA STATE RAW",
+    afterLabel: "VBSS + FLASHLIGHT RIM",
+    pins: [
+      {
+        id: "protec",
+        num: "01",
+        x: 56,
+        y: 34,
+        title: "1980s VBSS Nomex & Protec Kit",
+        detail:
+          "Grey flight coveralls, U.S. flag patch, Protec helmet with dust goggles, and unmasked Drake Mallard silhouettes before Darkwing Duck ever airs.",
+      },
+      {
+        id: "mp5",
+        num: "02",
+        x: 42,
+        y: 36,
+        title: "Suppressed MP5-N Tactical Weapon Light",
+        detail:
+          "Warm tactical barrel-light blooms across wet frigate decking during 1988 Operation Praying Mantis platform raids and 1989 Sevastopol clears.",
       },
     ],
   },
@@ -202,7 +233,7 @@ export function Armory1987Modal({
       className="armory-modal deck-1987-modal"
       role="dialog"
       aria-modal="true"
-      aria-label="1987 Cold War Ordnance and Shader Lab"
+      aria-label="1987–1989 Cold War Ordnance and Shader Lab"
     >
       <div className="cw87-armory-shell">
         <header className="cw87-armory-head">
@@ -297,13 +328,13 @@ export function Armory1987Modal({
 
             {selectedPin && (
               <div className="cw87-armory-callout">
-                <span>CALLOUT // {selectedPin.num}</span>
+                <span>CALLOUT · {selectedPin.num}</span>
                 <h4>{selectedPin.title}</h4>
                 <p>{selectedPin.detail}</p>
               </div>
             )}
 
-            <div className="cw87-armory-tabs" role="tablist" aria-label="1987 Armory plates">
+            <div className="cw87-armory-tabs" role="tablist" aria-label="1987 Duology Armory plates">
               {(Object.keys(PLATES) as Armory1987PlateId[]).map((id) => (
                 <button
                   key={id}

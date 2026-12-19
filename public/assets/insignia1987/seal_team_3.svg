@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260" width="240" height="260">
+  <defs>
+    <linearGradient id="sealNavy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#143252" />
+      <stop offset="100%" stop-color="#091829" />
+    </linearGradient>
+    <linearGradient id="sealGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f6d365" />
+      <stop offset="100%" stop-color="#b9861e" />
+    </linearGradient>
+  </defs>
+  <path d="M28 24 H212 V140 C212 194 120 242 120 242 C120 242 28 194 28 140 Z" fill="url(#sealNavy)" stroke="url(#sealGold)" stroke-width="5.5" />
+  <path d="M38 34 H202 V138 C202 184 120 226 120 226 C120 226 38 184 38 138 Z" fill="none" stroke="#4bb8a9" stroke-width="1.5" stroke-opacity="0.55" />
+  <!-- SEAL Winged Anchor & Trident -->
+  <path d="M46 92 C74 82 96 92 120 108 C144 92 166 82 194 92 C178 110 156 120 120 122 C84 120 62 110 46 92 Z" fill="url(#sealGold)" stroke="#4c3409" stroke-width="1.5" />
+  <!-- Central Trident -->
+  <line x1="120" y1="46" x2="120" y2="174" stroke="#f6d365" stroke-width="5.5" stroke-linecap="round" />
+  <path d="M98 58 V88 C98 100 142 100 142 88 V58" fill="none" stroke="#f6d365" stroke-width="5" stroke-linecap="round" />
+  <polygon points="120,38 114,52 126,52" fill="#fff0b5" />
+  <polygon points="98,48 93,60 103,60" fill="#fff0b5" />
+  <polygon points="142,48 137,60 147,60" fill="#fff0b5" />
+  <!-- Anchor Flukes -->
+  <path d="M92 152 C100 172 140 172 148 152" fill="none" stroke="url(#sealGold)" stroke-width="5" stroke-linecap="round" />
+  <text x="120" y="194" text-anchor="middle" fill="#f6d365" font-family="Georgia, serif" font-size="14.5" font-weight="700" letter-spacing="1.4">SEAL TEAM 3</text>
+  <text x="120" y="210" text-anchor="middle" fill="#8ee3d7" font-family="monospace" font-size="9.5" font-weight="700">NAVAL SPECWAR · 1987</text>
+</svg>

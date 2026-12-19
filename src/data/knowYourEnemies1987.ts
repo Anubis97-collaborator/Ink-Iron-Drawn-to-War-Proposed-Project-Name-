@@ -49,20 +49,20 @@ export const KNOW_YOUR_ENEMIES_1987_THEATERS: Record<
 > = {
   naval: {
     id: "naval",
-    tabLabel: "NAVAL-AMPHIBIOUS CAMPAIGN",
-    shortCountLabel: "CUBA FAR · NORTH KOREA KPA · IRAN IRGC 1988 · SOVIET UKRAINE 1989",
-    theaterTitle: "Four Littoral & Sea-Lane Adversaries (1987–1989)",
+    tabLabel: "PART II · NAVAL-AIR-AMPHIBIOUS",
+    shortCountLabel: "ATLANTIC · CUBA FAR · KOREA KPA (1987) · IRAN IRGC (1988) · SOVIET UKRAINE (1989)",
+    theaterTitle: "Atlantic to Kyiv: Four Coastal & Sea-Lane Adversaries (1987–1989)",
     compositionNote:
-      "Amphibious task forces confront Cuban Revolutionary Armed Forces, North Korea’s KPA, Iranian IRGC gunboats circa 1988, and the Soviet Army in Ukraine circa 1989.",
+      "Duology Part II deploys across the Atlantic & Cuba Libre, 1987 Korean Peninsula (KPA), 1988 Iran (Operation Earnest Will & Praying Mantis), and 1989 Crimea toward Kyiv.",
     combatants: [
       {
         id: "cuba_far",
         orderCode: "01",
         name: "Cuban Revolutionary Armed Forces",
-        designation: "FAR · Caribbean Littoral & Coastal Missile Garrisons",
-        campaignPhase: "1987 · Cienfuegos & Mariel",
+        designation: "FAR · Atlantic & Cuba Libre Coastal Garrisons",
+        campaignPhase: "1987 · Atlantic & Cuba Libre",
         tacticalSummary:
-          "Soviet-advised motorized battalions, coastal anti-ship batteries, and fortified harbor approaches guarding sea lanes across the Straits of Florida.",
+          "Soviet-advised motorized battalions, coastal anti-ship batteries, and fortified harbor approaches guarding sea lanes across the Caribbean.",
         equipment: "BTR-60PB · SA-6 Gainful · P-15 Termit coastal batteries",
         reelId: "urgent_fury",
       },
@@ -70,8 +70,8 @@ export const KNOW_YOUR_ENEMIES_1987_THEATERS: Record<
         id: "dprk_kpa",
         orderCode: "02",
         name: "North Korea’s KPA",
-        designation: "Korean People’s Army · DMZ & Amphibious Commando Corps",
-        campaignPhase: "1987–1988 · 38th Parallel DMZ",
+        designation: "Korean People’s Army · 1987 Peninsula Littoral Front",
+        campaignPhase: "1987 · Korean Peninsula DMZ",
         tacticalSummary:
           "Deeply dug-in long-range tube artillery paired with fast coastal landing craft and special-operations infiltration brigades.",
         equipment: "Chonma-ho MBT · M-1978 Koksan 170mm · Romeo patrol subs",
@@ -81,10 +81,10 @@ export const KNOW_YOUR_ENEMIES_1987_THEATERS: Record<
         id: "iran_irgc_1988",
         orderCode: "03",
         name: "Iranian IRGC (c. 1988)",
-        designation: "Sepah Navy · Tanker War & Strait of Hormuz",
-        campaignPhase: "1988 · Praying Mantis & Gulf",
+        designation: "Sepah Navy · Earnest Will & Operation Praying Mantis",
+        campaignPhase: "1988 · Gulf & Strait of Hormuz",
         tacticalSummary:
-          "High-speed Boghammar swarm boats, moored contact mines, and shore-launched Silkworm missiles contesting carrier escort lanes.",
+          "High-speed Boghammar swarm boats, moored contact mines, and shore-launched Silkworm missiles contesting tanker escort lanes.",
         equipment: "Boghammar fast craft · HY-2 Silkworm · M-08 naval mines",
         reelId: "uss_missouri_88",
       },
@@ -92,10 +92,10 @@ export const KNOW_YOUR_ENEMIES_1987_THEATERS: Record<
         id: "soviet_ukraine_1989",
         orderCode: "04",
         name: "Soviet Army in Ukraine (c. 1989)",
-        designation: "Kiev & Odessa Military Districts · Black Sea Littoral",
-        campaignPhase: "1989 · Crimea & Black Sea Coast",
+        designation: "Kiev & Odessa Districts · Crimea Beachhead to Kyiv",
+        campaignPhase: "1989 · Crimea Landing → Kyiv",
         tacticalSummary:
-          "Late-Cold War Guards mechanized divisions and Black Sea Naval Infantry defending Soviet carrier yards and Crimean airstrips.",
+          "Late-Cold War Guards mechanized divisions and Black Sea Naval Infantry defending Crimean landing beaches on the road to Kyiv.",
         equipment: "T-80BV · Slava-class cruisers · Zubr LCAC hovercraft",
         reelId: "soviet_sea_power",
       },
@@ -149,11 +149,11 @@ export const KNOW_YOUR_ENEMIES_1987_THEATERS: Record<
   },
   europe: {
     id: "europe",
-    tabLabel: "EUROPEAN AIRLAND CAMPAIGN",
-    shortCountLabel: "EAST GERMAN NVA & SOVIET ARMY + WARSAW PACT ALLIES",
-    theaterTitle: "NVA & Soviet Spearheads — Pact Satellites in Reserve",
+    tabLabel: "PART I · EUROPEAN AIRLAND",
+    shortCountLabel: "EAST GERMAN NVA & SOVIET ARMY (GERMANY → BALTICS · WARSAW PACT)",
+    theaterTitle: "Warsaw Pact Liberation: Germany to Baltic States (1987–1989)",
     compositionNote:
-      "First and foremost, NATO’s Central Front clashes with the East German NVA and Group of Soviet Forces in Germany (GSFG), while Hungary, Poland, and Czechoslovakia form the secondary Warsaw Pact echelons.",
+      "Duology Part I clashes first with East German NVA and Group of Soviet Forces in Germany (GSFG) before liberating Czechoslovakia, Hungary, Poland, and the Baltics from an exhausting late-stage USSR.",
     combatants: [
       {
         id: "east_german_nva",

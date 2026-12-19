@@ -43,59 +43,65 @@ const UNIT_AUDIO_BACKING: Record<
   ColdWarUnitId,
   Record<ColdWarSfxCategory, { url?: string; synthMode: string; gain: number }>
 > = {
-  delta: {
-    weapons: { url: `${SFX_DIR}/1st_mar_gunfire.mp3`, synthMode: "suppressed", gain: 0.72 },
-    propulsion: { url: `${SFX_DIR}/9th_inf_engine.mp3`, synthMode: "buggy", gain: 0.65 },
-    ordnance: { url: `${SFX_DIR}/1st_mar_artillery.mp3`, synthMode: "laser", gain: 0.8 },
-    comms: { synthMode: "meep", gain: 0.85 },
+  mech_mortimer: {
+    weapons: { url: `${SFX_DIR}/9th_inf_gunfire.mp3`, synthMode: "bradley", gain: 0.82 },
+    propulsion: { url: `${SFX_DIR}/9th_inf_engine.mp3`, synthMode: "bradley", gain: 0.72 },
+    ordnance: { url: `${SFX_DIR}/9th_inf_artillery.mp3`, synthMode: "m16a2", gain: 0.82 },
+    comms: { synthMode: "default", gain: 0.82 },
   },
-  ranger: {
-    weapons: { url: `${SFX_DIR}/9th_inf_gunfire.mp3`, synthMode: "saw", gain: 0.85 },
-    propulsion: { url: `${SFX_DIR}/8th_af_engine.mp3`, synthMode: "c130", gain: 0.68 },
-    ordnance: { url: `${SFX_DIR}/9th_inf_artillery.mp3`, synthMode: "gustaf", gain: 0.85 },
-    comms: { synthMode: "ky57", gain: 0.82 },
-  },
-  abrams: {
-    weapons: { url: `${SFX_DIR}/2nd_armd_artillery.mp3`, synthMode: "sabot", gain: 0.92 },
+  armor_goofy: {
+    weapons: { url: `${SFX_DIR}/2nd_armd_artillery.mp3`, synthMode: "turbine", gain: 0.92 },
     propulsion: { url: `${SFX_DIR}/2nd_armd_engine.mp3`, synthMode: "turbine", gain: 0.78 },
-    ordnance: { url: `${SFX_DIR}/2nd_armd_gunfire.mp3`, synthMode: "coax", gain: 0.85 },
+    ordnance: { url: `${SFX_DIR}/2nd_armd_gunfire.mp3`, synthMode: "cvc", gain: 0.85 },
     comms: { synthMode: "cvc", gain: 0.82 },
   },
-  f117: {
-    weapons: { synthMode: "lgb", gain: 0.84 },
-    propulsion: { url: `${SFX_DIR}/cv6_engine.mp3`, synthMode: "stealth", gain: 0.56 },
-    ordnance: { url: `${SFX_DIR}/8th_af_artillery.mp3`, synthMode: "paveway", gain: 0.86 },
-    comms: { synthMode: "marvin", gain: 0.85 },
+  a10_porky: {
+    weapons: { url: `${SFX_DIR}/8th_af_gunfire.mp3`, synthMode: "gau8", gain: 0.86 },
+    propulsion: { url: `${SFX_DIR}/8th_af_engine.mp3`, synthMode: "gau8", gain: 0.72 },
+    ordnance: { url: `${SFX_DIR}/8th_af_artillery.mp3`, synthMode: "fox2", gain: 0.86 },
+    comms: { synthMode: "rwr", gain: 0.84 },
   },
-  cia: {
-    weapons: { synthMode: "ppk", gain: 0.78 },
-    propulsion: { synthMode: "havana", gain: 0.65 },
-    ordnance: { synthMode: "flash", gain: 0.72 },
-    comms: { url: `${CW87_AUDIO_DIR}/havana_cienfuegos_v02a.mp3`, synthMode: "numbers", gain: 0.85 },
+  delta_coyote: {
+    weapons: { url: `${SFX_DIR}/1st_mar_gunfire.mp3`, synthMode: "frogman", gain: 0.72 },
+    propulsion: { url: `${SFX_DIR}/9th_inf_engine.mp3`, synthMode: "default", gain: 0.65 },
+    ordnance: { url: `${SFX_DIR}/1st_mar_artillery.mp3`, synthMode: "meep", gain: 0.82 },
+    comms: { synthMode: "meep", gain: 0.85 },
   },
-  aegis_dd: {
+  apache_elmer: {
+    weapons: { url: `${SFX_DIR}/8th_af_gunfire.mp3`, synthMode: "apache", gain: 0.82 },
+    propulsion: { url: `${SFX_DIR}/8th_af_engine.mp3`, synthMode: "apache", gain: 0.72 },
+    ordnance: { url: `${SFX_DIR}/2nd_armd_artillery.mp3`, synthMode: "fox2", gain: 0.86 },
+    comms: { synthMode: "apache", gain: 0.85 },
+  },
+  asw_donald: {
     weapons: { url: `${SFX_DIR}/usn_gunfire.mp3`, synthMode: "ciws", gain: 0.88 },
     propulsion: { url: `${SFX_DIR}/usn_engine.mp3`, synthMode: "lm2500", gain: 0.7 },
     ordnance: { url: `${SFX_DIR}/usn_artillery.mp3`, synthMode: "vls", gain: 0.92 },
-    comms: { synthMode: "spy1", gain: 0.85 },
+    comms: { synthMode: "sonar", gain: 0.85 },
   },
-  fa18: {
+  cia_caballeros: {
+    weapons: { synthMode: "frogman", gain: 0.74 },
+    propulsion: { synthMode: "default", gain: 0.62 },
+    ordnance: { synthMode: "numbers", gain: 0.75 },
+    comms: { url: `${CW87_AUDIO_DIR}/havana_cienfuegos_v02a.mp3`, synthMode: "numbers", gain: 0.85 },
+  },
+  navair_panchito: {
     weapons: { url: `${SFX_DIR}/cv6_gunfire.mp3`, synthMode: "vulcan", gain: 0.84 },
     propulsion: { url: `${SFX_DIR}/8th_af_engine.mp3`, synthMode: "f404", gain: 0.76 },
     ordnance: { url: `${SFX_DIR}/cv6_artillery.mp3`, synthMode: "fox2", gain: 0.86 },
     comms: { synthMode: "rwr", gain: 0.84 },
   },
-  f14: {
-    weapons: { url: `${SFX_DIR}/8th_af_gunfire.mp3`, synthMode: "vulcan", gain: 0.82 },
-    propulsion: { url: `${SFX_DIR}/cv6_engine.mp3`, synthMode: "tf30", gain: 0.78 },
-    ordnance: { url: `${SFX_DIR}/cv6_artillery.mp3`, synthMode: "phoenix", gain: 0.85 },
-    comms: { synthMode: "waveoff", gain: 0.86 },
-  },
-  usmc87: {
+  usmc_bugs: {
     weapons: { url: `${SFX_DIR}/1st_mar_gunfire.mp3`, synthMode: "m16a2", gain: 0.85 },
-    propulsion: { url: `${SFX_DIR}/1st_mar_engine.mp3`, synthMode: "lcac", gain: 0.72 },
-    ordnance: { url: `${SFX_DIR}/1st_mar_artillery.mp3`, synthMode: "dragon", gain: 0.86 },
-    comms: { synthMode: "nvg", gain: 0.8 },
+    propulsion: { url: `${SFX_DIR}/1st_mar_engine.mp3`, synthMode: "nvg", gain: 0.72 },
+    ordnance: { url: `${SFX_DIR}/1st_mar_artillery.mp3`, synthMode: "m16a2", gain: 0.86 },
+    comms: { synthMode: "nvg", gain: 0.82 },
+  },
+  seal_drake: {
+    weapons: { url: `${SFX_DIR}/1st_mar_gunfire.mp3`, synthMode: "frogman", gain: 0.74 },
+    propulsion: { synthMode: "sonar", gain: 0.68 },
+    ordnance: { synthMode: "frogman", gain: 0.82 },
+    comms: { synthMode: "frogman", gain: 0.85 },
   },
 };
 
@@ -140,34 +146,47 @@ function playSynthCue(ctx: AudioContext, mode: string, baseGain = 0.25) {
 
   switch (mode) {
     case "meep": {
-      // Classic Road Runner dual-pitch horn chirp + laser pulse
       tone(980, 0.02, 0.12, "triangle", 1120, 0.55);
       tone(1140, 0.18, 0.14, "triangle", 1240, 0.55);
       tone(2200, 0.38, 0.22, "sine", 1600, 0.22);
       break;
     }
-    case "marvin": {
-      // F-117 stealth modulator + Q-36 space-age telemetry chime
-      tone(1480, 0.02, 0.09, "sine", 880, 0.35);
-      tone(1820, 0.13, 0.09, "sine", 1100, 0.35);
-      tone(440, 0.25, 0.35, "sawtooth", 210, 0.22);
+    case "gau8": {
+      // A-10 Warthog 30mm GAU-8 rotary cannon BRRRT buzz
+      tone(92, 0.02, 0.52, "sawtooth", 78, 0.55);
+      tone(184, 0.02, 0.52, "square", 145, 0.28);
+      break;
+    }
+    case "apache": {
+      // AH-64 Apache rotor pulse + target hunter chirp
+      [0.02, 0.12, 0.22, 0.32].forEach((t) => tone(95, t, 0.06, "triangle", 62, 0.42));
+      tone(1320, 0.42, 0.12, "sine", 1620, 0.3);
+      break;
+    }
+    case "bradley": {
+      // M242 25mm Bushmaster rhythmic autocannon + Bradley diesel
+      tone(110, 0.01, 0.45, "triangle", 95, 0.3);
+      [0.04, 0.18, 0.32].forEach((t) => tone(210, t, 0.07, "square", 85, 0.38));
+      break;
+    }
+    case "sonar": {
+      // Destroyer ASW active hull sonar ping + echo
+      tone(1480, 0.02, 0.28, "sine", 1440, 0.48);
+      tone(1480, 0.36, 0.24, "sine", 1420, 0.22);
+      break;
+    }
+    case "frogman": {
+      // SEAL Team 1 suppressed MP5-N bursts & underwater SDV pulse
+      [0.02, 0.11, 0.2].forEach((t) => tone(310, t, 0.045, "triangle", 110, 0.35));
+      tone(680, 0.32, 0.18, "sine", 940, 0.26);
       break;
     }
     case "numbers": {
-      // 1987 CIA Berlin Numbers Station shortwave 4-note triad
       [659, 784, 587, 880].forEach((f, idx) => tone(f, idx * 0.16, 0.14, "sine", undefined, 0.36));
-      break;
-    }
-    case "waveoff": {
-      // Carrier LSO wave-off klaxon + F-14 hydraulic thud
-      tone(520, 0.02, 0.16, "sawtooth", 480, 0.38);
-      tone(520, 0.22, 0.16, "sawtooth", 460, 0.38);
-      tone(110, 0.42, 0.28, "triangle", 45, 0.55);
       break;
     }
     case "fox2":
     case "rwr": {
-      // AIM-9 Sidewinder IR seeker growl + lock chirp
       tone(1950, 0.02, 0.45, "sawtooth", 2450, 0.28);
       tone(2850, 0.48, 0.22, "square", 2850, 0.25);
       break;
@@ -175,7 +194,6 @@ function playSynthCue(ctx: AudioContext, mode: string, baseGain = 0.25) {
     case "spy1":
     case "ciws":
     case "vls": {
-      // Aegis SPY-1 radar ping + VLS missile ignition sweep
       tone(1320, 0.02, 0.08, "sine", 1320, 0.42);
       tone(1320, 0.18, 0.08, "sine", 1320, 0.42);
       tone(160, 0.3, 0.5, "sawtooth", 70, 0.35);
@@ -183,20 +201,17 @@ function playSynthCue(ctx: AudioContext, mode: string, baseGain = 0.25) {
     }
     case "turbine":
     case "cvc": {
-      // AGT1500 Abrams turbine spool whistle + VIC-1 squelch
       tone(420, 0.02, 0.55, "sine", 1380, 0.3);
       tone(150, 0.02, 0.45, "triangle", 190, 0.3);
       break;
     }
     case "nvg":
     case "m16a2": {
-      // AN/PVS-7 high-voltage image intensifier hum + 3-round burst ticks
       tone(3200, 0.02, 0.5, "sine", 3150, 0.14);
       [0.1, 0.18, 0.26].forEach((t) => tone(190, t, 0.05, "square", 70, 0.35));
       break;
     }
     default: {
-      // KY-57 VINSON encrypted tactical radio squelch chirp
       tone(1650, 0.01, 0.05, "square", 2100, 0.26);
       tone(1150, 0.08, 0.06, "sine", 950, 0.32);
       tone(1850, 0.16, 0.08, "triangle", 1400, 0.24);

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 136 136" role="img" aria-label="354th Fighter Squadron Bulldogs emblem">
+  <defs>
+    <radialGradient id="fs354Sky" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#2860b8" />
+      <stop offset="100%" stop-color="#10295c" />
+    </radialGradient>
+  </defs>
+  <!-- Outer golden yellow flight-patch border & inner crimson ring -->
+  <circle cx="68" cy="68" r="63" fill="#f2bc2a" stroke="#181c22" stroke-width="2.5" />
+  <circle cx="68" cy="68" r="57" fill="#b42025" />
+  <circle cx="68" cy="68" r="51" fill="url(#fs354Sky)" stroke="#f2bc2a" stroke-width="1.8" />
+  <!-- A-10 Warthog straight-wing + twin-tail silhouette flying high -->
+  <g fill="#cfd8e6" stroke="#121c33" stroke-width="1.1">
+    <path d="M68 25 L71 36 L98 41 L98 45 L71 45 L70 54 L80 57 L80 60 L68 58 L56 60 L56 57 L66 54 L65 45 L38 45 L38 41 L65 36 Z" />
+  </g>
+  <!-- Fierce Bulldogs Squadron mascot head -->
+  <g transform="translate(68, 76)">
+    <!-- Collar with spikes -->
+    <path d="M-24 14 Q0 24 24 14 L22 25 Q0 34 -22 25 Z" fill="#b42025" stroke="#161414" stroke-width="1.6" />
+    <circle cx="-11" cy="21" r="2.2" fill="#f2bc2a" />
+    <circle cx="0" cy="23" r="2.2" fill="#f2bc2a" />
+    <circle cx="11" cy="21" r="2.2" fill="#f2bc2a" />
+    <!-- Bulldog Ears -->
+    <polygon points="-24,-18 -33,-10 -26,-2" fill="#d98b26" stroke="#161414" stroke-width="1.6" stroke-linejoin="round" />
+    <polygon points="24,-18 33,-10 26,-2" fill="#d98b26" stroke="#161414" stroke-width="1.6" stroke-linejoin="round" />
+    <!-- Golden-tan bulldog cranium & jowls -->
+    <path d="M-25,-10 C-27,-28 27,-28 25,-10 C31,-4 31,12 21,16 C12,20 -12,20 -21,16 C-31,12 -31,-4 -25,-10 Z" fill="#e89e2e" stroke="#161414" stroke-width="1.8" />
+    <!-- Furrowed brows & glaring eyes -->
+    <path d="M-19,-11 L-5,-5 M19,-11 L5,-5" stroke="#161414" stroke-width="2.4" stroke-linecap="round" />
+    <ellipse cx="-11" cy="-6" rx="4" ry="2.8" fill="#ffffff" stroke="#161414" stroke-width="1.2" />
+    <ellipse cx="11" cy="-6" rx="4" ry="2.8" fill="#ffffff" stroke="#161414" stroke-width="1.2" />
+    <circle cx="-10" cy="-6" r="1.6" fill="#161414" />
+    <circle cx="10" cy="-6" r="1.6" fill="#161414" />
+    <!-- Snub black nose -->
+    <path d="M-6,-2 L6,-2 L4,4 L0,6 L-4,4 Z" fill="#161414" />
+    <!-- Underbite jowls & white fangs -->
+    <path d="M-18,7 Q0,17 18,7 L15,15 Q0,21 -15,15 Z" fill="#b42025" stroke="#161414" stroke-width="1.4" />
+    <polygon points="-13,8 -10,1 -7,9" fill="#ffffff" stroke="#161414" stroke-width="1.1" />
+    <polygon points="13,8 10,1 7,9" fill="#ffffff" stroke="#161414" stroke-width="1.1" />
+  </g>
+  <!-- Bottom Designation Banner -->
+  <path d="M22 104 Q68 118 114 104 L110 120 Q68 133 26 120 Z" fill="#10295c" stroke="#f2bc2a" stroke-width="1.8" />
+  <text x="68" y="117" text-anchor="middle" fill="#ffd95a" font-family="monospace" font-size="11.5" font-weight="900" letter-spacing="0.8">354TH FS</text>
+</svg>

@@ -36,7 +36,7 @@ export function UnitBadge1987({
 
 export function AbramsTacticalPlateSvg({ className = "w-full h-full" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 420 240" className={className} role="img" aria-label="1987 1st Cavalry Division M1A1 Abrams Fulda Gap thermal gunnery tactical illustration">
+    <svg viewBox="0 0 420 240" className={className} role="img" aria-label="1987 2nd Armored Division M1A1 Abrams Fulda Gap thermal gunnery tactical illustration">
       <defs>
         <linearGradient id="cw87AbramsSky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#141c1a" />
@@ -77,10 +77,10 @@ export function AbramsTacticalPlateSvg({ className = "w-full h-full" }: { classN
         <polygon points="290,18 355,6 325,18 362,18 325,22 352,32" fill="url(#cw87AbramsGlow)" />
       </g>
       <text x="16" y="24" fill="#5ce075" fontFamily="monospace" fontSize="10" fontWeight="700">
-        1ST CAVALRY // M1A1 ABRAMS · 120MM APFSDS
+        2ND ARMORED · M60A3 TTS → M1A1 ABRAMS · 120MM APFSDS
       </text>
       <text x="16" y="224" fill="#e29a3b" fontFamily="monospace" fontSize="9.5" fontWeight="700">
-        AGT1500 TURBINE · CHOBHAM THERMAL SIGHT · FULDA SECTOR
+        GERMANY → CZECH → HUNGARY → POLAND → BALTIC CORRIDOR
       </text>
     </svg>
   );

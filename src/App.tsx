@@ -14,6 +14,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import { ArmoryCustomizer3D } from "./components/ArmoryCustomizer3D";
+import { FirefightSlidePanel } from "./components/FirefightSlidePanel";
 import { ColdWar1987Deck } from "./decks/ColdWar1987Deck";
 import {
   getArchivalReelEmbedUrl,
@@ -1601,7 +1602,7 @@ function Slide06({ onInspect }: SlideProps) {
           ))}
         </div>
       </div>
-      <SlideNumber n="06" label="TOON PHYSICS" />
+      <SlideNumber n="07" label="TOON PHYSICS" />
     </article>
   );
 }
@@ -1731,7 +1732,7 @@ function Slide07({ onInspect, onOpenArmory }: SlideProps) {
           </div>
         </div>
       </div>
-      <SlideNumber n="07" label="BUDGET & ART" />
+      <SlideNumber n="08" label="BUDGET & ART" />
     </article>
   );
 }
@@ -2025,7 +2026,7 @@ function Slide08({ onInspect }: SlideProps) {
           </div>
         </div>
       </div>
-      <SlideNumber n="08" label="ARCHIVAL VAULT" />
+      <SlideNumber n="09" label="ARCHIVAL VAULT" />
     </article>
   );
 }
@@ -2190,8 +2191,17 @@ function Slide09(_: SlideProps) {
           </div>
         </section>
       </div>
-      <SlideNumber n="09" label="KNOW YOUR ENEMIES" />
+      <SlideNumber n="06" label="KNOW YOUR ENEMIES" />
     </article>
+  );
+}
+
+function Slide10_Firefight(_: SlideProps) {
+  return (
+    <FirefightSlidePanel
+      era="1941"
+      slideBadge={<SlideNumber n="10" label="FIREFIGHT MODE" />}
+    />
   );
 }
 
@@ -2270,7 +2280,7 @@ function Slide10(_: SlideProps) {
         <b>I&amp;I</b>
         <span>STUDIO CONTACT // DEVELOPMENT DECK</span>
       </div>
-      <SlideNumber n="10" label="ROADMAP & ASK" />
+      <SlideNumber n="11" label="ROADMAP & ASK" />
     </article>
   );
 }
@@ -2281,10 +2291,11 @@ const slideComponents = [
   Slide03,
   Slide04,
   Slide05,
+  Slide09,
   Slide06,
   Slide07,
   Slide08,
-  Slide09,
+  Slide10_Firefight,
   Slide10,
 ];
 
@@ -2294,10 +2305,11 @@ const slideNames = [
   "Two theaters",
   "Gameplay",
   "Progression",
+  "Know your enemies",
   "Toon physics",
   "Budget & art",
   "Archival vault",
-  "Know your enemies",
+  "Firefight mode",
   "Roadmap & ask",
 ];
 
@@ -2425,7 +2437,7 @@ export default function App() {
         goTo(current - 1);
       }
       if (event.key === "Home") goTo(0);
-      if (event.key === "End") goTo(9);
+      if (event.key === "End") goTo(slideComponents.length - 1);
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
@@ -2534,13 +2546,13 @@ export default function App() {
               </button>
             ))}
           </div>
-          <span className="nav-count">10</span>
+          <span className="nav-count">{slideComponents.length}</span>
         </div>
         <button
           type="button"
           className="nav-arrow next"
           onClick={() => goTo(current + 1)}
-          disabled={current === 9}
+          disabled={current === slideComponents.length - 1}
           aria-label="Next slide"
         >
           →

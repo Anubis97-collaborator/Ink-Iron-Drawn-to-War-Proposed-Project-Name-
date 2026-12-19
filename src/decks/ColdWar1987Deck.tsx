@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  AlignJustify,
   ChevronDown,
+  ChevronRight,
   ChevronUp,
   Crosshair,
   ExternalLink,
@@ -8,7 +10,10 @@ import {
   Flame,
   Gauge,
   Music,
+  Pause,
+  Play,
   Radio,
+  RotateCcw,
   ShieldAlert,
   SlidersHorizontal,
   Square,
@@ -18,7 +23,9 @@ import {
 import {
   DECK_1987_ASSETS,
   DECK_1987_BRIEFING_CLIPS,
+  DECK_1987_DUOLOGY_META,
   DECK_1987_PROGRESSION_AXES,
+  DECK_1987_PROLOGUE_CRAWL,
   DECK_1987_ROSTER,
   DECK_1987_SLIDE_NAMES,
   get1987ProgressionRowsByTheater,
@@ -46,6 +53,7 @@ import {
 } from "../utils/coldWarAudio";
 import { Armory1987Modal } from "../components/coldwar1987/Armory1987Modal";
 import { ScoreTrackPopover } from "../components/coldwar1987/ScoreTrackPopover";
+import { FirefightSlidePanel } from "../components/FirefightSlidePanel";
 import { YouTubeScoreDock } from "../components/coldwar1987/YouTubeScoreDock";
 import {
   AbramsTacticalPlateSvg,
@@ -66,8 +74,11 @@ export interface Lightbox1987Item {
 
 type Slide1987Props = {
   active: boolean;
+  duologyTitle: Deck1987TheaterKey;
+  onSelectDuology: (next: Deck1987TheaterKey) => void;
   onInspect?: (item: Lightbox1987Item) => void;
   onOpenArmory?: () => void;
+  onGoToSlide?: (index: number) => void;
 };
 
 function PlateImage({
@@ -89,7 +100,7 @@ function PlateImage({
         className={`flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#192226] via-[#121719] to-[#0a0d0e] p-4 text-center ${className}`}
       >
         <span className="font-mono text-[10px] tracking-widest text-[#e29a3b] uppercase">
-          1987 Recon Plate
+          1987–89 Recon Plate
         </span>
         <strong className="mt-1 text-sm font-bold text-[#e4dcc4]">
           {fallbackTitle}
@@ -145,71 +156,236 @@ function Bullet87({
 }
 
 /* -------------------------------------------------------------------------- */
-/* SLIDE 01 · HIGH CONCEPT                                                    */
+/* SLIDE 01 · HIGH CONCEPT (DUOLOGY ANCHOR)                                   */
 /* -------------------------------------------------------------------------- */
-function Slide01_1987() {
+function Slide01_1987({
+  duologyTitle,
+  onSelectDuology,
+  onGoToSlide,
+}: Slide1987Props) {
+  const activeMeta = DECK_1987_DUOLOGY_META[duologyTitle];
+
   return (
     <article className="slide hero-slide">
       <div className="poster-image">
         <div className="poster-split">
           <div className="poster-panel poster-panel-left">
             <PlateImage
-              src={DECK_1987_ASSETS.hookBerlinOps}
-              alt="1987 Berlin Wall night recon showing Daffy Duck as an Army Ranger alongside Delta Force Wile E. Coyote and Road Runner"
+              src={DECK_1987_ASSETS.goofyAbrams1stCav}
+              alt="Part I Europe: 2nd Armored Division Sgt. Goofy spearheading Warsaw Pact liberation from West Germany to the Baltic States"
               className="poster-split-img cw87-hero-left-img"
-              fallbackTitle="Berlin Wall · Delta & 75th Ranger"
+              fallbackTitle="Part I · Germany to Baltic States"
             />
           </div>
           <div className="poster-panel poster-panel-right">
             <PlateImage
-              src={DECK_1987_ASSETS.heroMaritimeStealth}
-              alt="1987 North Atlantic missile destroyer launching SM-2 missile under Marvin the Martian's F-117 Nighthawk, Panchito's F/A-18 Hornet, and Launchpad McQuack's F-14 Tomcat"
+              src={DECK_1987_ASSETS.panchitoHornetHarpoon}
+              alt="Part II Maritime: Cdr. Panchito Naval Aviation Hornets, Donald Duck fleet ASW, 1st Marines and Navy SEAL amphibious push from the Atlantic to Crimea and Kyiv"
               className="poster-split-img cw87-hero-right-img"
-              fallbackTitle="GIUK Gap · F-117, F/A-18 & F-14"
+              fallbackTitle="Part II · Atlantic to Crimea & Kyiv"
             />
           </div>
         </div>
         <div className="poster-seam" />
         <div className="poster-vignette" />
         <div className="poster-caption">
-          FULDA CORRIDOR · GIUK GAP // OCTOBER 1987
+          {activeMeta.routeSummary} // {activeMeta.yearSpan}
         </div>
       </div>
       <div className="hero-wash" />
       <div className="hero-content cw87-hero-content">
-        <Kicker87>Standalone Cold War Gone Hot Sequel</Kicker87>
+        <Kicker87>Scope-Controlled 1987–1989 Cold War Duology</Kicker87>
         <h1 className="hero-title cw87-hero-title">
           INK <i>&amp;</i> IRON <em>II</em>
         </h1>
         <div className="hero-subtitle">
-          RED STORM <span>—</span> 1987
+          {activeMeta.title} <span>—</span> {activeMeta.yearSpan}
         </div>
         <p className="tagline">
-          “Deterrence just failed—and the Toons just got missile clearance.”
+          “Two focused 5-hero campaigns—European Warsaw Pact liberation and
+          Naval-Air-Amphibious—charting the exhaustion of the late-stage USSR.”
         </p>
-        <div className="elevator">
-          <span>HIGH CONCEPT</span>
-          <p>
-            A standalone late-Cold-War combined-arms sequel in the spirit of{" "}
-            <em>World in Conflict</em> and <em>Call of Duty: Black Ops</em>.
-            Fulda Gap M1A1 tank charges, Delta sabotage, CIA Havana &amp;
-            Cienfuegos recon, Aegis destroyers, stealth F-117 strikes, and 1987{" "}
-            <em>DuckTales</em> rookie Launchpad McQuack learning the F-14 Tomcat.
-          </p>
+
+        <div
+          className="cw87-hero-duology-bar"
+          role="tablist"
+          aria-label="Select 1987–1989 Cold War Duology campaign"
+        >
+          {(["europe", "maritime"] as const).map((tid) => {
+            const meta = DECK_1987_DUOLOGY_META[tid];
+            const isSelected = duologyTitle === tid;
+            return (
+              <button
+                key={tid}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                className={`cw87-hero-duology-btn is-${tid} ${
+                  isSelected ? "is-active" : ""
+                }`}
+                onClick={() => onSelectDuology(tid)}
+              >
+                <span>{meta.partLabel}</span>
+                <b>{tid === "europe" ? "GERMANY → BALTICS" : "ATLANTIC → KYIV"}</b>
+              </button>
+            );
+          })}
         </div>
+
+        <div className="elevator">
+          <span>{activeMeta.subtitle}</span>
+          <p>{activeMeta.goalStatement}</p>
+        </div>
+
+        <button
+          type="button"
+          className="cw87-hero-crawl-btn"
+          onClick={() => onGoToSlide?.(1)}
+        >
+          <Play className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>PLAY 1987 PROLOGUE CRAWL</span>
+          <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        </button>
       </div>
       <div className="hero-stamp">
-        <span>DEFCON 2</span>
-        <b>RED STORM</b>
-        <small>SEQUEL DECK // 1987</small>
+        <span>{duologyTitle === "europe" ? "PART I // EUROPE" : "PART II // MARITIME"}</span>
+        <b>1987–1989</b>
+        <small>DUOLOGY DECK // NO BLOAT</small>
       </div>
-      <SlideNumber87 n="01" label="HIGH CONCEPT" />
+      <SlideNumber87 n="01" label="DUOLOGY CONCEPT" />
     </article>
   );
 }
 
 /* -------------------------------------------------------------------------- */
-/* SLIDE 02 · THE HOOK                                                        */
+/* SLIDE 02 · PROLOGUE CRAWL (STAR WARS / SPACEBALLS 1987 PARODY)             */
+/* -------------------------------------------------------------------------- */
+function Slide02_1987_Crawl({ active, onGoToSlide }: Slide1987Props) {
+  const [isPaused, setIsPaused] = useState(false);
+  const [isStatic, setIsStatic] = useState(false);
+  const [replayKey, setReplayKey] = useState(0);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setIsStatic(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (active) {
+      setIsPaused(false);
+      setReplayKey((k) => k + 1);
+    }
+  }, [active]);
+
+  const handleReplay = () => {
+    setIsStatic(false);
+    setIsPaused(false);
+    setReplayKey((k) => k + 1);
+  };
+
+  return (
+    <article
+      className={`slide cw87-crawl-slide ${isStatic ? "is-static" : ""} ${isPaused ? "is-paused" : ""}`}
+      aria-label="1987 Cold War Duology opening prologue crawl"
+    >
+      <div className="cw87-starfield" aria-hidden="true">
+        <div className="cw87-stars cw87-stars-sm" />
+        <div className="cw87-stars cw87-stars-md" />
+        <div className="cw87-stars cw87-stars-lg" />
+      </div>
+      <div className="cw87-crawl-horizon" aria-hidden="true" />
+
+      <div className="cw87-crawl-header">
+        <p className="cw87-crawl-leadin">{DECK_1987_PROLOGUE_CRAWL.leadIn}</p>
+        <div className="cw87-crawl-logo">
+          <h2>{DECK_1987_PROLOGUE_CRAWL.logoTop}</h2>
+          <span>{DECK_1987_PROLOGUE_CRAWL.logoSub}</span>
+        </div>
+        <p className="cw87-crawl-spoof">{DECK_1987_PROLOGUE_CRAWL.spoofSubtitle}</p>
+      </div>
+
+      {isStatic ? (
+        <div className="cw87-crawl-static-grid">
+          {DECK_1987_PROLOGUE_CRAWL.chapters.map((chapter) => (
+            <section key={chapter.id} className="cw87-crawl-static-card">
+              <h3>{chapter.heading}</h3>
+              <p>{chapter.body}</p>
+            </section>
+          ))}
+        </div>
+      ) : (
+        <div className="cw87-crawl-viewport">
+          <div className="cw87-crawl-plane" key={replayKey}>
+            <div className="cw87-crawl-track">
+              {DECK_1987_PROLOGUE_CRAWL.chapters.map((chapter) => (
+                <section key={chapter.id} className="cw87-crawl-chapter">
+                  <h3>{chapter.heading}</h3>
+                  <p>{chapter.body}</p>
+                </section>
+              ))}
+              <p className="cw87-crawl-endmark">
+                ★ END OF PROLOGUE · ENTERING 1987 EUROPE &amp; MARITIME THEATERS ★
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="cw87-crawl-controls" role="group" aria-label="Opening crawl playback controls">
+        <button
+          type="button"
+          className={`cw87-crawl-ctrl-btn ${!isStatic && !isPaused ? "is-active" : ""}`}
+          disabled={isStatic}
+          onClick={() => setIsPaused((prev) => !prev)}
+        >
+          {isPaused ? (
+            <Play className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          ) : (
+            <Pause className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          )}
+          <span>{isPaused ? "PLAY" : "PAUSE"}</span>
+        </button>
+
+        <button
+          type="button"
+          className="cw87-crawl-ctrl-btn"
+          onClick={handleReplay}
+        >
+          <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>REPLAY</span>
+        </button>
+
+        <button
+          type="button"
+          aria-pressed={isStatic}
+          className={`cw87-crawl-ctrl-btn ${isStatic ? "is-active" : ""}`}
+          onClick={() => {
+            setIsStatic((prev) => !prev);
+            setIsPaused(false);
+          }}
+        >
+          <AlignJustify className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>{isStatic ? "3D CRAWL" : "READ STATIC"}</span>
+        </button>
+
+        <button
+          type="button"
+          className="cw87-crawl-ctrl-btn is-next"
+          onClick={() => onGoToSlide?.(2)}
+        >
+          <span>TO THE HOOK</span>
+          <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        </button>
+      </div>
+
+      <SlideNumber87 n="02" label="PROLOGUE CRAWL" />
+    </article>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* SLIDE 03 · THE HOOK                                                        */
 /* -------------------------------------------------------------------------- */
 function Slide02_1987({ active, onInspect }: Slide1987Props) {
   const [audioState, setAudioState] = useState(() => coldWarAudio.getState());
@@ -228,22 +404,22 @@ function Slide02_1987({ active, onInspect }: Slide1987Props) {
 
   const frames = [
     {
-      src: DECK_1987_ASSETS.hookBerlinOps,
-      alt: "1987 Berlin Wall checkpoint recon photo with Army Ranger Daffy Duck and Delta Force Wile E. Coyote and Road Runner",
-      stamp: "BERLIN SECTOR\nOCT 1987",
-      caption: "TAPE 01 // CHECKPOINT ALPHA",
-      title: "Tape 01 · Berlin Corridor Recon (Oct 1987)",
+      src: DECK_1987_ASSETS.physicsAcmeDelta,
+      alt: "1987 Delta Force Wile E. Coyote tactical infiltration along the East-West German corridor",
+      stamp: "GERMANY → BALTICS\n1987–1989",
+      caption: "PART I // WARSAW LIBERATION",
+      title: "Part I · 8th ID, 2nd Armored & Delta Recon (1987–1989)",
       detail:
-        "35mm sodium-vapor reconnaissance plate splicing 75th Ranger SSgt. Daffy Duck and 1st SFOD-D operatives Wile E. Coyote & Road Runner along the Berlin concrete wall.",
+        "Part I pairs Mortimer Mouse (8th Infantry Div), Sgt. Goofy (2nd Armored M60A3 TTS upgrading to M1A1 Abrams), Capt. Porky Pig (354th FS A-10 Warthog), Delta Coyote, and CWO3 Elmer Fudd (1-6 Cavalry AH-64 Apache) from Germany to the Baltic States.",
     },
     {
       src: DECK_1987_ASSETS.ciaZeDossier,
-      alt: "1987 CIA Cartoon Intelligence Agency operative Zé Carioca in Havana overlooking the Soviet naval base at Cienfuegos Bay, Cuba",
-      stamp: "CIA // HAVANA\nOCT 1987",
-      caption: "DOSSIER // CIENFUEGOS RECON",
-      title: "UMBRA File · CIA Havana & Cienfuegos Station (1987)",
+      alt: "Cartoon Intelligence Agency agent Zé Carioca with Nestor and Pedrão running tour-operator social stealth overseas",
+      stamp: "CIA TRIO // PRESS COVER\n1987–1989",
+      caption: "PART II // SOCIAL STEALTH",
+      title: "Part II · CIA Tour-Operator & Press Cover (1987–1989)",
       detail:
-        "Agent Zé Carioca on covert balcony watch in Havana—photographing Soviet submarines and guided-missile warships docked at Cienfuegos Bay.",
+        "José Carioca, Nestor & Pedrão from the Zé Carioca comics execute social stealth posing as tour operators and journalists ahead of Donald Duck's fleet defense, Panchito's Hornets, Bugs's 1st Marines, and pre-Darkwing SEAL Drake Mallard.",
     },
   ];
 
@@ -251,13 +427,13 @@ function Slide02_1987({ active, onInspect }: Slide1987Props) {
     <article className="slide paper-slide">
       <div className="paper-grid" />
       <header className="slide-head">
-        <Kicker87>The Cold War hook</Kicker87>
+        <Kicker87>Managing sequel scope via a Cold War Duology</Kicker87>
         <h2>
-          NOT JUST RETRO.
+          TWO CAMPAIGNS.
           <br />
-          <em>DETERRENCE GONE HOT.</em>
+          <em>1987 TO LATE 1989.</em>
         </h2>
-        <p>Why Classic Toons &amp; 1987 Rookie Icons Fit the Brink of WWIII</p>
+        <p>Why Splitting Europe &amp; Maritime Stops Scope Creep and Charts Soviet Exhaustion</p>
       </header>
       <div className="hook-layout">
         <div className="filmstrip">
@@ -296,23 +472,26 @@ function Slide02_1987({ active, onInspect }: Slide1987Props) {
             </button>
           ))}
           <div className="sprockets bottom" />
-          <div className="film-label">VHS ARCHIVE // KY-57 ENCRYPTED</div>
+          <div className="film-label">DUOLOGY DOSSIER // 1987–1989</div>
         </div>
         <div className="hook-copy">
-          <Bullet87 title="Generational Continuity (1945 → 1987):">
-            Veterans like Donald, Bugs, Panchito, Daffy, Zé, and Goofy move
-            into 1987 billets—joined by Space-Age Marvin, Delta’s Coyote &amp;
-            Road Runner, and rookie aviator Launchpad McQuack straight from the
-            1987 <em>DuckTales</em> era.
+          <Bullet87 title="Part I — European Warsaw Pact Liberation (1987–1989):">
+            Mortimer Mouse (8th ID Mech), Sgt. Goofy (2nd Armored M60A3 →
+            M1A1), Porky Pig (354th FS A-10), Wile E. Coyote (Delta), and Elmer
+            Fudd (1-6 Cavalry AH-64 Apache) fight across Germany, Czechoslovakia,
+            Hungary, Poland, and the Baltic States.
           </Bullet87>
-          <Bullet87 title="Analog-to-Digital Contrast:">
-            Grounded 2D ink characters fight beneath CRT radar sweeps, green
-            AN/PVS-7 night vision, VHS gun-camera static, and glowing Aegis VLS
-            plumes.
+          <Bullet87 title="Part II — Naval-Air-Amphibious Campaign (1987–1989):">
+            PO1 Donald Duck (Fleet &amp; ASW), Zé Carioca, Nestor &amp; Pedrão
+            (CIA tour/press social stealth), Cdr. Panchito (Naval Aviation),
+            GySgt. Bugs Bunny (1st Marines), and pre-Darkwing SEAL Drake Mallard
+            push from the Atlantic, Cuba Libre &amp; Korea ’87 through Iran ’88
+            (Earnest Will / Praying Mantis) to Crimea and Kyiv.
           </Bullet87>
-          <Bullet87 title="Authentic 1987 Doctrine Only:">
-            F-117A black-project sorties, M1A1 turbine thrusts, M16A2 3-round
-            bursts, and Standard Missiles—zero futuristic sci-fi clutter.
+          <Bullet87 title="Visualizing Late-Stage USSR Exhaustion:">
+            Spanning three full years (1987–1989) lets Goofy’s armor upgrade
+            from M60A3 TTS to M1A1 Abrams while Soviet logistics fracture across
+            every liberated republic.
           </Bullet87>
           <div className="newsreel-audio-bar">
             <div className="newsreel-audio-head">
@@ -359,13 +538,13 @@ function Slide02_1987({ active, onInspect }: Slide1987Props) {
           </div>
         </div>
       </div>
-      <SlideNumber87 n="02" label="THE HOOK" />
+      <SlideNumber87 n="03" label="THE HOOK" />
     </article>
   );
 }
 
 /* -------------------------------------------------------------------------- */
-/* SLIDE 03 · TWO THEATERS (ALL 9 CAST MEMBERS)                               */
+/* SLIDE 03 · DUOLOGY ROSTERS (STRICT 5 EUROPE + 5 MARITIME)                  */
 /* -------------------------------------------------------------------------- */
 const CW_SFX_BUTTONS: Array<{
   category: ColdWarSfxCategory;
@@ -377,6 +556,81 @@ const CW_SFX_BUTTONS: Array<{
   { category: "ordnance", label: "ORDNANCE", Icon: Flame },
   { category: "comms", label: "COMMS", Icon: Radio },
 ];
+
+function getInspectItemForUnit(profile: ColdWarUnitProfile): Lightbox1987Item {
+  switch (profile.id) {
+    case "mech_mortimer":
+      return {
+        src: DECK_1987_ASSETS.mortimer8IdMech,
+        alt: `${profile.name} (${profile.unit}) — 8th Infantry Division M113A2 patrol in West Germany`,
+        title: `${profile.unit} · ${profile.name}`,
+        caption: `${profile.eraTag} — ${profile.copy} Signature Comms: "${profile.quote}"`,
+      };
+    case "armor_goofy":
+      return {
+        src: DECK_1987_ASSETS.goofyAbrams1stCav,
+        alt: `${profile.name} (${profile.unit}) — 2nd Armored Division transitioning from M60A3 TTS to M1A1 Abrams`,
+        title: `${profile.unit} · ${profile.name}`,
+        caption: `${profile.eraTag} — ${profile.copy} Signature Comms: "${profile.quote}"`,
+      };
+    case "delta_coyote":
+      return {
+        src: DECK_1987_ASSETS.physicsAcmeDelta,
+        alt: `${profile.name} (${profile.unit}) behind Warsaw Pact lines`,
+        title: `${profile.unit} · ${profile.name}`,
+        caption: `${profile.eraTag} — ${profile.copy} Signature Comms: "${profile.quote}"`,
+      };
+    case "a10_porky":
+      return {
+        src: DECK_1987_ASSETS.porkyA10Warthog,
+        alt: `${profile.name} (${profile.unit}) — 354th Fighter Squadron European-One woodland A-10A Warthog firing GAU-8 over Germany`,
+        title: `${profile.unit} · ${profile.name}`,
+        caption: `${profile.eraTag} — ${profile.copy} Signature Comms: "${profile.quote}"`,
+      };
+    case "apache_elmer":
+      return {
+        src: DECK_1987_ASSETS.elmerApacheGermany,
+        alt: `${profile.name} (${profile.unit}) — 1st Bn, 6th Cavalry AH-64A Apache tank hunting in Germany`,
+        title: `${profile.unit} · ${profile.name}`,
+        caption: `${profile.eraTag} — ${profile.copy} Signature Comms: "${profile.quote}"`,
+      };
+    case "asw_donald":
+      return {
+        src: DECK_1987_ASSETS.donaldVirginiaCruiser,
+        alt: `${profile.name} (${profile.unit}) fleet defense and submarine hunting`,
+        title: `${profile.unit} · ${profile.name}`,
+        caption: `${profile.eraTag} — ${profile.copy} Signature Comms: "${profile.quote}"`,
+      };
+    case "cia_caballeros":
+      return {
+        src: DECK_1987_ASSETS.ciaZeDossier,
+        alt: `${profile.name} (${profile.unit}) tour-operator and journalist social stealth`,
+        title: `${profile.unit} · ${profile.name}`,
+        caption: `${profile.eraTag} — ${profile.copy} Signature Comms: "${profile.quote}"`,
+      };
+    case "navair_panchito":
+      return {
+        src: DECK_1987_ASSETS.panchitoHornetHarpoon,
+        alt: `${profile.name} (${profile.unit}) carrier air defense and Harpoon strikes`,
+        title: `${profile.unit} · ${profile.name}`,
+        caption: `${profile.eraTag} — ${profile.copy} Signature Comms: "${profile.quote}"`,
+      };
+    case "usmc_bugs":
+      return {
+        src: DECK_1987_ASSETS.bugsCubaLanding,
+        alt: `${profile.name} (${profile.unit}) 1st Marine Division amphibious campaign`,
+        title: `${profile.unit} · ${profile.name}`,
+        caption: `${profile.eraTag} — ${profile.copy} Signature Comms: "${profile.quote}"`,
+      };
+    case "seal_drake":
+      return {
+        src: DECK_1987_ASSETS.drakeSeal1Vbss,
+        alt: `${profile.name} (${profile.unit}) — 1980s SEAL Team 1 VBSS shipboarding operation`,
+        title: `${profile.unit} · ${profile.name}`,
+        caption: `${profile.eraTag} — ${profile.copy} Signature Comms: "${profile.quote}"`,
+      };
+  }
+}
 
 function RosterCard1987({
   profile,
@@ -394,47 +648,7 @@ function RosterCard1987({
   onInspect?: (item: Lightbox1987Item) => void;
 }) {
   const isVoicePlaying = activeVoiceId === profile.id;
-
-  const inspectItem: Lightbox1987Item = {
-    src:
-      profile.id === "abrams"
-        ? DECK_1987_ASSETS.goofyAbrams1stCav
-        : profile.id === "aegis_dd"
-          ? DECK_1987_ASSETS.donaldVirginiaCruiser
-          : profile.id === "fa18"
-            ? DECK_1987_ASSETS.panchitoHornetHarpoon
-            : profile.id === "f14"
-              ? DECK_1987_ASSETS.launchpadTomcatNimitz
-              : profile.id === "f117"
-                ? DECK_1987_ASSETS.marvinF117Poland
-                : profile.id === "cia"
-                  ? DECK_1987_ASSETS.ciaZeDossier
-                  : profile.id === "delta"
-                    ? DECK_1987_ASSETS.hookBerlinOps
-                    : profile.id === "ranger"
-                      ? DECK_1987_ASSETS.daffyRangerTehran
-                      : profile.id === "usmc87"
-                        ? DECK_1987_ASSETS.bugsCubaLanding
-                        : DECK_1987_ASSETS.heroMaritimeStealth,
-    alt:
-      profile.id === "abrams"
-        ? `${profile.name} (${profile.unit}) 1987 Cold War 1st Cavalry M1A1 Abrams archival photograph`
-        : profile.id === "aegis_dd"
-          ? `${profile.name} (${profile.unit}) 1987 Virginia-class nuclear missile cruiser CGN-38 with PO1 Donald Duck`
-          : profile.id === "fa18"
-            ? `${profile.name} (${profile.unit}) 1987 F/A-18 Hornet anti-ship strike with AGM-84 Harpoon missiles against Soviet fleet`
-            : profile.id === "f14"
-              ? `${profile.name} (${profile.unit}) 1987 F-14 Tomcat catapult launch off USS Nimitz in 1986 Top Gun style`
-              : profile.id === "f117"
-                ? `${profile.name} (${profile.unit}) 1987 F-117 stealth night bombing over Poland dropping ACME piano, anvil, safe, and Illudium Q-36 bomb`
-                : profile.id === "ranger"
-                  ? `${profile.name} (${profile.unit}) in full 1980s Ranger combat gear on the streets of Tehran during the Iran-Iraq Tanker War escalation`
-                  : profile.id === "usmc87"
-                    ? `${profile.name} (${profile.unit}) 1987 amphibious beach landing at Cuba in an AAV-7 to liberate the island from Fidel Castro`
-                    : `${profile.name} (${profile.unit}) 1987 Cold War operational visual`,
-    title: `${profile.unit} · ${profile.name}`,
-    caption: `${profile.eraTag} — ${profile.copy} Signature Comms: "${profile.quote}"`,
-  };
+  const inspectItem = getInspectItemForUnit(profile);
 
   return (
     <div
@@ -482,7 +696,7 @@ function RosterCard1987({
           <div
             className="roster-sfx-row"
             role="group"
-            aria-label={`${profile.unit} 1987 combat audio controls`}
+            aria-label={`${profile.unit} 1987–89 combat audio controls`}
           >
             {CW_SFX_BUTTONS.map(({ category, label, Icon }) => {
               const key = makeColdWarSfxKey(profile.id, category);
@@ -517,7 +731,7 @@ function RosterCard1987({
   );
 }
 
-function Slide03_1987({ active, onInspect }: Slide1987Props) {
+function Slide03_1987({ active, duologyTitle, onInspect }: Slide1987Props) {
   const [audioState, setAudioState] = useState(() => coldWarAudio.getState());
 
   useEffect(() => {
@@ -528,7 +742,7 @@ function Slide03_1987({ active, onInspect }: Slide1987Props) {
     if (!active) coldWarAudio.stopAll();
   }, [active]);
 
-  const centralUnits = get1987RosterByTheater("central");
+  const europeUnits = get1987RosterByTheater("europe");
   const maritimeUnits = get1987RosterByTheater("maritime");
 
   const activeVoiceUnit = audioState.activeVoiceId
@@ -538,9 +752,9 @@ function Slide03_1987({ active, onInspect }: Slide1987Props) {
   return (
     <article className="slide theater-slide cw87-theater-slide">
       <header className="center-head">
-        <Kicker87>Nine-Unit Cold War Order of Battle · Official Heraldry</Kicker87>
+        <Kicker87>Duology Order of Battle · Strict 5-Hero Lock Per Title</Kicker87>
         <h2>
-          FULDA GAP. <em>GIUK MARITIME.</em>
+          PART I EUROPE. <em>PART II MARITIME.</em>
         </h2>
         <div className="theater-sfx-bar" aria-live="polite">
           {activeVoiceUnit ? (
@@ -581,23 +795,27 @@ function Slide03_1987({ active, onInspect }: Slide1987Props) {
             <span className="theater-sfx-status">
               <Radio className="w-3 h-3 shrink-0" aria-hidden="true" />
               <span>
-                1987 HARDWARE &amp; VOICE COMMS · CLICK UNIT INSIGNIA FOR DOSSIERS
+                5+5 DUOLOGY ORDER OF BATTLE · CLICK UNIT INSIGNIA FOR DOSSIERS OR TEST VOICE/HARDWARE
               </span>
             </span>
           )}
         </div>
       </header>
       <div className="theater-columns cw87-theater-columns">
-        <section className="theater cw87-central">
+        <section
+          className={`theater cw87-central ${
+            duologyTitle === "europe" ? "is-duology-focus" : "is-duology-dim"
+          }`}
+        >
           <div className="map-lines" />
           <div className="theater-title cw87-theater-title">
-            <span>01 // CENTRAL FRONT &amp; COVERT · FULDA GAP · BERLIN · HAVANA</span>
+            <span>01 // PART I · GERMANY → CZECH → HUNGARY → POLAND → BALTICS</span>
             <h3>
-              1ST CAVALRY, STEALTH &amp; <b>SPEC-OPS</b>
+              WARSAW PACT LIBERATION · <b>5 HEROES</b>
             </h3>
           </div>
           <div className="cw87-roster cw87-roster-5">
-            {centralUnits.map((u) => (
+            {europeUnits.map((u) => (
               <RosterCard1987
                 key={u.id}
                 profile={u}
@@ -610,15 +828,19 @@ function Slide03_1987({ active, onInspect }: Slide1987Props) {
             ))}
           </div>
         </section>
-        <section className="theater cw87-maritime">
+        <section
+          className={`theater cw87-maritime ${
+            duologyTitle === "maritime" ? "is-duology-focus" : "is-duology-dim"
+          }`}
+        >
           <div className="map-lines" />
           <div className="theater-title cw87-theater-title">
-            <span>02 // MARITIME &amp; AMPHIBIOUS · GIUK GAP · CUBA BEACHHEAD</span>
+            <span>02 // PART II · ATLANTIC → CUBA → KOREA ’87 → IRAN ’88 → KYIV</span>
             <h3>
-              AEGIS FLEET, AIR WING &amp; <b>1ST MARINES</b>
+              NAVAL-AIR-AMPHIBIOUS · <b>5 HEROES</b>
             </h3>
           </div>
-          <div className="cw87-roster cw87-roster-4">
+          <div className="cw87-roster cw87-roster-5">
             {maritimeUnits.map((u) => (
               <RosterCard1987
                 key={u.id}
@@ -633,7 +855,7 @@ function Slide03_1987({ active, onInspect }: Slide1987Props) {
           </div>
         </section>
       </div>
-      <SlideNumber87 n="03" label="TWO THEATERS" />
+      <SlideNumber87 n="04" label="DUOLOGY ROSTERS" />
     </article>
   );
 }
@@ -646,16 +868,16 @@ function Slide04_1987({ onInspect }: Slide1987Props) {
     <article className="slide mode-slide">
       <header className="slide-head horizontal">
         <div>
-          <Kicker87>1987 Combined-Arms Tri-Domain Loop</Kicker87>
+          <Kicker87>Combined-Arms Duology Perspectives</Kicker87>
           <h2>
-            FROM FOXHOLES TO
+            MECH INFANTRY TO
             <br />
-            <em>SUPERSONIC INTERCEPT</em>
+            <em>AMPHIBIOUS ASSAULT</em>
           </h2>
         </div>
         <p>
-          Every theater rotates perspective across Special Forces covert raids,
-          120mm armor &amp; missile destroyers, and stealth / carrier wings.
+          Each campaign rotates cleanly across infantry, social stealth/spec-ops,
+          heavy armor &amp; ASW ships, and close air support wings.
         </p>
       </header>
       <div className="mode-grid">
@@ -665,31 +887,31 @@ function Slide04_1987({ onInspect }: Slide1987Props) {
             className="hud-image scene-land"
             onClick={() =>
               onInspect?.({
-                src: DECK_1987_ASSETS.hookBerlinOps,
-                alt: "Berlin Wall Delta Force Wile E. Coyote, Road Runner and Army Ranger Daffy Duck",
-                primaryLabel: "BERLIN // DELTA COYOTE & RANGER DAFFY",
-                secondarySrc: DECK_1987_ASSETS.bugsCubaLanding,
-                secondaryAlt: "1st Marines GySgt. Bugs Bunny landing at Cuba in an AAV-7 to liberate the island from Fidel Castro",
-                secondaryLabel: "CUBA LIBERATION // 1ST MARINES BUGS BUNNY",
-                title: "01 · LAND & COVERT SPEC-OPS (1987)",
+                src: DECK_1987_ASSETS.mortimer8IdMech,
+                alt: "8th Infantry Division Mortimer Mouse atop an M113 armored carrier in Germany",
+                primaryLabel: "PART I // 8TH ID MECH · MORTIMER MOUSE",
+                secondarySrc: DECK_1987_ASSETS.drakeSeal1Vbss,
+                secondaryAlt: "SEAL Team 1 SO1 Drake Mallard in 1980s VBSS tactical coveralls",
+                secondaryLabel: "PART II // SEAL TEAM 1 · DRAKE MALLARD",
+                title: "01 · INFANTRY, STEALTH & AMPHIBIOUS (1987–1989)",
                 caption:
-                  "Rotate between Delta Force laser designation (Wile E. & Road Runner), 75th Ranger Tehran Tanker War & Berlin raids (Daffy), CIA Havana & Cienfuegos espionage (Zé Carioca), and 1st Marine Division amphibious beach landings in Cuba (Bugs Bunny).",
+                  "Part I pairs Mortimer Mouse's 8th Infantry Division tracks with Wile E. Coyote's Delta Force demolitions. Part II shifts to SEAL Team 1 (NSWG-1) Drake Mallard's 1980s VBSS boardings, Bugs Bunny's 1st Marines, and CIA stealth.",
               })
             }
           >
             <div className="hud-photo-split">
               <PlateImage
-                src={DECK_1987_ASSETS.hookBerlinOps}
-                alt="Delta Coyote, Road Runner, and Ranger Daffy at Berlin Wall"
-                fallbackTitle="Delta & Ranger Berlin"
+                src={DECK_1987_ASSETS.mortimer8IdMech}
+                alt="Mortimer Mouse in 8th Infantry Division M113 armor"
+                fallbackTitle="8th ID Mortimer Mouse"
               />
               <PlateImage
-                src={DECK_1987_ASSETS.bugsCubaLanding}
-                alt="1st Marines Bugs Bunny landing in Cuba with AAV-7 amtrac"
-                fallbackTitle="1st Marines Cuba Landing"
+                src={DECK_1987_ASSETS.drakeSeal1Vbss}
+                alt="SEAL Team 1 Drake Mallard in 1980s VBSS shipboarding gear"
+                fallbackTitle="SEAL Team 1 Drake Mallard"
               />
               <div className="split-divider">
-                <span>DELTA // 1ST MARINES</span>
+                <span>8TH ID // SEAL TEAM 1</span>
               </div>
             </div>
             <div className="hud-scrim" />
@@ -697,17 +919,17 @@ function Slide04_1987({ onInspect }: Slide1987Props) {
             <span className="hud-corner tr" />
             <span className="hud-corner bl" />
             <span className="hud-corner br" />
-            <div className="hud-ammo">5.56 · 30/210</div>
-            <div className="hud-name">COYOTE // DAFFY // BUGS // ZÉ</div>
-            <div className="archive-id">SFOD-D / CIA / USMC</div>
+            <div className="hud-ammo">.50 CAL · MP5-N</div>
+            <div className="hud-name">MORTIMER // COYOTE // BUGS // DRAKE</div>
+            <div className="archive-id">8TH ID / USMC / SEAL 1</div>
           </button>
           <div className="mode-copy">
             <div className="mode-id">01</div>
             <div>
-              <h3>LAND &amp; COVERT</h3>
+              <h3>INFANTRY &amp; COVERT</h3>
               <p>
-                Delta laser painting, Ranger airfield drops, CIA Havana &amp;
-                Cienfuegos recon, and USMC M16A2 night-vision trench assaults.
+                Mortimer’s 8th ID M113/Bradley tracks &amp; Delta sabotage in
+                Europe; SEAL Team 1 VBSS, 1st Marines &amp; CIA stealth at sea.
               </p>
             </div>
           </div>
@@ -720,28 +942,32 @@ function Slide04_1987({ onInspect }: Slide1987Props) {
             onClick={() =>
               onInspect?.({
                 src: DECK_1987_ASSETS.donaldVirginiaCruiser,
-                alt: "1987 Virginia-class nuclear guided missile cruiser CGN-38 commanded by PO1 Donald Duck alongside Sgt. Goofy's M1A1 Abrams",
-                title: "02 · SEA & ARMOR (DONALD · GOOFY)",
+                alt: "PO1 Donald Duck USN Fleet Defense and ASW operations",
+                primaryLabel: "PART II // PO1 DONALD DUCK FLEET & ASW",
+                secondarySrc: DECK_1987_ASSETS.goofyAbrams1stCav,
+                secondaryAlt: "2nd Armored Division Sgt. Goofy M60A3 TTS upgrading to M1A1 Abrams",
+                secondaryLabel: "PART I // 2ND ARMD GOOFY M60A3 → M1A1",
+                title: "02 · ARMOR EVOLUTION & FLEET ASW (DONALD · GOOFY)",
                 caption:
-                  "Command PO1 Donald Duck aboard the Virginia-class nuclear cruiser (CGN-38) firing SM-2 from twin Mk 26 launchers offshore—or drive Sgt. Goofy's 63-ton M1A1 Abrams across the Fulda Gap.",
+                  "Command PO1 Donald Duck shielding convoys and hunting Soviet subs as WWII's direct naval successor—or lead Sgt. Goofy in the 2nd Armored Division from a 1987 M60A3 TTS into late-80s M1A1 Abrams variants.",
               })
             }
           >
             <div className="hud-photo-split">
               <PlateImage
                 src={DECK_1987_ASSETS.donaldVirginiaCruiser}
-                alt="Virginia-class nuclear guided missile cruiser CGN-38 with Donald Duck"
+                alt="USN missile cruiser fleet defense and sub hunter"
                 className="cw87-crop-destroyer"
-                fallbackTitle="Virginia-Class Cruiser"
+                fallbackTitle="Donald Fleet & ASW"
               />
               <PlateImage
                 src={DECK_1987_ASSETS.goofyAbrams1stCav}
-                alt="1987 1st Cavalry Division M1A1 Abrams commanded by Sgt. Goofy"
+                alt="2nd Armored Division M60A3 TTS to M1A1 Abrams"
                 className="cw87-crop-abrams"
-                fallbackTitle="1st Cav M1A1 Abrams"
+                fallbackTitle="2nd Armored M60A3 → M1A1"
               />
               <div className="split-divider">
-                <span>CGN-38 // M1A1</span>
+                <span>ASW // M60A3→M1A1</span>
               </div>
             </div>
             <div className="hud-scrim" />
@@ -749,18 +975,17 @@ function Slide04_1987({ onInspect }: Slide1987Props) {
             <span className="hud-corner tr" />
             <span className="hud-corner bl" />
             <span className="hud-corner br" />
-            <div className="hud-ammo">SM-2 · SABOT</div>
+            <div className="hud-ammo">ASROC · 120MM</div>
             <div className="hud-name">DONALD // GOOFY</div>
-            <div className="archive-id">AEGIS DD / 1ST CAV</div>
+            <div className="archive-id">USN ASW / 2ND ARMD</div>
           </button>
           <div className="mode-copy">
             <div className="mode-id">02</div>
             <div>
-              <h3>SEA &amp; ARMOR</h3>
+              <h3>ARMOR &amp; FLEET ASW</h3>
               <p>
-                Intercept Backfire missiles with Donald’s CIWS &amp; VLS
-                batteries, or punch T-80 columns open in Goofy’s turbine M1A1
-                Abrams.
+                Donald tracks enemy submarines and defends the fleet; Goofy’s
+                2nd Armored evolves from 1987 M60A3 TTS to 1989 M1A1 Abrams.
               </p>
             </div>
           </div>
@@ -772,33 +997,33 @@ function Slide04_1987({ onInspect }: Slide1987Props) {
             className="hud-image scene-air"
             onClick={() =>
               onInspect?.({
-                src: DECK_1987_ASSETS.panchitoHornetHarpoon,
-                primaryLabel: "VFA-113 // PANCHITO HORNET HARPOON",
-                secondarySrc: DECK_1987_ASSETS.launchpadTomcatNimitz,
-                secondaryAlt: "Ens. Launchpad McQuack catapult launch in F-14 Tomcat off USS Nimitz (CVN-68)",
-                secondaryLabel: "VF-84 // LAUNCHPAD F-14 NIMITZ TOP GUN CATAPULT",
-                alt: "Cdr. Panchito Pistoles launching F/A-18 Hornet with Harpoon missiles alongside rookie Ens. Launchpad McQuack's F-14 Tomcat catapult launch off USS Nimitz",
-                title: "03 · CARRIER AIR WING (PANCHITO · LAUNCHPAD · MARVIN)",
+                src: DECK_1987_ASSETS.elmerApacheGermany,
+                primaryLabel: "PART I // 1-6 CAV · ELMER FUDD AH-64A APACHE",
+                secondarySrc: DECK_1987_ASSETS.panchitoHornetHarpoon,
+                secondaryAlt: "Cdr. Panchito Pistoles F/A-18 Hornet fleet defense & Harpoon strike",
+                secondaryLabel: "PART II // CDR. PANCHITO NAVAL AVIATION",
+                alt: "Elmer Fudd 1-6 Cavalry AH-64 Apache tank hunting in Germany and Panchito Pistoles F/A-18 Naval Aviation",
+                title: "03 · 1-6 CAV APACHE, 354TH FS & NAVAL AIR",
                 caption:
-                  "Cdr. Panchito's F/A-18 Hornet Harpoon anti-ship sweeps paired with rookie Ens. Launchpad McQuack's F-14 Tomcat catapult launch off the USS Nimitz in high-octane 1986 Top Gun naval style.",
+                  "Part I fields twin tank-killers—CWO3 Elmer Fudd in 1st Battalion, 6th Cavalry Regiment's forward AH-64 Apache squadron and Capt. Porky Pig's 354th FS A-10 Warthog. Part II flies Cdr. Panchito Pistoles on fleet defense and Harpoon CAS.",
               })
             }
           >
             <div className="hud-photo-split">
               <PlateImage
-                src={DECK_1987_ASSETS.panchitoHornetHarpoon}
-                alt="Panchito F/A-18 Hornet launching with Harpoon missiles against Soviet fleet"
-                className="cw87-crop-destroyer"
-                fallbackTitle="F/A-18 Hornet Anti-Ship Strike"
+                src={DECK_1987_ASSETS.elmerApacheGermany}
+                alt="1st Battalion 6th Cavalry Elmer Fudd piloting AH-64 Apache hunting tanks in Germany"
+                className="cw87-crop-elmer"
+                fallbackTitle="1-6 Cav Elmer AH-64A"
               />
               <PlateImage
-                src={DECK_1987_ASSETS.launchpadTomcatNimitz}
-                alt="Launchpad McQuack F-14 Tomcat launch off USS Nimitz"
-                className="cw87-crop-abrams"
-                fallbackTitle="F-14 Tomcat Nimitz Catapult"
+                src={DECK_1987_ASSETS.panchitoHornetHarpoon}
+                alt="Cdr. Panchito Naval Aviation strike sortie"
+                className="cw87-crop-destroyer"
+                fallbackTitle="Panchito Naval Aviation"
               />
               <div className="split-divider">
-                <span>F/A-18 // F-14</span>
+                <span>1-6 CAV AH-64 // F/A-18</span>
               </div>
             </div>
             <div className="hud-scrim" />
@@ -806,35 +1031,39 @@ function Slide04_1987({ onInspect }: Slide1987Props) {
             <span className="hud-corner tr" />
             <span className="hud-corner bl" />
             <span className="hud-corner br" />
-            <div className="hud-ammo">GBU-27 · AIM-54</div>
-            <div className="hud-name">MARVIN // PANCHITO // LAUNCHPAD</div>
-            <div className="archive-id">4450TH / CVW-87</div>
+            <div className="hud-ammo">HELLFIRE · GAU-8</div>
+            <div className="hud-name">ELMER // PORKY // PANCHITO</div>
+            <div className="archive-id">1-6 CAV / 354TH FS / CVW</div>
           </button>
           <div className="mode-copy">
             <div className="mode-id">03</div>
             <div>
-              <h3>STEALTH &amp; AIR</h3>
+              <h3>CLOSE AIR &amp; FLEET AIR</h3>
               <p>
-                Radar-blind F-117 strikes under Marvin, Hornet CAS sweeps with
-                Panchito, and chaotic swing-wing F-14 sorties under rookie
-                Launchpad.
+                Elmer’s 1-6 Cavalry Apache &amp; Porky’s 354th FS Warthog hunt
+                Soviet tanks while Panchito guards carriers and Kyiv landings.
               </p>
             </div>
           </div>
         </section>
       </div>
-      <SlideNumber87 n="04" label="GAMEPLAY" />
+      <SlideNumber87 n="05" label="GAMEPLAY" />
     </article>
   );
 }
 
 /* -------------------------------------------------------------------------- */
-/* SLIDE 05 · 1987 ESCALATION TIMELINE                                        */
+/* SLIDE 05 · 1987–1989 MULTI-YEAR WAR PROGRESSION                            */
 /* -------------------------------------------------------------------------- */
-function Slide05_1987() {
+function Slide05_1987({ duologyTitle }: Slide1987Props) {
   const [activeTheater, setActiveTheater] =
-    useState<Deck1987TheaterKey>("central");
+    useState<Deck1987TheaterKey>(duologyTitle);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    setActiveTheater(duologyTitle);
+    setSelectedKey(null);
+  }, [duologyTitle]);
 
   const visibleRows = get1987ProgressionRowsByTheater(activeTheater);
 
@@ -858,33 +1087,33 @@ function Slide05_1987() {
     <article className="slide progression-slide">
       <header className="slide-head horizontal">
         <div>
-          <Kicker87>21-Day Cold War Escalation Arc</Kicker87>
+          <Kicker87>1987–1989 Multi-Year War Progression · Soviet Exhaustion</Kicker87>
           <h2>
-            EARNED CLEARANCE.
+            THREE YEARS TO BREAK.
             <br />
-            <em>1987 HARDWARE ONLY.</em>
+            <em>{activeTheater === "europe" ? "GERMANY TO BALTICS." : "ATLANTIC TO KYIV."}</em>
           </h2>
         </div>
         <div className="progression-head-meta">
           <p>
-            Click any milestone node to inspect 1987 Order-of-Battle deployments
+            Click any 1987–1989 phase node to inspect equipment upgrades and liberation axes
           </p>
           <div
             className="coop-seg progression-theater-tabs"
             role="tablist"
-            aria-label="Filter 1987 escalation timeline by theater"
+            aria-label="Filter 1987–1989 war progression chart by campaign"
           >
             <button
               type="button"
               role="tab"
-              aria-selected={activeTheater === "central"}
-              className={activeTheater === "central" ? "active" : ""}
+              aria-selected={activeTheater === "europe"}
+              className={activeTheater === "europe" ? "active" : ""}
               onClick={() => {
-                setActiveTheater("central");
+                setActiveTheater("europe");
                 setSelectedKey(null);
               }}
             >
-              CENTRAL FRONT · 3
+              PART I · EUROPE (1987–89)
             </button>
             <button
               type="button"
@@ -898,14 +1127,14 @@ function Slide05_1987() {
                 setSelectedKey(null);
               }}
             >
-              NORTHERN FLANK · 3
+              PART II · MARITIME (1987–89)
             </button>
           </div>
         </div>
       </header>
       <div className="progression-scroll">
         <div className="timeline-years-row">
-          <div className="timeline-axis-label">1987 COMMAND &amp; CAST</div>
+          <div className="timeline-axis-label">1987–1989 FORCE GROUP</div>
           <div className="timeline-years">
             {DECK_1987_PROGRESSION_AXES.map((axis) => (
               <span key={axis}>{axis}</span>
@@ -917,7 +1146,7 @@ function Slide05_1987() {
             const isActiveUnit = selectedMilestone?.unit === row.unit;
             const glowId = `cw87-glow-${activeTheater}-${rowIdx}`;
             const accentStroke =
-              activeTheater === "central" ? "#e29a3b" : "#4bb8a9";
+              activeTheater === "europe" ? "#e29a3b" : "#4bb8a9";
 
             return (
               <div
@@ -1032,495 +1261,39 @@ function Slide05_1987() {
           </div>
         </div>
       )}
-      <SlideNumber87 n="05" label="ESCALATION" />
+      <SlideNumber87 n="06" label="1987–89 WAR ARC" />
     </article>
   );
 }
 
 /* -------------------------------------------------------------------------- */
-/* SLIDE 06 · 1987 TOON PHYSICS                                               */
+/* SLIDE 06 · KNOW YOUR ENEMIES (1987–1989 ADVERSARIES)                       */
 /* -------------------------------------------------------------------------- */
-function Slide06_1987({ onInspect }: Slide1987Props) {
-  const panels: Array<{
-    step: string;
-    title: string;
-    tag: string;
-    src: string;
-    imgClassName?: string;
-    alt: string;
-    caption: string;
-  }> = [
-    {
-      step: "01",
-      title: "ACME LASER TRAP",
-      tag: "DELTA // FULDA",
-      src: DECK_1987_ASSETS.physicsAcmeDelta,
-      alt: "Wile E. Coyote in Delta Force vest aiming a laser designator beside an oversized red ACME magnet pulling Soviet shells while Road Runner speeds past",
-      caption:
-        "ACME super-magnets yank incoming T-80 rounds off trajectory while Coyote & Road Runner laser-paint bunkers.",
-    },
-    {
-      step: "02",
-      title: "ANY CRASH COUNTS",
-      tag: "F-14 // LAUNCHPAD",
-      src: DECK_1987_ASSETS.launchpadTomcatNimitz,
-      alt: "Launchpad McQuack launching his F-14 Tomcat off the USS Nimitz in 1986 Top Gun style",
-      caption:
-        "Launchpad launches his F-14 Tomcat off the USS Nimitz in high-octane 1986 Top Gun style, surviving chaotic carrier traps with pure 1987 DuckTales cartoon elasticity.",
-    },
-    {
-      step: "03",
-      title: "DEAD-DROP DECOY",
-      tag: "CIA & RANGERS // COVERT",
-      src: DECK_1987_ASSETS.hookBerlinOps,
-      alt: "Daffy Ranger and Delta team operating along the Berlin Wall",
-      caption:
-        "Daffy’s cardboard decoy drops & Zé’s Cienfuegos microfilm dead-drops pull Pact & Soviet naval patrols out of position.",
-    },
-  ];
-
-  return (
-    <article className="slide slapstick-slide">
-      <div className="paper-grid" />
-      <header className="slide-head horizontal">
-        <div>
-          <Kicker87>Weaponized cartoon logic · missile age</Kicker87>
-          <h2>
-            ROGER RABBIT PHYSICS
-            <br />
-            <em>MEETS COLD WAR ORDNANCE</em>
-          </h2>
-        </div>
-        <p>Funny Only in Service of Survival—Never Cheapening the Stakes</p>
-      </header>
-      <div className="slapstick-body">
-        <div className="slapstick-copy">
-          <Bullet87 title="The 1987 Roger Rabbit Rule:">
-            Enemy shells and Sam sites are lethal—so Delta’s Coyote deploys
-            oversized ACME magnets and springboards only when real 1987 hardware
-            can’t break an ambush.
-          </Bullet87>
-          <Bullet87 title="Rookie Aviator Elasticity:">
-            Launchpad McQuack learns the F-14 Tomcat through survivable belly
-            skids and accidental flare dumps that somehow distract incoming
-            heat-seekers.
-          </Bullet87>
-          <div className="sneeze-card">
-            <span>MECHANICAL GAG CASE STUDY</span>
-            <b>“ACME ANTI-TANK MAGNET + PAVEWAY”</b>
-            <p>
-              Delta lures a T-80 platoon onto a bridge, activates an ACME magnet
-              crate to snag incoming shells mid-air, and triggers Marvin’s
-              stealth F-117 laser strike.
-            </p>
-          </div>
-        </div>
-        <div className="storyboard">
-          <div className="story-label">
-            <b>THREE-BEAT 1987 GADGET CHAIN</b>
-            <span>CLICK PANELS TO INSPECT</span>
-          </div>
-          {panels.map((p) => (
-            <button
-              key={p.step}
-              type="button"
-              className="story-panel"
-              onClick={() =>
-                onInspect?.({
-                  src: p.src,
-                  alt: p.alt,
-                  title: `Panel ${p.step} · ${p.title} (${p.tag})`,
-                  caption: p.caption,
-                })
-              }
-            >
-              <div className="story-art-frame">
-                <PlateImage
-                  src={p.src}
-                  alt={p.alt}
-                  className={p.imgClassName}
-                  fallbackTitle={p.title}
-                />
-                <div className="story-art-scrim" />
-                <span className="story-step-num">{p.step}</span>
-              </div>
-              <div className="story-panel-caption">
-                <div className="story-panel-caption-head">
-                  <b>{p.title}</b>
-                  <small>{p.tag}</small>
-                </div>
-                <p>{p.caption}</p>
-              </div>
-            </button>
-          ))}
-        </div>
-      </div>
-      <SlideNumber87 n="06" label="TOON PHYSICS" />
-    </article>
+function Slide06_1987_Enemies({ duologyTitle }: Slide1987Props) {
+  const initialTheater: ColdWarEnemyTheaterId =
+    duologyTitle === "maritime" ? "naval" : "europe";
+  const [theater, setTheater] = useState<ColdWarEnemyTheaterId>(initialTheater);
+  const [selectedFactionId, setSelectedFactionId] = useState<string>(
+    () => get1987EnemyTheaterBriefing(initialTheater).combatants[0].id
   );
-}
-
-/* -------------------------------------------------------------------------- */
-/* SLIDE 07 · BUDGET & ART (THERMAL / NVG SHADER)                             */
-/* -------------------------------------------------------------------------- */
-function Slide07_1987({ onInspect, onOpenArmory }: Slide1987Props) {
-  const budget = [
-    ["2.5D NVG & RIM SHADER", "$18M", "42%"],
-    ["ARMOR, AEGIS & FLIGHT SIM", "$26M", "66%"],
-    ["2D CEL ANIMATION & VOICE", "$24M", "58%"],
-    ["CO-OP & FULDA HOLDOUT", "$17M", "38%"],
-    ["AUDIO, VHS & QA POLISH", "$15M", "32%"],
-  ];
-
-  return (
-    <article className="slide budget-slide">
-      <header className="slide-head horizontal">
-        <div>
-          <Kicker87>Sequel engine efficiency &amp; 1987 shader upgrades</Kicker87>
-          <h2>
-            SHARED 2.5D CORE.
-            <br />
-            <em>30% SEQUEL SAVINGS.</em>
-          </h2>
-        </div>
-        <p>
-          Adding AN/PVS-7 Night Vision, Thermal FLIR &amp; Missile Plume Lighting
-          on the Proven Ink &amp; Iron Pipeline
-        </p>
-      </header>
-      <div className="budget-layout">
-        <div className="shader-demo">
-          <div
-            className="shader-before"
-            role="button"
-            tabIndex={0}
-            aria-label="Inspect Unshaded Cel comparison"
-            onClick={() =>
-              onInspect?.({
-                src: DECK_1987_ASSETS.shaderNvgMarines,
-                alt: "USMC Bugs Bunny firing M16A2 under green night vision moonlight",
-                title: "Before · Raw Daytime Cel Pass",
-                caption:
-                  "Unlit 2D cel animation without emerald AN/PVS-7 scatter or 5.56 muzzle rim lighting floats off dark 1987 bunkers.",
-              })
-            }
-          >
-            <PlateImage
-              src={DECK_1987_ASSETS.shaderNvgMarines}
-              alt="Unshaded Bugs Bunny cel baseline"
-              className="shader-img cw87-raw-cel-filter"
-              fallbackTitle="RAW CEL"
-            />
-            <div className="shader-scrim" />
-            <span>RAW CEL</span>
-          </div>
-          <div
-            className="shader-after"
-            role="button"
-            tabIndex={0}
-            aria-label="Inspect 2.5D NVG and muzzle rim shader"
-            onClick={() =>
-              onInspect?.({
-                src: DECK_1987_ASSETS.shaderNvgMarines,
-                alt: "Bugs Bunny in 1987 USMC Woodland PASGT helmet with NVG moonlight and orange muzzle flash rim light",
-                title: "After · 2.5D NVG + Tracer Rim Shader",
-                caption:
-                  "Real-time emerald night-vision bounce + amber 5.56mm flash rim lighting grounds Bugs inside a rain-soaked 1987 coastal bunker.",
-              })
-            }
-          >
-            <PlateImage
-              src={DECK_1987_ASSETS.shaderNvgMarines}
-              alt="2.5D NVG and muzzle flash contact-shaded Bugs Bunny"
-              className="shader-img"
-              fallbackTitle="2.5D NVG SHADER"
-            />
-            <div className="shader-scrim" />
-            <span>2.5D NVG SHADER</span>
-          </div>
-          <div className="shader-specs">
-            <b>1987 SHADER SUITE</b>
-            <span>FLIR THERMAL</span>
-            <span>NVG SCATTER</span>
-            <button
-              type="button"
-              className="armory-open-btn"
-              onClick={() => onOpenArmory?.()}
-            >
-              <SlidersHorizontal className="w-3 h-3 shrink-0" />
-              <span>1987 ORDNANCE LAB</span>
-            </button>
-          </div>
-        </div>
-        <div className="budget-copy">
-          <p>
-            <b>ENGINE LEVERAGE OVER $450M BLOAT.</b> Building on the first
-            game’s 2.5D cel-integration pipeline cuts sequel R&amp;D by a
-            third—putting funds straight into F-117 stealth, Aegis ships, and
-            destructible German towns.
-          </p>
-          <p>
-            <b>1987 TELEMETRY &amp; DESTRUCTION.</b> Reactive M1A1 turbine
-            exhaust, radar chaff clouds, and laser-designated airstrikes run at a
-            locked 60–120 FPS.
-          </p>
-          <div className="budget-total">
-            <span>SEQUEL PRODUCTION TARGET</span>
-            <b>$85M–$100M</b>
-          </div>
-          <div className="budget-bars">
-            {budget.map(([label, amount, width], i) => (
-              <div className="budget-row" key={label}>
-                <span>{label}</span>
-                <div>
-                  <i style={{ width }} />
-                </div>
-                <b>{amount}</b>
-                <small>0{i + 1}</small>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-      <SlideNumber87 n="07" label="BUDGET & ART" />
-    </article>
+  const [selectedReelId, setSelectedReelId] = useState<string>(
+    () => get1987EnemyTheaterBriefing(initialTheater).combatants[0].reelId
   );
-}
-
-/* -------------------------------------------------------------------------- */
-/* SLIDE 08 · 1987 INTEL VAULT                                                */
-/* -------------------------------------------------------------------------- */
-function Slide08_1987({ onInspect }: Slide1987Props) {
-  const [vaultTab, setVaultTab] = useState<
-    "cia" | "tonopah" | "teletype" | "vhs"
-  >("cia");
-
-  const current = {
-    cia: {
-      tab: "UMBRA // HAVANA",
-      caption: "AGENT ZÉ CARIOCA\nHAVANA · CIENFUEGOS",
-      title: "FILE CU-1987-001",
-      sub: "CIA SPECIAL ACTIVITIES // HAVANA & CIENFUEGOS",
-      note: "Cienfuegos Soviet naval pier telephoto frames, Havana dead-drops & Cuban V02a shortwave numbers intercepts.",
-      stamp: "TOP SECRET // UMBRA",
-      src: DECK_1987_ASSETS.ciaZeDossier,
-      alt: "1987 CIA Cartoon Intelligence Agency operative Zé Carioca in Havana spying on Cienfuegos naval base",
-    },
-    tonopah: {
-      tab: "BLACK PROJECT // NV",
-      caption: "MAJ. MARVIN\n4450TH TAC GP · F-117A",
-      title: "TONOPAH LOG 87",
-      sub: "SENIOR TREND // NIGHTHAWK",
-      note: "Declassified Nevada test-range radar cross-section charts & Paveway targeting tapes.",
-      stamp: "NOFORN // EYES ONLY",
-      src: undefined,
-      alt: "",
-    },
-    teletype: {
-      tab: "LINK-11 // GIUK",
-      caption: "PO1 DONALD DUCK\nUSN MISSILE DESTROYER",
-      title: "FLASH CABLE 042",
-      sub: "DONALD → PANCHITO & LAUNCHPAD",
-      note: "High-priority CIC intercept warning carrier wings of incoming Backfire bomber waves.",
-      stamp: "PRIORITY FLASH",
-      src: undefined,
-      alt: "",
-    },
-    vhs: {
-      tab: "BROADCAST // 1987",
-      caption: "1987 VHS & STUDIO\nARCHIVAL REELS",
-      title: "TAPE VAULT 1987",
-      sub: "DUCKTALES & CLASSIC SHORTS",
-      note: "Unlockable 1987 DuckTales pilot clips starring Launchpad alongside classic Coyote/Marvin reels.",
-      stamp: "HI-FI STEREO",
-      src: undefined,
-      alt: "",
-    },
-  }[vaultTab];
-
-  return (
-    <article className="slide vault-slide">
-      <header className="slide-head horizontal">
-        <div>
-          <Kicker87>Unlockable Cold War museum &amp; CIA dossier hub</Kicker87>
-          <h2>
-            BLACK-PROJECT ARCHIVES:
-            <br />
-            <em>A LIVING 1987 BRIEFING ROOM</em>
-          </h2>
-        </div>
-        <p>Between Missions: Tonopah Logs, CIA Cables &amp; 1987 Broadcast Vault</p>
-      </header>
-      <div className="vault-layout">
-        <div className="vault-ui">
-          <div className="vault-tabs" role="tablist" aria-label="1987 Intel Vault tabs">
-            {(
-              [
-                ["cia", "CIA DOSSIER"],
-                ["tonopah", "F-117 TONOPAH"],
-                ["teletype", "AEGIS TELETYPE"],
-                ["vhs", "1987 VHS VAULT"],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={vaultTab === id}
-                className={`vault-tab ${vaultTab === id ? "active" : ""}`}
-                onClick={() => setVaultTab(id)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <div className="vault-file">
-            <div className="file-tab">{current.tab}</div>
-            <div
-              className={`file-photo ${current.src ? "is-dossier" : ""}`}
-              role={current.src ? "button" : undefined}
-              tabIndex={current.src ? 0 : undefined}
-              onClick={
-                current.src
-                  ? () =>
-                      onInspect?.({
-                        src: current.src,
-                        alt: current.alt,
-                        title: `${current.title} · Cartoon Intelligence Agency`,
-                        caption: current.note,
-                      })
-                  : undefined
-              }
-            >
-              {current.src ? (
-                <>
-                  <PlateImage
-                    src={current.src}
-                    alt={current.alt}
-                    className="file-photo-img"
-                    fallbackTitle={current.title}
-                  />
-                  <span className="inspect-hint">ENLARGE</span>
-                </>
-              ) : (
-                <svg viewBox="0 0 160 190" className="h-[88%] w-[88%]" aria-hidden="true">
-                  {vaultTab === "tonopah" && (
-                    <g fill="none" stroke="#a8f0e4" strokeWidth="1.5">
-                      <rect x="8" y="12" width="144" height="150" fill="#101c22" stroke="#4bb8a9" />
-                      <polygon points="80,32 138,108 80,88 22,108" fill="#1e2d34" stroke="#e29a3b" strokeWidth="2" />
-                      <circle cx="80" cy="70" r="3.5" fill="#5ce075" stroke="none" />
-                      <text x="80" y="132" textAnchor="middle" fill="#a8f0e4" fontFamily="monospace" fontSize="8" fontWeight="700" stroke="none">
-                        4450TH TAC GP · F-117A
-                      </text>
-                      <text x="80" y="145" textAnchor="middle" fill="#e29a3b" fontFamily="monospace" fontSize="6.5" stroke="none">
-                        PILOT: MARVIN // RCS: 0.001
-                      </text>
-                    </g>
-                  )}
-                  {vaultTab === "teletype" && (
-                    <g>
-                      <rect x="10" y="14" width="140" height="148" fill="#e7dfc4" stroke="#534d3d" strokeWidth="1.5" />
-                      <text x="80" y="34" textAnchor="middle" fill="#1c2224" fontFamily="monospace" fontSize="9.5" fontWeight="800">
-                        NAVAL FLASH TELETYPE
-                      </text>
-                      <line x1="22" y1="42" x2="138" y2="42" stroke="#857c63" />
-                      <text x="20" y="60" fill="#23282a" fontFamily="monospace" fontSize="6.5" fontWeight="700">
-                        FM: PO1 DONALD DUCK (DDG)
-                      </text>
-                      <text x="20" y="72" fill="#23282a" fontFamily="monospace" fontSize="6.5" fontWeight="700">
-                        TO: CDR PANCHITO / ENS MCQUACK
-                      </text>
-                      <text x="20" y="92" fill="#903b2c" fontFamily="monospace" fontSize="6.2" fontWeight="700">
-                        VAMPIRES INBOUND BRG 040.
-                      </text>
-                      <text x="20" y="104" fill="#23282a" fontFamily="monospace" fontSize="6.2">
-                        SM-2 BATTERIES WEAPONS FREE.
-                      </text>
-                      <text x="20" y="116" fill="#23282a" fontFamily="monospace" fontSize="6.2">
-                        KEEP ROOKIE AWAY FROM WIRE #1!
-                      </text>
-                    </g>
-                  )}
-                  {vaultTab === "vhs" && (
-                    <g>
-                      <rect x="12" y="34" width="136" height="94" rx="4" fill="#181b1e" stroke="#e29a3b" strokeWidth="2" />
-                      <circle cx="48" cy="80" r="20" fill="#2a2f34" stroke="#d4ccb4" strokeWidth="1.5" />
-                      <circle cx="112" cy="80" r="20" fill="#2a2f34" stroke="#d4ccb4" strokeWidth="1.5" />
-                      <rect x="64" y="62" width="32" height="36" fill="#0d1012" stroke="#4bb8a9" />
-                      <text x="80" y="144" textAnchor="middle" fill="#e6dcc0" fontFamily="monospace" fontSize="7.5" fontWeight="700">
-                        DUCKTALES '87 // LOONEY REELS
-                      </text>
-                    </g>
-                  )}
-                </svg>
-              )}
-              <span>
-                {current.caption.split("\n").map((line, idx) => (
-                  <span key={idx} className="block">
-                    {line}
-                  </span>
-                ))}
-              </span>
-            </div>
-            <div className="file-meta">
-              <b>{current.title}</b>
-              <span>{current.sub}</span>
-              <p>{current.note}</p>
-              <i>{current.stamp}</i>
-            </div>
-          </div>
-          <div className="vault-progress">
-            <span>INTEL DECRYPTED</span>
-            <div>
-              <i />
-            </div>
-            <b>68%</b>
-          </div>
-        </div>
-        <div className="vault-copy">
-          <div>
-            <b>01</b>
-            <h3>CARTOON INTELLIGENCE AGENCY</h3>
-            <p>
-              Every covert collectible Zé Carioca photographs in Havana and at
-              the Cienfuegos Soviet naval base unlocks redacted Caribbean naval
-              dossiers, numbers-station tapes, and radar charts.
-            </p>
-          </div>
-          <div>
-            <b>02</b>
-            <h3>TONOPAH STEALTH &amp; VHS VAULT</h3>
-            <p>
-              Unlock classic <em>DuckTales</em> (1987) Launchpad training shorts,
-              Marvin space-age reels, and Coyote/Road Runner blueprint archives.
-            </p>
-          </div>
-          <div>
-            <b>03</b>
-            <h3>OLD BREED &amp; ROOKIE DEBRIEFS</h3>
-            <p>
-              Mockumentary ready-room interviews pitting grizzled WWII Toon
-              veterans Bugs &amp; Donald against wide-eyed 1987 rookie Launchpad
-              McQuack.
-            </p>
-          </div>
-        </div>
-      </div>
-      <SlideNumber87 n="08" label="INTEL VAULT" />
-    </article>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* SLIDE 09 · KNOW YOUR ENEMIES (1987 COLD WAR)                             */
-/* -------------------------------------------------------------------------- */
-function Slide09_1987() {
-  const [theater, setTheater] = useState<ColdWarEnemyTheaterId>("naval");
-  const [selectedFactionId, setSelectedFactionId] = useState<string>("cuba_far");
-  const [selectedReelId, setSelectedReelId] = useState<string>("urgent_fury");
   const [pactDrawerOpen, setPactDrawerOpen] = useState<boolean>(false);
   const [selectedAllyId, setSelectedAllyId] =
     useState<WarsawPactAllyDossier["id"]>("hungary");
+
+  useEffect(() => {
+    const synced: ColdWarEnemyTheaterId =
+      duologyTitle === "maritime" ? "naval" : "europe";
+    const nextBriefing = get1987EnemyTheaterBriefing(synced);
+    setTheater(synced);
+    setSelectedFactionId(nextBriefing.combatants[0].id);
+    setSelectedReelId(nextBriefing.combatants[0].reelId);
+    if (synced === "naval") {
+      setPactDrawerOpen(false);
+    }
+  }, [duologyTitle]);
 
   const briefing = get1987EnemyTheaterBriefing(theater);
   const activeFaction =
@@ -1556,7 +1329,7 @@ function Slide09_1987() {
     <article className={`slide kye-slide is-${theater}`}>
       <header className="slide-head horizontal kye-head">
         <div>
-          <Kicker87>1987 Threat Dossier · Two-Campaign Adversaries</Kicker87>
+          <Kicker87>1987–1989 Threat Dossier · Duology Adversaries</Kicker87>
           <h2>
             KNOW YOUR
             <br />
@@ -1565,7 +1338,7 @@ function Slide09_1987() {
         </div>
         <div className="kye-head-controls">
           <div className="kye-theater-tabs" role="tablist" aria-label="Select 1987 enemy campaign">
-            {(["naval", "europe"] as const).map((tid) => {
+            {(["europe", "naval"] as const).map((tid) => {
               const t = get1987EnemyTheaterBriefing(tid);
               const isSelected = theater === tid;
               return (
@@ -1643,7 +1416,7 @@ function Slide09_1987() {
                 }}
               >
                 <span className="kye-pact-toggle-title">
-                  WARSAW PACT SATELLITE ARMIES · HUNGARY · POLAND · CZECHOSLOVAKIA
+                  WARSAW PACT LIBERATION FRONTS · HUNGARY · POLAND · CZECHOSLOVAKIA
                 </span>
                 <span className="kye-pact-toggle-state">
                   {pactDrawerOpen ? "HIDE ALLIES" : "INSPECT ALLIES"}
@@ -1663,14 +1436,14 @@ function Slide09_1987() {
                     aria-label="Select Warsaw Pact member state"
                   >
                     {pactAllies.map((ally) => {
-                      const active = ally.id === activeAlly.id;
+                      const isActive = ally.id === activeAlly.id;
                       return (
                         <button
                           key={ally.id}
                           type="button"
                           role="tab"
-                          aria-selected={active}
-                          className={`kye-pact-tab ${active ? "is-active" : ""}`}
+                          aria-selected={isActive}
+                          className={`kye-pact-tab ${isActive ? "is-active" : ""}`}
                           onClick={() => handleSelectPactAlly(ally)}
                         >
                           {ally.country.toUpperCase()}
@@ -1725,13 +1498,13 @@ function Slide09_1987() {
 
           <div className="kye-reel-switcher" role="group" aria-label="Select 1980s archival film">
             {briefing.reels.map((reel, idx) => {
-              const active = activeReel.id === reel.id;
+              const isActive = activeReel.id === reel.id;
               return (
                 <button
                   key={reel.id}
                   type="button"
-                  aria-pressed={active}
-                  className={`kye-reel-btn ${active ? "is-active" : ""}`}
+                  aria-pressed={isActive}
+                  className={`kye-reel-btn ${isActive ? "is-active" : ""}`}
                   onClick={() => setSelectedReelId(reel.id)}
                 >
                   <span>0{idx + 1} · {reel.title} ({reel.year})</span>
@@ -1762,33 +1535,510 @@ function Slide09_1987() {
           </div>
         </section>
       </div>
-      <SlideNumber87 n="09" label="KNOW YOUR ENEMIES" />
+      <SlideNumber87 n="07" label="KNOW YOUR ENEMIES" />
     </article>
   );
 }
 
 /* -------------------------------------------------------------------------- */
-/* SLIDE 10 · ROADMAP & ASK                                                   */
+/* SLIDE 07 · TOON PHYSICS                                                    */
 /* -------------------------------------------------------------------------- */
-function Slide10_1987() {
+function Slide07_1987({ onInspect }: Slide1987Props) {
+  const panels: Array<{
+    step: string;
+    title: string;
+    tag: string;
+    src: string;
+    imgClassName?: string;
+    alt: string;
+    caption: string;
+  }> = [
+    {
+      step: "01",
+      title: "8TH ID TRACK HATCH TRAP",
+      tag: "MORTIMER // 8TH ID MECH",
+      src: DECK_1987_ASSETS.mortimer8IdMech,
+      alt: "Mortimer Mouse in 8th Infantry Division woodland BDUs manning the .50-cal hatch of a Fulda M113 APC",
+      caption:
+        "Mortimer pops up out of impossible M113 hatches to lure RPG gunners into Coyote's ACME magnetic shell-deflection zones.",
+    },
+    {
+      step: "02",
+      title: "1-6 CAV QUIET APACHE",
+      tag: "ELMER // 1-6 CAV · AH-64",
+      src: DECK_1987_ASSETS.elmerApacheGermany,
+      imgClassName: "cw87-focus-right",
+      alt: "CWO3 Elmer Fudd piloting a 1st Battalion 6th Cavalry AH-64A Apache firing twin Hellfires at Soviet tanks in Germany",
+      caption:
+        "CWO3 Elmer Fudd whispers 'Be vewy vewy quiet, I'm hunting Ivans' inside 1-6 Cavalry's AH-64 before dropping twin Hellfires across Germany.",
+    },
+    {
+      step: "03",
+      title: "SEAL TEAM 1 VBSS & PRESS",
+      tag: "DRAKE // SEAL TEAM 1",
+      src: DECK_1987_ASSETS.drakeSeal1Vbss,
+      alt: "SO1 Drake Mallard in 1980s Navy SEAL Team 1 Protec helmet and grey VBSS coveralls sweeping a ship deck",
+      caption:
+        "While Zé, Nestor & Pedrão distract Soviet sentries as clumsy press tourists, SEAL Team 1's Drake Mallard boards hulls silently in Protec gear.",
+    },
+  ];
+
+  return (
+    <article className="slide slapstick-slide">
+      <div className="paper-grid" />
+      <header className="slide-head horizontal">
+        <div>
+          <Kicker87>Weaponized cartoon logic · missile &amp; stealth age</Kicker87>
+          <h2>
+            ROGER RABBIT PHYSICS
+            <br />
+            <em>MEETS COLD WAR ORDNANCE</em>
+          </h2>
+        </div>
+        <p>Funny Only in Service of Survival—Never Cheapening the Stakes</p>
+      </header>
+      <div className="slapstick-body">
+        <div className="slapstick-copy">
+          <Bullet87 title="8th ID, 2nd Armored & 1-6 Cav Grit (Part I):">
+            Soviet T-80s and Hind gunships are lethal—so Delta’s Wile E.
+            Coyote pairs MIL-SPEC ACME magnets with Mortimer’s 8th ID M113 tracks,
+            Goofy’s 2nd Armored M1A1, Porky’s 354th FS Warthog, and Elmer’s 1-6
+            Cavalry Apache.
+          </Bullet87>
+          <Bullet87 title="SEAL Team 1 VBSS & Press Stealth (Part II):">
+            Rather than gunning through crowds, José Carioca, Nestor, and
+            Pedrão exploit 1980s tourist clichés and press passes so SEAL Team 1’s
+            pre-Darkwing Drake Mallard boards vessels and piers undetected.
+          </Bullet87>
+          <div className="sneeze-card">
+            <span>DUOLOGY GAG CASE STUDY</span>
+            <b>“THE TIPTOEING APACHE &amp; VBSS FLASHLIGHT”</b>
+            <p>
+              Elmer hushes his 1-6 Cavalry AH-64 behind Bavarian pine ridges
+              (“I’m hunting Ivans. Uh-huhuhuh!”), while SEAL Team 1 Drake’s MP5-N
+              light cues Zé’s press flashbulb to stun Sevastopol sentries.
+            </p>
+          </div>
+        </div>
+        <div className="storyboard">
+          <div className="story-label">
+            <b>THREE-BEAT DUOLOGY GADGET CHAIN</b>
+            <span>CLICK PANELS TO INSPECT</span>
+          </div>
+          {panels.map((p) => (
+            <button
+              key={p.step}
+              type="button"
+              className="story-panel"
+              onClick={() =>
+                onInspect?.({
+                  src: p.src,
+                  alt: p.alt,
+                  title: `Panel ${p.step} · ${p.title} (${p.tag})`,
+                  caption: p.caption,
+                })
+              }
+            >
+              <div className="story-art-frame">
+                <PlateImage
+                  src={p.src}
+                  alt={p.alt}
+                  className={p.imgClassName}
+                  fallbackTitle={p.title}
+                />
+                <div className="story-art-scrim" />
+                <span className="story-step-num">{p.step}</span>
+              </div>
+              <div className="story-panel-caption">
+                <div className="story-panel-caption-head">
+                  <b>{p.title}</b>
+                  <small>{p.tag}</small>
+                </div>
+                <p>{p.caption}</p>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+      <SlideNumber87 n="08" label="TOON PHYSICS" />
+    </article>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* SLIDE 08 · BUDGET & ART (DUOLOGY SCOPE DISCIPLINE)                         */
+/* -------------------------------------------------------------------------- */
+function Slide08_1987({ onInspect, onOpenArmory }: Slide1987Props) {
+  const budget = [
+    ["SHARED 2.5D NVG & THERMAL CORE", "$16M", "40%"],
+    ["PART I EUROPE (8TH ID / 2ND ARMD / 354TH / 1-6 CAV)", "$34M", "72%"],
+    ["PART II MARITIME (ASW / HORNET / SEAL 1 / CIA)", "$36M", "76%"],
+    ["CEL ANIMATION & 10-HERO VOICE CAST", "$22M", "52%"],
+    ["FIREFIGHT CO-OP & VHS QA POLISH", "$14M", "34%"],
+  ];
+
+  return (
+    <article className="slide budget-slide">
+      <header className="slide-head horizontal">
+        <div>
+          <Kicker87>Duology scope control &amp; 1987–1989 shader suite</Kicker87>
+          <h2>
+            TWO FOCUSED TITLES.
+            <br />
+            <em>ZERO SCOPE BLOAT.</em>
+          </h2>
+        </div>
+        <p>
+          Splitting Europe (Germany→Baltics) &amp; Maritime (Atlantic→Kyiv)
+          Locks Every Asset to Five Playable Heroes Per Title
+        </p>
+      </header>
+      <div className="budget-layout">
+        <div className="shader-demo">
+          <div
+            className="shader-before"
+            role="button"
+            tabIndex={0}
+            aria-label="Inspect Unshaded Cel comparison"
+            onClick={() =>
+              onInspect?.({
+                src: DECK_1987_ASSETS.shaderNvgMarines,
+                alt: "USMC Bugs Bunny firing M16A2 under green night vision moonlight",
+                title: "Before · Raw Daytime Cel Pass",
+                caption:
+                  "Unlit 2D cel animation without emerald AN/PVS-7 scatter or 5.56 muzzle rim lighting floats off dark 1987–89 bunkers.",
+              })
+            }
+          >
+            <PlateImage
+              src={DECK_1987_ASSETS.shaderNvgMarines}
+              alt="Unshaded Bugs Bunny cel baseline"
+              className="shader-img cw87-raw-cel-filter"
+              fallbackTitle="RAW CEL"
+            />
+            <div className="shader-scrim" />
+            <span>RAW CEL</span>
+          </div>
+          <div
+            className="shader-after"
+            role="button"
+            tabIndex={0}
+            aria-label="Inspect 2.5D NVG and muzzle rim shader"
+            onClick={() =>
+              onInspect?.({
+                src: DECK_1987_ASSETS.shaderNvgMarines,
+                alt: "Bugs Bunny in 1987 USMC Woodland PASGT helmet with NVG moonlight and orange muzzle flash rim light",
+                title: "After · 2.5D NVG + Tracer Rim Shader",
+                caption:
+                  "Real-time emerald night-vision bounce + amber 5.56mm flash rim lighting grounds Bugs across Cuba, Korea, Hormuz, and Crimea.",
+              })
+            }
+          >
+            <PlateImage
+              src={DECK_1987_ASSETS.shaderNvgMarines}
+              alt="2.5D NVG and muzzle flash contact-shaded Bugs Bunny"
+              className="shader-img"
+              fallbackTitle="2.5D NVG SHADER"
+            />
+            <div className="shader-scrim" />
+            <span>2.5D NVG SHADER</span>
+          </div>
+          <div className="shader-specs">
+            <b>SHARED DUOLOGY ENGINE</b>
+            <span>FLIR THERMAL</span>
+            <span>NVG SCATTER</span>
+            <button
+              type="button"
+              className="armory-open-btn"
+              onClick={() => onOpenArmory?.()}
+            >
+              <SlidersHorizontal className="w-3 h-3 shrink-0" />
+              <span>1987 ORDNANCE LAB</span>
+            </button>
+          </div>
+        </div>
+        <div className="budget-copy">
+          <p>
+            <b>WHY A DUOLOGY STOPS SCOPE CREEP.</b> Packing ten distinct
+            billets from Germany to Kyiv into one bloated release risks $250M+
+            overruns. Shipping Part I ($78M) and Part II ($82M) on one shared
+            2.5D engine caps each title at five tightly tuned playable heroes.
+          </p>
+          <p>
+            <b>MODULAR ASSET REUSE (1987–1989).</b> Shared Warsaw/Soviet enemy
+            AI, AN/PVS-7 shaders, and destructible villages carry seamlessly from
+            Germany &amp; Poland into Crimea and Kyiv.
+          </p>
+          <div className="budget-total">
+            <span>DUOLOGY CAPEX PER TITLE</span>
+            <b>$78M / $82M</b>
+          </div>
+          <div className="budget-bars">
+            {budget.map(([label, amount, width], i) => (
+              <div className="budget-row" key={label}>
+                <span>{label}</span>
+                <div>
+                  <i style={{ width }} />
+                </div>
+                <b>{amount}</b>
+                <small>0{i + 1}</small>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <SlideNumber87 n="09" label="BUDGET & ART" />
+    </article>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* SLIDE 09 · INTEL VAULT                                                     */
+/* -------------------------------------------------------------------------- */
+function Slide09_1987_Vault({ onInspect }: Slide1987Props) {
+  const [vaultTab, setVaultTab] = useState<
+    "cia" | "armor89" | "seal" | "vhs"
+  >("cia");
+
+  const current = {
+    cia: {
+      tab: "PRESS & TOUR COVER",
+      caption: "ZÉ, NESTOR & PEDRÃO\nSOCIAL STEALTH TRIO",
+      title: "FILE CIA-TRIO-88",
+      sub: "CARTOON INTEL AGENCY // CUBA · KOREA · IRAN · KYIV",
+      note: "Posed press credentials, Rio tour-bus manifests, and telephoto harbor recon shot by José Carioca, Nestor & Pedrão.",
+      stamp: "TOP SECRET // UMBRA",
+      src: DECK_1987_ASSETS.ciaZeDossier,
+      alt: "CIA agent Zé Carioca running covert reconnaissance while posing as civilian press/tourist",
+    },
+    armor89: {
+      tab: "PART I // CAS & ARMOR LOG",
+      caption: "354TH FS A-10A & 2ND ARMD\nEUROPE LIBERATION 87–89",
+      title: "AUTOBAHN TO BALTICS 89",
+      sub: "354TH FS WARTHOG · 2ND ARMORED · 1-6 CAV",
+      note: "Capt. Porky Pig's 354th FS European-One A-10A Warthog gun runs clearing Autobahn corridors alongside Goofy's 2nd Armored M60A3→M1A1 transition and Elmer's 1-6 Cav Apaches.",
+      stamp: "EUCOM PRIORITY // 1989",
+      src: DECK_1987_ASSETS.porkyA10Warthog,
+      alt: "Capt. Porky Pig piloting a 354th FS European-One green A-10A Warthog firing 30mm GAU-8 rounds over Soviet tanks in Germany",
+    },
+    seal: {
+      tab: "NSWG-1 // SEAL TEAM 1",
+      caption: "SO1 DRAKE MALLARD\nPRE-DARKWING SEAL 1",
+      title: "CRIMEA & HORMUZ 88–89",
+      sub: "SEAL TEAM 1 · PRAYING MANTIS → SEVASTOPOL",
+      note: "1980s VBSS deck clearance logs & Mk 8 SDV charts from Iranian oil platform raids and Black Sea sweeps before Drake puts on a cape.",
+      stamp: "NAVSPECWAR GRP 1 // SECRET",
+      src: DECK_1987_ASSETS.drakeSeal1Vbss,
+      alt: "SO1 Drake Mallard of SEAL Team 1 in 1980s Navy SEAL VBSS shipboard gear",
+    },
+    vhs: {
+      tab: "BROADCAST // 1987–89",
+      caption: "ZÉ COMICS & CLASSIC\nLATE-80S ARCHIVE",
+      title: "TAPE VAULT 1987–89",
+      sub: "PRE-DARKWING & CARIOCA ARCHIVES",
+      note: "Unlockable Zé Carioca adventure comic plates, Elmer Fudd hunting-short callbacks, and pre-Darkwing Duck pilot storyboards.",
+      stamp: "HI-FI STEREO",
+      src: undefined,
+      alt: "",
+    },
+  }[vaultTab];
+
+  return (
+    <article className="slide vault-slide">
+      <header className="slide-head horizontal">
+        <div>
+          <Kicker87>Unlockable Cold War museum &amp; Duology intel hub</Kicker87>
+          <h2>
+            DUOLOGY ARCHIVES:
+            <br />
+            <em>A LIVING 1987–89 BRIEFING ROOM</em>
+          </h2>
+        </div>
+        <p>Between Missions: CIA Tour Cover, 354th FS Warthog Logs &amp; SEAL Team 1 Charts</p>
+      </header>
+      <div className="vault-layout">
+        <div className="vault-ui">
+          <div className="vault-tabs" role="tablist" aria-label="1987–89 Intel Vault tabs">
+            {(
+              [
+                ["cia", "CIA TOUR TRIO"],
+                ["armor89", "354TH A-10 & 2ND"],
+                ["seal", "SEAL TEAM 1"],
+                ["vhs", "1987–89 REELS"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={vaultTab === id}
+                className={`vault-tab ${vaultTab === id ? "active" : ""}`}
+                onClick={() => setVaultTab(id)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="vault-file">
+            <div className="file-tab">{current.tab}</div>
+            <div
+              className={`file-photo ${current.src ? "is-dossier" : ""}`}
+              role={current.src ? "button" : undefined}
+              tabIndex={current.src ? 0 : undefined}
+              onClick={
+                current.src
+                  ? () =>
+                      onInspect?.({
+                        src: current.src,
+                        alt: current.alt,
+                        title: `${current.title} · Duology Intelligence`,
+                        caption: current.note,
+                      })
+                  : undefined
+              }
+            >
+              {current.src ? (
+                <>
+                  <PlateImage
+                    src={current.src}
+                    alt={current.alt}
+                    className="file-photo-img"
+                    fallbackTitle={current.title}
+                  />
+                  <span className="inspect-hint">ENLARGE</span>
+                </>
+              ) : (
+                <svg viewBox="0 0 160 190" className="h-[88%] w-[88%]" aria-hidden="true">
+                  {vaultTab === "armor89" && (
+                    <g fill="none" stroke="#e29a3b" strokeWidth="1.5">
+                      <rect x="8" y="12" width="144" height="150" fill="#141816" stroke="#e29a3b" />
+                      <rect x="28" y="54" width="104" height="30" rx="4" fill="#232a22" stroke="#d4ccb4" />
+                      <line x1="92" y1="62" x2="144" y2="56" stroke="#e29a3b" strokeWidth="3" />
+                      <circle cx="44" cy="86" r="6" fill="#181c18" />
+                      <circle cx="62" cy="86" r="6" fill="#181c18" />
+                      <circle cx="80" cy="86" r="6" fill="#181c18" />
+                      <circle cx="98" cy="86" r="6" fill="#181c18" />
+                      <circle cx="116" cy="86" r="6" fill="#181c18" />
+                      <text x="80" y="34" textAnchor="middle" fill="#f3ebd6" fontFamily="monospace" fontSize="8" fontWeight="700" stroke="none">
+                        2ND ARMORED · SGT. GOOFY
+                      </text>
+                      <text x="80" y="118" textAnchor="middle" fill="#e29a3b" fontFamily="monospace" fontSize="7.5" fontWeight="700" stroke="none">
+                        1987 M60A3 → 1989 M1A1
+                      </text>
+                      <text x="80" y="135" textAnchor="middle" fill="#9fb0a8" fontFamily="monospace" fontSize="6.5" stroke="none">
+                        GERMANY → POLAND → BALTICS
+                      </text>
+                    </g>
+                  )}
+                  {vaultTab === "vhs" && (
+                    <g>
+                      <rect x="12" y="34" width="136" height="94" rx="4" fill="#181b1e" stroke="#e29a3b" strokeWidth="2" />
+                      <circle cx="48" cy="80" r="20" fill="#2a2f34" stroke="#d4ccb4" strokeWidth="1.5" />
+                      <circle cx="112" cy="80" r="20" fill="#2a2f34" stroke="#d4ccb4" strokeWidth="1.5" />
+                      <rect x="64" y="62" width="32" height="36" fill="#0d1012" stroke="#4bb8a9" />
+                      <text x="80" y="144" textAnchor="middle" fill="#e6dcc0" fontFamily="monospace" fontSize="7" fontWeight="700">
+                        ZÉ COMICS // 354TH FS &apos;87
+                      </text>
+                    </g>
+                  )}
+                </svg>
+              )}
+              <span>
+                {current.caption.split("\n").map((line, idx) => (
+                  <span key={idx} className="block">
+                    {line}
+                  </span>
+                ))}
+              </span>
+            </div>
+            <div className="file-meta">
+              <b>{current.title}</b>
+              <span>{current.sub}</span>
+              <p>{current.note}</p>
+              <i>{current.stamp}</i>
+            </div>
+          </div>
+          <div className="vault-progress">
+            <span>INTEL DECRYPTED</span>
+            <div>
+              <i />
+            </div>
+            <b>68%</b>
+          </div>
+        </div>
+        <div className="vault-copy">
+          <div>
+            <b>01</b>
+            <h3>CARIOCA PRESS &amp; TOUR DISGUISES</h3>
+            <p>
+              Every social-stealth photo captured by José Carioca, Nestor, and
+              Pedrão in Cuba, Korea, Iran, and Sevastopol unlocks forged press
+              passes, shortwave codes, and Soviet garrison morale reports.
+            </p>
+          </div>
+          <div>
+            <b>02</b>
+            <h3>LATE-STAGE USSR EXHAUSTION TRACKER</h3>
+            <p>
+              Part I dossiers chronicle Moscow’s collapsing fuel, spare-part,
+              and reserve queues as 8th ID Mortimer, 2nd Armored Goofy, 354th FS
+              Porky, Coyote &amp; 1-6 Cav Elmer liberate Germany to the Baltics.
+            </p>
+          </div>
+          <div>
+            <b>03</b>
+            <h3>PRE-DARKWING &amp; ZÉ COMICS VAULT</h3>
+            <p>
+              Unlock annotated <em>Zé Carioca</em> Brazilian comic lore, 1987
+              combat aviation tapes, and SEAL Team 1 dossiers hinting at Drake
+              Mallard’s future life in St. Canard.
+            </p>
+          </div>
+        </div>
+      </div>
+      <SlideNumber87 n="10" label="INTEL VAULT" />
+    </article>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* SLIDE 10 · TOON FIREFIGHT HORDE MODE (5-HERO THEATER LOCK)                 */
+/* -------------------------------------------------------------------------- */
+function Slide10_1987_Firefight({ duologyTitle }: Slide1987Props) {
+  return (
+    <FirefightSlidePanel
+      era="1987"
+      syncTheaterId={duologyTitle === "maritime" ? "naval" : "europe"}
+      slideBadge={<SlideNumber87 n="11" label="FIREFIGHT MODE" />}
+    />
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* SLIDE 11 · DUOLOGY ROADMAP & ASK                                           */
+/* -------------------------------------------------------------------------- */
+function Slide11_1987_Roadmap({ duologyTitle }: Slide1987Props) {
   const phases = [
-    ["01", "VERTICAL SLICE", "M01–06", "Fulda M1A1 + GIUK Tomcat slice", "6"],
-    ["02", "CENTRAL & CARIBBEAN", "M07–22", "Havana CIA, Delta & F-117 campaign", "16"],
-    ["03", "MARITIME & CO-OP", "M23–36", "Aegis DD, Hornet/F-14 & Fulda Holdout", "14"],
+    ["01", "VERTICAL SLICE", "M01–06", "Fulda M60A3/Bradley + GIUK ASW/Marines slice", "6"],
+    ["02", "PART I · EUROPE (1987–89)", "M07–22", "Germany, Czech, Hungary, Poland & Baltics campaign", "16"],
+    ["03", "PART II · MARITIME (1987–89)", "M23–36", "Atlantic, Cuba, Korea, Iran ’88 & Crimea→Kyiv", "14"],
   ];
 
   return (
     <article className="slide roadmap-slide">
       <header className="slide-head horizontal">
         <div>
-          <Kicker87>Standalone sequel production &amp; ask</Kicker87>
+          <Kicker87>Duology release cadence &amp; prototype ask</Kicker87>
           <h2>
-            THE ROAD TO
+            SHIPPING THE
             <br />
-            <em>RED STORM ’87</em>
+            <em>COLD WAR DUOLOGY</em>
           </h2>
         </div>
-        <p>36-Month Accelerated Sequel Pipeline on Proven 2.5D Ink-Shader Tech</p>
+        <p>
+          Focused 5-Hero Architecture: Part I Warsaw Pact Liberation Followed by
+          Part II Naval-Air-Amphibious
+        </p>
       </header>
       <div className="roadmap-layout">
         <div className="roadmap-copy">
@@ -1804,17 +2054,18 @@ function Slide10_1987() {
           ))}
         </div>
         <div className="ask-card">
-          <span>SEQUEL PROTOTYPE ASK</span>
+          <span>{duologyTitle === "europe" ? "PART I LEAD SLICE" : "PART II LEAD SLICE"}</span>
           <b>$12M</b>
-          <h3>VERTICAL SLICE / CO-LICENSE</h3>
+          <h3>DUOLOGY VERTICAL SLICE</h3>
           <p>
-            Build the 15-minute Fulda Gap &amp; GIUK Gap vertical slice and clear
-            expanded 1987 IP tiers—adding Delta Coyote/Road Runner, Marvin, and
-            DuckTales’ Launchpad McQuack alongside the returning WWII cast.
+            Build two playable 15-minute benchmarks—Mortimer &amp; Goofy’s
+            M60A3/Warthog/Apache holdout in Germany plus Donald, CIA Trio,
+            Panchito, Bugs &amp; SEAL Drake in the Gulf/Crimea—proving shared
+            2.5D pipeline velocity before full production.
           </p>
           <div>
             <strong>DELIVERABLE</strong>
-            <small>NVG SHADER + F-14 / M1A1 / F-117 SLICE</small>
+            <small>NVG SHADER + 5-HERO EUROPE &amp; 5-HERO MARITIME SLICES</small>
           </div>
         </div>
       </div>
@@ -1841,28 +2092,30 @@ function Slide10_1987() {
       <div className="production-stamp">
         <span>DEFCON 2</span>
         <b>GREENLIGHT</b>
-        <small>RED STORM // 1987</small>
+        <small>DUOLOGY // 1987–89</small>
       </div>
       <div className="studio-mark">
         <b>I&amp;I II</b>
-        <span>STANDALONE SEQUEL PITCH // 1987</span>
+        <span>COLD WAR DUOLOGY // 1987–89</span>
       </div>
-      <SlideNumber87 n="10" label="ROADMAP & ASK" />
+      <SlideNumber87 n="12" label="ROADMAP & ASK" />
     </article>
   );
 }
 
 const SLIDES_1987 = [
   Slide01_1987,
+  Slide02_1987_Crawl,
   Slide02_1987,
   Slide03_1987,
   Slide04_1987,
   Slide05_1987,
-  Slide06_1987,
+  Slide06_1987_Enemies,
   Slide07_1987,
   Slide08_1987,
-  Slide09_1987,
-  Slide10_1987,
+  Slide09_1987_Vault,
+  Slide10_1987_Firefight,
+  Slide11_1987_Roadmap,
 ];
 
 export function ColdWar1987Deck({
@@ -1871,6 +2124,7 @@ export function ColdWar1987Deck({
   onSwitchTo1941: () => void;
 }) {
   const [current, setCurrent] = useState(0);
+  const [duologyTitle, setDuologyTitle] = useState<Deck1987TheaterKey>("europe");
   const [transitioning, setTransitioning] = useState(false);
   const [lightbox, setLightbox] = useState<Lightbox1987Item | null>(null);
   const [armoryOpen, setArmoryOpen] = useState(false);
@@ -1891,7 +2145,8 @@ export function ColdWar1987Deck({
 
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = "Ink & Iron II: Red Storm ’87 — Cold War Gone Hot Pitch Deck";
+    document.title =
+      "Ink & Iron II: Cold War Duology (1987–1989) — Pitch Deck";
     void coldWarAudio.initScoreStorage();
     return () => {
       document.title = prevTitle;
@@ -1961,7 +2216,7 @@ export function ColdWar1987Deck({
         goTo(current - 1);
       }
       if (event.key === "Home") goTo(0);
-      if (event.key === "End") goTo(9);
+      if (event.key === "End") goTo(SLIDES_1987.length - 1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -1987,17 +2242,41 @@ export function ColdWar1987Deck({
   const activeHasSource = Boolean(activeSlot.url || activeSlot.youtubeId);
 
   return (
-    <main className="deck-shell deck-1987">
+    <main className={`deck-shell deck-1987 is-duology-${duologyTitle}`}>
       <header className="topbar">
         <div className="mini-brand">
           <b>I&amp;I II</b>
-          <span>RED STORM ’87</span>
+          <span>DUOLOGY ’87–89</span>
         </div>
-        <div className="topbar-meta">
-          <span>PROJECT // 1987 COLD WAR</span>
-          <i />
-          <span>STANDALONE SEQUEL</span>
+
+        <div
+          className="cw87-duology-switch"
+          role="group"
+          aria-label="Toggle 1987–1989 Duology Title"
+        >
+          {(["europe", "maritime"] as const).map((tid) => {
+            const meta = DECK_1987_DUOLOGY_META[tid];
+            const isSelected = duologyTitle === tid;
+            return (
+              <button
+                key={tid}
+                type="button"
+                aria-pressed={isSelected}
+                className={`cw87-duology-pill is-${tid} ${
+                  isSelected ? "is-active" : ""
+                }`}
+                onClick={() => setDuologyTitle(tid)}
+                title={`${meta.title} (${meta.routeSummary})`}
+              >
+                <span className="cw87-duology-full">{meta.shortTabLabel}</span>
+                <span className="cw87-duology-compact">
+                  {tid === "europe" ? "PT I · EUR" : "PT II · SEA"}
+                </span>
+              </button>
+            );
+          })}
         </div>
+
         <div className="topbar-actions">
           <button
             type="button"
@@ -2127,8 +2406,11 @@ export function ColdWar1987Deck({
       >
         <CurrentSlide
           active={!transitioning}
+          duologyTitle={duologyTitle}
+          onSelectDuology={setDuologyTitle}
           onInspect={setLightbox}
           onOpenArmory={() => setArmoryOpen(true)}
+          onGoToSlide={goTo}
         />
       </div>
 
@@ -2162,13 +2444,13 @@ export function ColdWar1987Deck({
               </button>
             ))}
           </div>
-          <span className="nav-count">10</span>
+          <span className="nav-count">{SLIDES_1987.length}</span>
         </div>
         <button
           type="button"
           className="nav-arrow next"
           onClick={() => goTo(current + 1)}
-          disabled={current === 9}
+          disabled={current === SLIDES_1987.length - 1}
           aria-label="Next slide"
         >
           →

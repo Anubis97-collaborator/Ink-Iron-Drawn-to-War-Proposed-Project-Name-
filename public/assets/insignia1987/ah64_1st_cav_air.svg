@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260" width="240" height="260">
+  <defs>
+    <linearGradient id="cavYellow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffd23f" />
+      <stop offset="100%" stop-color="#d49c00" />
+    </linearGradient>
+  </defs>
+  <!-- 1st Cavalry Combat Aviation Shield -->
+  <path d="M26 24 C86 8 154 8 214 24 C232 132 146 238 120 244 C94 238 8 132 26 24 Z" fill="#1b2620" stroke="#ffd23f" stroke-width="5" />
+  <path d="M34 31 C88 16 152 16 206 31 C222 130 144 226 120 232 C96 226 18 130 34 31 Z" fill="url(#cavYellow)" />
+  <!-- Diagonal Black Cavalry Bend -->
+  <path d="M36 56 L180 184 C172 195 162 205 151 213 L31 104 C31 87 33 71 36 56 Z" fill="#111413" />
+  <!-- AH-64 Apache Gunship Silhouette & Rotor -->
+  <line x1="56" y1="74" x2="184" y2="74" stroke="#111413" stroke-width="5" stroke-linecap="round" />
+  <line x1="120" y1="74" x2="120" y2="90" stroke="#111413" stroke-width="4" />
+  <path d="M72 104 L104 92 H152 L174 106 L146 116 H94 Z" fill="#1c2720" stroke="#fff3c4" stroke-width="2" />
+  <line x1="122" y1="108" x2="182" y2="108" stroke="#111413" stroke-width="3.5" />
+  <polygon points="74,98 54,84 58,108" fill="#111413" />
+  <!-- Crossed Sabers & Rocket Callout -->
+  <text x="120" y="142" text-anchor="middle" fill="#ffd23f" font-family="sans-serif" font-size="13.5" font-weight="900" letter-spacing="1">1ST CAV · AH-64</text>
+  <text x="120" y="157" text-anchor="middle" fill="#e6dcc0" font-family="monospace" font-size="9.5" font-weight="700">APACHE CAVALRY</text>
+</svg>

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" role="img" aria-label="United States Navy SEAL Team One official circular patch with brown seal in black beret and purple cloak">
+  <defs>
+    <path id="st1TopText" d="M 26 70 A 46 46 0 0 1 118 70" />
+  </defs>
+
+  <!-- Circular Patch White Field & Thick Black Border -->
+  <circle cx="72" cy="72" r="66" fill="#ffffff" stroke="#111111" stroke-width="7.5" />
+
+  <!-- Top Arched Slab Text: SEAL TEAM -->
+  <text fill="#111111" font-family="Rockwell, Georgia, serif" font-size="16" font-weight="900" letter-spacing="1.2" text-anchor="middle">
+    <textPath href="#st1TopText" startOffset="50%">SEAL TEAM</textPath>
+  </text>
+
+  <!-- Classic SEAL Team 1 Mascot: Brown Seal with Black Beret, Purple Cloak & White Knife -->
+  <g stroke="#111111" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Left Back Ragged Purple Cloak Wing -->
+    <path d="M 60 44 C 50 48 48 59 50 75 L 53 71 L 55 83 L 58 79 L 61 95 L 65 89 L 68 92 L 69 52 Z" fill="#5e247c" />
+    <line x1="55" y1="53" x2="54" y2="74" stroke-width="1.2" />
+    <line x1="59" y1="51" x2="59" y2="85" stroke-width="1.2" />
+
+    <!-- Seal Torso & Splayed Tail Flippers -->
+    <path d="M 64 49 L 78 49 L 81 84 C 81 94 79 101 84 103 L 96 99 C 98 103 93 108 82 110 C 74 111 71 107 69 104 C 66 108 59 111 52 108 C 56 102 61 97 62 88 Z" fill="#592616" />
+    <!-- Flipper Rib Lines -->
+    <line x1="65" y1="95" x2="58" y2="106" stroke-width="1.1" />
+    <line x1="68" y1="97" x2="64" y2="107" stroke-width="1.1" />
+    <line x1="76" y1="97" x2="88" y2="105" stroke-width="1.1" />
+    <line x1="78" y1="95" x2="92" y2="102" stroke-width="1.1" />
+
+    <!-- White Dagger Held in Lower Right Flipper -->
+    <path d="M 66 69 L 71 69 L 71 79 C 72 86 76 90 73 94 C 69 91 66 86 67 79 Z" fill="#ffffff" stroke="#111111" stroke-width="1.6" />
+    <!-- Lower Flipper Arm Holding Dagger Hilt -->
+    <path d="M 63 72 Q 69 71 72 74 Q 70 79 63 78 Z" fill="#592616" />
+
+    <!-- Right Ragged Purple Cloak Drape -->
+    <path d="M 76 44 C 87 44 92 52 93 66 L 91 81 L 88 78 L 86 84 L 83 79 L 81 82 L 77 52 Z" fill="#5e247c" />
+    <line x1="82" y1="50" x2="82" y2="78" stroke-width="1.2" />
+    <line x1="87" y1="51" x2="88" y2="77" stroke-width="1.2" />
+
+    <!-- Upper Cloak-Clutched Flipper -->
+    <path d="M 77 50 Q 69 51 67 56 Q 71 61 77 58 Z" fill="#592616" />
+
+    <!-- Seal Head & Snout -->
+    <path d="M 59 42 C 59 34 75 33 78 40 L 84 42 C 85 45 81 48 75 48 C 71 51 61 50 59 42 Z" fill="#592616" />
+    <!-- Grin, Eyes, Nose & Whiskers -->
+    <path d="M 67 45 Q 72 48 77 45 Z" fill="#ffffff" stroke-width="1.1" />
+    <circle cx="67" cy="40" r="2.2" fill="#ffffff" stroke-width="1" />
+    <circle cx="67.5" cy="40" r="1.1" fill="#111111" stroke="none" />
+    <circle cx="73" cy="39.8" r="2.1" fill="#ffffff" stroke-width="1" />
+    <circle cx="73.5" cy="39.8" r="1.05" fill="#111111" stroke="none" />
+    <circle cx="83.2" cy="42.5" r="1.6" fill="#111111" stroke="none" />
+    <line x1="80" y1="41" x2="88" y2="37" stroke-width="1.1" />
+    <line x1="81" y1="43" x2="89" y2="41.5" stroke-width="1.1" />
+    <line x1="80" y1="45" x2="88" y2="46.5" stroke-width="1.1" />
+
+    <!-- Black Beret -->
+    <path d="M 57 38 C 54 31 62 27 72 28 C 79 27 80 34 75 37 C 68 38 61 39 57 38 Z" fill="#141414" />
+    <path d="M 67 28 L 70 25.5" stroke-width="2" />
+  </g>
+
+  <!-- Bottom Slab Text: ONE -->
+  <text x="72" y="130" text-anchor="middle" fill="#111111" font-family="Rockwell, Georgia, serif" font-size="16.5" font-weight="900" letter-spacing="1.4">ONE</text>
+</svg>

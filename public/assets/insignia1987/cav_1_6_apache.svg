@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 156" role="img" aria-label="1st Battalion 6th Cavalry Regiment Fighting Sixth AH-64 Apache real-life shield patch">
+  <defs>
+    <path id="cav6TopArc" d="M 22 44 A 56 34 0 0 1 118 44" />
+    <path id="cav6BotArc" d="M 27 126 Q 70 138 113 126" />
+    <clipPath id="cav6InnerShield">
+      <path d="M 38 42 Q 70 35 102 42 L 101 80 C 99 102 84 114 70 120 C 56 114 41 102 39 80 Z" />
+    </clipPath>
+    <g id="cav6Star">
+      <polygon points="0,-6.2 1.8,-2 6.2,-2 2.7,0.8 4,5.2 0,2.5 -4,5.2 -2.7,0.8 -6.2,-2 -1.8,-2" fill="#f7df2c" stroke="#111" stroke-width="0.55" />
+    </g>
+  </defs>
+
+  <!-- Outer Black Shield Patch Backing -->
+  <path d="M 12 22 Q 70 4 128 22 L 122 86 C 117 118 96 138 70 149 C 44 138 23 118 18 86 Z" fill="#101112" stroke="#2c3034" stroke-width="2" />
+  <path d="M 16 25 Q 70 9 124 25 L 118 85 C 113 114 94 133 70 143 C 46 133 27 114 22 85 Z" fill="#0c0d0e" stroke="#25282c" stroke-width="1" />
+
+  <!-- Top Arched Lettering: FIGHTING SIXTH -->
+  <text fill="#f7df2c" font-family="Arial Black, Impact, sans-serif" font-size="11.2" font-weight="900" letter-spacing="0.6" text-anchor="middle">
+    <textPath href="#cav6TopArc" startOffset="50%">FIGHTING SIXTH</textPath>
+  </text>
+
+  <!-- Left & Right Columns of 3 Gold Stars (6 Total) -->
+  <use href="#cav6Star" x="26" y="54" />
+  <use href="#cav6Star" x="27" y="75" />
+  <use href="#cav6Star" x="31" y="96" />
+  <use href="#cav6Star" x="114" y="54" />
+  <use href="#cav6Star" x="113" y="75" />
+  <use href="#cav6Star" x="109" y="96" />
+
+  <!-- Inner Diagonal Red & White Heraldic Shield -->
+  <g clip-path="url(#cav6InnerShield)">
+    <rect x="35" y="34" width="70" height="90" fill="#ffffff" />
+    <polygon points="35,34 106,34 35,121" fill="#d9161c" />
+  </g>
+  <path d="M 38 42 Q 70 35 102 42 L 101 80 C 99 102 84 114 70 120 C 56 114 41 102 39 80 Z" fill="none" stroke="#101112" stroke-width="1.6" />
+
+  <!-- Black Front-Aspect AH-64 Apache Silhouette -->
+  <g fill="#0b0b0c" stroke="#0b0b0c" stroke-linejoin="round">
+    <!-- Main 4-Blade Rotor Disc Line & Mast -->
+    <rect x="40" y="54.2" width="60" height="2.4" rx="1" />
+    <rect x="68.5" y="48" width="3" height="10" rx="1" />
+    <rect x="64" y="52.5" width="12" height="4.5" rx="1" />
+    <!-- Upper Engine Nacelles & Fuselage -->
+    <path d="M 60 58 L 80 58 L 83 65 L 80 74 L 60 74 L 57 65 Z" />
+    <circle cx="61.5" cy="63" r="4.2" />
+    <circle cx="78.5" cy="63" r="4.2" />
+    <!-- Cockpit Canopy, TADS Chin Sensor & Nose Turret -->
+    <ellipse cx="70" cy="70" rx="7" ry="8.5" />
+    <circle cx="70" cy="80.5" r="3.4" />
+    <line x1="70" y1="83.5" x2="70" y2="88.5" stroke-width="2" />
+    <!-- Stub Wings -->
+    <path d="M 45 73 L 95 73 L 93 76.5 L 47 76.5 Z" />
+    <!-- 4 Underwing Hellfire / Rocket Racks (2 left, 2 right) -->
+    <rect x="48" y="76.5" width="8.5" height="6.8" rx="0.8" fill="none" stroke="#0b0b0c" stroke-width="1.4" />
+    <circle cx="50.5" cy="79.9" r="1" />
+    <circle cx="54" cy="79.9" r="1" />
+    <rect x="58" y="76.5" width="7.5" height="6.8" rx="0.8" fill="none" stroke="#0b0b0c" stroke-width="1.4" />
+    <circle cx="60.4" cy="79.9" r="1" />
+    <circle cx="63.3" cy="79.9" r="1" />
+    <rect x="74.5" y="76.5" width="7.5" height="6.8" rx="0.8" fill="none" stroke="#0b0b0c" stroke-width="1.4" />
+    <circle cx="76.8" cy="79.9" r="1" />
+    <circle cx="79.8" cy="79.9" r="1" />
+    <rect x="83.5" y="76.5" width="8.5" height="6.8" rx="0.8" fill="none" stroke="#0b0b0c" stroke-width="1.4" />
+    <circle cx="86" cy="79.9" r="1" />
+    <circle cx="89.5" cy="79.9" r="1" />
+    <!-- Main Landing Gear Struts & Wheels -->
+    <line x1="64" y1="77" x2="57" y2="87.5" stroke-width="1.8" />
+    <line x1="76" y1="77" x2="83" y2="87.5" stroke-width="1.8" />
+    <rect x="54.2" y="86.5" width="4.4" height="5.2" rx="1.2" />
+    <rect x="81.4" y="86.5" width="4.4" height="5.2" rx="1.2" />
+  </g>
+
+  <!-- Curved Bottom Banner Scroll: 1-6 CAVALRY -->
+  <path d="M 22 111 Q 70 123 118 111 L 114 134 Q 70 144 26 134 Z" fill="#101112" stroke="#2d3136" stroke-width="1.4" />
+  <text fill="#f7df2c" font-family="Arial Black, Impact, sans-serif" font-size="11.5" font-weight="900" letter-spacing="0.7" text-anchor="middle">
+    <textPath href="#cav6BotArc" startOffset="50%">1-6 CAVALRY</textPath>
+  </text>
+</svg>

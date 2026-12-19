@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" role="img" aria-label="8th Infantry Division Pathfinders shoulder sleeve insignia">
+  <defs>
+    <linearGradient id="id8Blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1955b8" />
+      <stop offset="100%" stop-color="#0f3478" />
+    </linearGradient>
+    <linearGradient id="id8Gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffd84d" />
+      <stop offset="100%" stop-color="#d99a16" />
+    </linearGradient>
+  </defs>
+  <!-- Olive drab / tactical cloth outer border -->
+  <path d="M12 10 H108 V72 C108 106 82 126 60 134 C38 126 12 106 12 72 Z" fill="#2d3a24" stroke="#182014" stroke-width="2.5" />
+  <!-- Main 8th Infantry Division royal blue shield -->
+  <path d="M19 17 H101 V71 C101 100 78 118 60 126 C42 118 19 100 19 71 Z" fill="url(#id8Blue)" stroke="#d9a838" stroke-width="2.5" />
+  <!-- Lower golden arrow shaft behind the lower loop of 8 -->
+  <rect x="55" y="54" width="10" height="62" fill="url(#id8Gold)" stroke="#1a1f16" stroke-width="1.4" />
+  <!-- Arrow feather fletching near bottom tip -->
+  <polygon points="60,115 47,120 51,106 60,101 69,106 73,120" fill="url(#id8Gold)" stroke="#1a1f16" stroke-width="1.4" stroke-linejoin="round" />
+  <!-- Crisp Numeral 8 in white -->
+  <path d="M60 36 C46 36 37 44 37 54 C37 61 42 66 48 69 C40 73 35 80 35 88 C35 99 45 108 60 108 C75 108 85 99 85 88 C85 80 80 73 72 69 C78 66 83 61 83 54 C83 44 74 36 60 36 Z M60 47 C67 47 71 50 71 55 C71 60 67 63 60 63 C53 63 49 60 49 55 C49 50 53 47 60 47 Z M60 74 C68 74 73 79 73 86 C73 93 68 97 60 97 C52 97 47 93 47 86 C47 79 52 74 60 74 Z" fill="#f7f4e8" stroke="#0d2352" stroke-width="1.8" fill-rule="evenodd" />
+  <!-- Golden upward spearhead piercing cleanly above the 8 -->
+  <rect x="55" y="34" width="10" height="44" fill="url(#id8Gold)" stroke="#1a1f16" stroke-width="1.2" />
+  <polygon points="60,18 75,40 65,40 65,50 55,50 55,40 45,40" fill="url(#id8Gold)" stroke="#1a1f16" stroke-width="1.5" stroke-linejoin="round" />
+  <text x="60" y="132" text-anchor="middle" fill="#f3d479" font-family="monospace" font-size="6.5" font-weight="800" letter-spacing="0.8">8TH ID</text>
+</svg>
