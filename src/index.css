@@ -8288,6 +8288,702 @@
   }
 }
 
+/* ========================================================================== */
+/* ANIMATED WORLD CAMPAIGN MAP (WW2 SLIDE 05 & 1987 SLIDE 06)                 */
+/* ========================================================================== */
+
+.cmap-head-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.cmap-mode-tabs button {
+  padding: 6px 10px;
+  font-size: clamp(6px, 0.56vw, 9px);
+  letter-spacing: 0.08em;
+}
+
+.cmap-mode-tabs button.active {
+  background: #2f362c;
+  border-color: #d4a656;
+  color: #faf3df;
+}
+
+.cmap-shell {
+  --cmap-bg-panel: rgba(20, 24, 19, 0.94);
+  --cmap-border: rgba(118, 120, 96, 0.45);
+  --cmap-sea: #181d18;
+  --cmap-land: #343c30;
+  --cmap-land-stroke: #56604b;
+  --cmap-graticule: rgba(176, 184, 152, 0.11);
+  --cmap-text: #efe6cc;
+  --cmap-muted: #aba895;
+
+  position: absolute;
+  left: 5.2%;
+  right: 5.2%;
+  top: 23.5%;
+  bottom: 6.2%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.cmap-shell.is-coldwar87 {
+  --cmap-bg-panel: rgba(10, 17, 22, 0.94);
+  --cmap-border: rgba(92, 134, 146, 0.42);
+  --cmap-sea: #0b1318;
+  --cmap-land: #1e2f35;
+  --cmap-land-stroke: #3f5a64;
+  --cmap-graticule: rgba(128, 196, 206, 0.11);
+  --cmap-text: #e8eef0;
+  --cmap-muted: #93aab2;
+}
+
+.cmap-main-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(250px, 24vw, 326px);
+  gap: 12px;
+}
+
+.cmap-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--cmap-border);
+  background: var(--cmap-sea);
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+}
+
+.cmap-stage-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 13px;
+  background: var(--cmap-bg-panel);
+  border-bottom: 1px solid var(--cmap-border);
+  flex-shrink: 0;
+}
+
+.cmap-stage-title {
+  min-width: 0;
+}
+
+.cmap-stage-title b {
+  display: block;
+  color: var(--cmap-text);
+  font: 700 clamp(9.5px, 0.88vw, 13.5px)/1.12 var(--display);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cmap-stage-title span {
+  display: block;
+  margin-top: 2px;
+  color: var(--cmap-muted);
+  font: 600 clamp(6.5px, 0.56vw, 9px)/1.15 var(--mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cmap-scale-readout {
+  text-align: right;
+  flex-shrink: 0;
+  padding-left: 12px;
+  border-left: 1px solid var(--cmap-border);
+}
+
+.cmap-scale-readout small {
+  display: block;
+  color: var(--cmap-muted);
+  font: 700 clamp(5.5px, 0.46vw, 7.5px)/1 var(--mono);
+  letter-spacing: 0.09em;
+}
+
+.cmap-scale-readout strong {
+  display: block;
+  margin-top: 3px;
+  color: var(--cmap-accent-2, #f5d792);
+  font: 800 clamp(12px, 1.18vw, 19px)/1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+.cmap-svg-frame {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cmap-sea);
+  animation: cmap-theater-fade 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes cmap-theater-fade {
+  from {
+    opacity: 0.35;
+    transform: scale(1.018);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.cmap-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cmap-ocean {
+  fill: var(--cmap-sea);
+}
+
+.cmap-graticule {
+  fill: none;
+  stroke: var(--cmap-graticule);
+  stroke-width: 0.7;
+}
+
+.cmap-land {
+  fill: var(--cmap-land);
+  stroke: var(--cmap-land-stroke);
+  stroke-width: 0.75;
+  stroke-linejoin: round;
+}
+
+.cmap-route-preview {
+  fill: none;
+  stroke: var(--cmap-accent, #df6848);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5;
+  stroke-opacity: 0.32;
+}
+
+.cmap-route-active {
+  fill: none;
+  stroke: var(--cmap-accent, #df6848);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cmap-tip-pulse {
+  fill: var(--cmap-accent-2, #ffd28a);
+  fill-opacity: 0.25;
+  animation: cmap-pulse-ring 1.6s ease-out infinite;
+}
+
+.cmap-tip-core {
+  fill: #fff8e8;
+  stroke: var(--cmap-accent, #df6848);
+  stroke-width: 2;
+}
+
+@keyframes cmap-pulse-ring {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+}
+
+.cmap-stop {
+  cursor: pointer;
+  outline: none;
+}
+
+.cmap-stop-dot {
+  fill: #1b201b;
+  stroke: var(--cmap-muted);
+  stroke-width: 1.6;
+  transition: fill 0.16s ease, stroke 0.16s ease, r 0.16s ease;
+}
+
+.cmap-stop.is-reached .cmap-stop-dot {
+  fill: var(--cmap-accent, #df6848);
+  stroke: #fff6e0;
+}
+
+.cmap-stop.is-active .cmap-stop-dot {
+  fill: #fff6e0;
+  stroke: var(--cmap-accent, #df6848);
+  stroke-width: 2.6;
+}
+
+.cmap-stop-ring {
+  fill: none;
+  stroke: var(--cmap-accent-2, #ffd28a);
+  stroke-width: 1.6;
+  opacity: 0.88;
+}
+
+.cmap-stop-label {
+  fill: #d8d5c4;
+  font: 700 10.5px/1 var(--condensed);
+  letter-spacing: 0.03em;
+  paint-order: stroke;
+  stroke: rgba(10, 14, 12, 0.92);
+  stroke-width: 3.4px;
+  stroke-linejoin: round;
+  transition: fill 0.16s ease;
+}
+
+.cmap-stop.is-reached .cmap-stop-label,
+.cmap-stop.is-active .cmap-stop-label {
+  fill: #fff8e6;
+}
+
+.cmap-stop-date {
+  fill: var(--cmap-muted);
+  font: 700 8px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: rgba(10, 14, 12, 0.92);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.cmap-stop.is-active .cmap-stop-date {
+  fill: var(--cmap-accent-2, #ffd28a);
+}
+
+.cmap-stop:hover .cmap-stop-label,
+.cmap-stop:focus-visible .cmap-stop-label {
+  fill: var(--cmap-accent-2, #ffd28a);
+}
+
+.cmap-stop:focus-visible .cmap-stop-ring,
+.cmap-stop:focus-visible .cmap-stop-dot {
+  stroke: #ffffff;
+}
+
+.cmap-scale-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 13px;
+  background: var(--cmap-bg-panel);
+  border-top: 1px solid var(--cmap-border);
+  flex-shrink: 0;
+}
+
+.cmap-scale-footer > span {
+  color: var(--cmap-muted);
+  font: 700 clamp(6px, 0.5vw, 8px)/1 var(--mono);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.cmap-progress-track {
+  flex: 1 1 auto;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.cmap-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--cmap-accent), var(--cmap-accent-2));
+  transition: width 0.1s linear;
+}
+
+/* RIGHT DOSSIER PANEL */
+.cmap-dossier {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px;
+  background: var(--cmap-bg-panel);
+  border: 1px solid var(--cmap-border);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.cmap-dossier-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--cmap-border);
+}
+
+.cmap-dossier-step {
+  color: var(--cmap-accent-2);
+  font: 700 clamp(7px, 0.58vw, 9.5px)/1 var(--mono);
+  letter-spacing: 0.09em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cmap-dossier-date {
+  color: var(--cmap-text);
+  background: rgba(255, 255, 255, 0.07);
+  padding: 3px 6px;
+  border: 1px solid var(--cmap-border);
+  font: 700 clamp(6.5px, 0.52vw, 8.5px)/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cmap-dossier-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cmap-dossier-insignia {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.34);
+  border: 1px solid var(--cmap-border);
+}
+
+.cmap-dossier-insignia img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+  display: block;
+}
+
+.cmap-dossier-title-wrap {
+  min-width: 0;
+}
+
+.cmap-dossier-title-wrap h3 {
+  margin: 0;
+  color: var(--cmap-text);
+  font: 800 clamp(12.5px, 1.08vw, 17px)/1.08 var(--display);
+  letter-spacing: 0.015em;
+}
+
+.cmap-dossier-km {
+  display: block;
+  margin-top: 3px;
+  color: var(--cmap-accent-2);
+  font: 700 clamp(6.5px, 0.52vw, 8.5px)/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.cmap-dossier-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid var(--cmap-border);
+  background: #10120f;
+  overflow: hidden;
+}
+
+.cmap-dossier-photo.is-clickable {
+  cursor: pointer;
+}
+
+.cmap-dossier-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: sepia(0.18) contrast(1.06);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.cmap-dossier-photo.is-clickable:hover img {
+  transform: scale(1.04);
+  filter: sepia(0.06) contrast(1.1);
+}
+
+.cmap-photo-expand {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  background: rgba(12, 14, 11, 0.88);
+  border: 1px solid var(--cmap-border);
+  color: var(--cmap-text);
+  font: 700 7.5px/1 var(--mono);
+  letter-spacing: 0.07em;
+}
+
+.cmap-dossier-intel-card {
+  padding: 10px 11px;
+  border: 1px solid var(--cmap-border);
+  background: rgba(255, 255, 255, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.cmap-intel-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.cmap-intel-row small {
+  color: var(--cmap-muted);
+  font: 700 7.5px/1 var(--mono);
+  letter-spacing: 0.08em;
+}
+
+.cmap-intel-row b {
+  color: var(--cmap-accent-2);
+  font: 800 clamp(12px, 1vw, 15px)/1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+.cmap-intel-meter {
+  height: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.cmap-intel-meter i {
+  display: block;
+  height: 100%;
+  background: var(--cmap-accent);
+  transition: width 0.14s linear;
+}
+
+.cmap-intel-meta {
+  display: flex;
+  justify-content: space-between;
+  color: var(--cmap-muted);
+  font: 700 7px/1 var(--mono);
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cmap-dossier-meta {
+  display: grid;
+  gap: 7px;
+  padding: 8px 0;
+  border-top: 1px solid var(--cmap-border);
+  border-bottom: 1px solid var(--cmap-border);
+}
+
+.cmap-dossier-meta small {
+  display: block;
+  color: var(--cmap-muted);
+  font: 700 7px/1 var(--mono);
+  letter-spacing: 0.09em;
+}
+
+.cmap-dossier-meta b {
+  display: block;
+  margin-top: 3px;
+  color: var(--cmap-text);
+  font: 700 clamp(9.5px, 0.8vw, 12px)/1.2 var(--condensed);
+}
+
+.cmap-dossier-brief {
+  margin: 0;
+  color: var(--cmap-text);
+  opacity: 0.88;
+  font: 500 clamp(9.5px, 0.78vw, 12px)/1.36 var(--condensed);
+  overflow-y: auto;
+}
+
+/* BOTTOM PLAYBACK BAR */
+.cmap-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 13px;
+  background: var(--cmap-bg-panel);
+  border: 1px solid var(--cmap-border);
+  flex-shrink: 0;
+}
+
+.cmap-ctrl-buttons {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.cmap-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border: 1px solid var(--cmap-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--cmap-text);
+  font: 700 clamp(7px, 0.56vw, 9px)/1 var(--mono);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.cmap-ctrl-btn:hover {
+  border-color: var(--cmap-accent-2);
+  color: var(--cmap-accent-2);
+}
+
+.cmap-ctrl-btn.is-primary {
+  background: var(--cmap-accent);
+  border-color: var(--cmap-accent-2);
+  color: #14120e;
+}
+
+.cmap-ctrl-btn.is-primary:hover {
+  filter: brightness(1.1);
+  color: #14120e;
+}
+
+.cmap-scrubber-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cmap-scrubber {
+  width: 100%;
+  height: 6px;
+  margin: 0;
+  appearance: none;
+  background: rgba(255, 255, 255, 0.14);
+  outline: none;
+  cursor: pointer;
+}
+
+.cmap-scrubber::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--cmap-accent-2);
+  border: 2px solid #14120e;
+  box-shadow: 0 0 0 1px var(--cmap-accent);
+  cursor: pointer;
+}
+
+.cmap-scrubber::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--cmap-accent-2);
+  border: 2px solid #14120e;
+  box-shadow: 0 0 0 1px var(--cmap-accent);
+  cursor: pointer;
+}
+
+.cmap-stop-ticks {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.cmap-tick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--cmap-muted);
+  font: 700 clamp(6px, 0.5vw, 8px)/1 var(--mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.cmap-tick-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  flex-shrink: 0;
+}
+
+.cmap-tick-btn.is-reached .cmap-tick-dot {
+  background: var(--cmap-accent);
+}
+
+.cmap-tick-btn.is-active {
+  color: var(--cmap-accent-2);
+}
+
+.cmap-tick-btn.is-active .cmap-tick-dot {
+  background: #fff8e6;
+  box-shadow: 0 0 0 2px var(--cmap-accent);
+}
+
+.cmap-tick-btn:hover {
+  color: var(--cmap-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cmap-svg-frame,
+  .cmap-tip-pulse {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .cmap-shell {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    bottom: auto;
+    margin: 12px 5.2% 28px;
+    height: auto;
+  }
+
+  .cmap-main-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cmap-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cmap-tick-label {
+    display: none;
+  }
+}
+
 
 
 

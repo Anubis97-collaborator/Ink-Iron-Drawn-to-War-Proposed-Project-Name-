@@ -14,8 +14,10 @@ import {
   VolumeX,
 } from "lucide-react";
 import { ArmoryCustomizer3D } from "./components/ArmoryCustomizer3D";
+import { CampaignWorldMap } from "./components/CampaignWorldMap";
 import { FirefightSlidePanel } from "./components/FirefightSlidePanel";
 import { ColdWar1987Deck } from "./decks/ColdWar1987Deck";
+import { CAMPAIGN_MAPS } from "./data/campaignMapData";
 import {
   getArchivalReelEmbedUrl,
   getArchivalReelSourceUrl,
@@ -991,6 +993,7 @@ function Slide05({ onInspect }: SlideProps) {
   };
 
   const base = import.meta.env.BASE_URL || "/";
+  const [viewMode, setViewMode] = useState<"map" | "timeline">("map");
   const [activeTheater, setActiveTheater] = useState<TheaterKey>("pacific");
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
 
@@ -1302,42 +1305,83 @@ function Slide05({ onInspect }: SlideProps) {
           </h2>
         </div>
         <div className="progression-head-meta">
-          <p>Real 1941–1945 Order-of-Battle, Era Insignia &amp; Archival Operations</p>
-          <div
-            className="coop-seg progression-theater-tabs"
-            role="tablist"
-            aria-label="Filter progression timeline by theater"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTheater === "pacific"}
-              className={activeTheater === "pacific" ? "active" : ""}
-              onClick={() => {
-                setActiveTheater("pacific");
-                setSelectedKey(null);
-              }}
+          <p>
+            {viewMode === "map"
+              ? "Animated real-world campaign routes, distances & archival stops (1941–1945)"
+              : "Real 1941–1945 Order-of-Battle, Era Insignia & Archival Operations"}
+          </p>
+          <div className="cmap-head-controls">
+            <div
+              className="coop-seg cmap-mode-tabs"
+              role="tablist"
+              aria-label="Switch between animated campaign map and unit timeline"
             >
-              PACIFIC THEATER · 3
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTheater === "europe"}
-              className={activeTheater === "europe" ? "active is-europe" : "is-europe"}
-              onClick={() => {
-                setActiveTheater("europe");
-                setSelectedKey(null);
-              }}
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewMode === "map"}
+                className={viewMode === "map" ? "active" : ""}
+                onClick={() => setViewMode("map")}
+              >
+                MAP
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewMode === "timeline"}
+                className={viewMode === "timeline" ? "active" : ""}
+                onClick={() => setViewMode("timeline")}
+              >
+                TIMELINE
+              </button>
+            </div>
+            <div
+              className="coop-seg progression-theater-tabs"
+              role="tablist"
+              aria-label="Filter progression view by theater"
             >
-              EUROPEAN THEATER · 3
-            </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTheater === "pacific"}
+                className={activeTheater === "pacific" ? "active" : ""}
+                onClick={() => {
+                  setActiveTheater("pacific");
+                  setSelectedKey(null);
+                }}
+              >
+                PACIFIC THEATER · 3
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTheater === "europe"}
+                className={activeTheater === "europe" ? "active is-europe" : "is-europe"}
+                onClick={() => {
+                  setActiveTheater("europe");
+                  setSelectedKey(null);
+                }}
+              >
+                EUROPEAN THEATER · 3
+              </button>
+            </div>
           </div>
         </div>
       </header>
-      <div className="progression-scroll">
-        <div className="timeline-years-row">
-          <div className="timeline-axis-label">UNIT &amp; INSIGNIA</div>
+      {viewMode === "map" ? (
+        <CampaignWorldMap
+          config={
+            activeTheater === "pacific"
+              ? CAMPAIGN_MAPS.ww2_pacific
+              : CAMPAIGN_MAPS.ww2_europe
+          }
+          onInspectPhoto={onInspect}
+        />
+      ) : (
+        <>
+          <div className="progression-scroll">
+            <div className="timeline-years-row">
+              <div className="timeline-axis-label">UNIT &amp; INSIGNIA</div>
           <div className="timeline-years">
             {["1941", "1942", "1943", "1944", "1945"].map((year) => (
               <span key={year}>{year}</span>
@@ -1495,6 +1539,8 @@ function Slide05({ onInspect }: SlideProps) {
           </>
         )}
       </div>
+      </>
+      )}
       <SlideNumber n="05" label="PROGRESSION" />
     </article>
   );

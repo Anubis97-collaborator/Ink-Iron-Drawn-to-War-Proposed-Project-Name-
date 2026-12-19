@@ -53,8 +53,10 @@ import {
 } from "../utils/coldWarAudio";
 import { Armory1987Modal } from "../components/coldwar1987/Armory1987Modal";
 import { ScoreTrackPopover } from "../components/coldwar1987/ScoreTrackPopover";
+import { CampaignWorldMap } from "../components/CampaignWorldMap";
 import { FirefightSlidePanel } from "../components/FirefightSlidePanel";
 import { YouTubeScoreDock } from "../components/coldwar1987/YouTubeScoreDock";
+import { CAMPAIGN_MAPS } from "../data/campaignMapData";
 import {
   AbramsTacticalPlateSvg,
   UnitBadge1987,
@@ -1056,6 +1058,7 @@ function Slide04_1987({ onInspect }: Slide1987Props) {
 /* SLIDE 05 · 1987–1989 MULTI-YEAR WAR PROGRESSION                            */
 /* -------------------------------------------------------------------------- */
 function Slide05_1987({ duologyTitle }: Slide1987Props) {
+  const [viewMode, setViewMode] = useState<"map" | "timeline">("map");
   const [activeTheater, setActiveTheater] =
     useState<Deck1987TheaterKey>(duologyTitle);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
@@ -1096,45 +1099,83 @@ function Slide05_1987({ duologyTitle }: Slide1987Props) {
         </div>
         <div className="progression-head-meta">
           <p>
-            Click any 1987–1989 phase node to inspect equipment upgrades and liberation axes
+            {viewMode === "map"
+              ? "Animated 1987–1989 global routes, projected scale & liberation stops"
+              : "Click any 1987–1989 phase node to inspect equipment upgrades and liberation axes"}
           </p>
-          <div
-            className="coop-seg progression-theater-tabs"
-            role="tablist"
-            aria-label="Filter 1987–1989 war progression chart by campaign"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTheater === "europe"}
-              className={activeTheater === "europe" ? "active" : ""}
-              onClick={() => {
-                setActiveTheater("europe");
-                setSelectedKey(null);
-              }}
+          <div className="cmap-head-controls">
+            <div
+              className="coop-seg cmap-mode-tabs"
+              role="tablist"
+              aria-label="Switch between animated campaign map and unit timeline"
             >
-              PART I · EUROPE (1987–89)
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTheater === "maritime"}
-              className={
-                activeTheater === "maritime" ? "active is-europe" : "is-europe"
-              }
-              onClick={() => {
-                setActiveTheater("maritime");
-                setSelectedKey(null);
-              }}
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewMode === "map"}
+                className={viewMode === "map" ? "active" : ""}
+                onClick={() => setViewMode("map")}
+              >
+                MAP
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewMode === "timeline"}
+                className={viewMode === "timeline" ? "active" : ""}
+                onClick={() => setViewMode("timeline")}
+              >
+                TIMELINE
+              </button>
+            </div>
+            <div
+              className="coop-seg progression-theater-tabs"
+              role="tablist"
+              aria-label="Filter 1987–1989 war progression view by campaign"
             >
-              PART II · MARITIME (1987–89)
-            </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTheater === "europe"}
+                className={activeTheater === "europe" ? "active" : ""}
+                onClick={() => {
+                  setActiveTheater("europe");
+                  setSelectedKey(null);
+                }}
+              >
+                PART I · EUROPE (1987–89)
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTheater === "maritime"}
+                className={
+                  activeTheater === "maritime" ? "active is-europe" : "is-europe"
+                }
+                onClick={() => {
+                  setActiveTheater("maritime");
+                  setSelectedKey(null);
+                }}
+              >
+                PART II · MARITIME (1987–89)
+              </button>
+            </div>
           </div>
         </div>
       </header>
-      <div className="progression-scroll">
-        <div className="timeline-years-row">
-          <div className="timeline-axis-label">1987–1989 FORCE GROUP</div>
+      {viewMode === "map" ? (
+        <CampaignWorldMap
+          config={
+            activeTheater === "europe"
+              ? CAMPAIGN_MAPS.cw87_europe
+              : CAMPAIGN_MAPS.cw87_maritime
+          }
+        />
+      ) : (
+        <>
+          <div className="progression-scroll">
+            <div className="timeline-years-row">
+              <div className="timeline-axis-label">1987–1989 FORCE GROUP</div>
           <div className="timeline-years">
             {DECK_1987_PROGRESSION_AXES.map((axis) => (
               <span key={axis}>{axis}</span>
@@ -1260,6 +1301,8 @@ function Slide05_1987({ duologyTitle }: Slide1987Props) {
             <span>{selectedMilestone.brief}</span>
           </div>
         </div>
+      )}
+      </>
       )}
       <SlideNumber87 n="06" label="1987–89 WAR ARC" />
     </article>
