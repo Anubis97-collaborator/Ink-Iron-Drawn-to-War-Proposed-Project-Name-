@@ -104,7 +104,7 @@ export const DECK_1987_SLIDE_NAMES = [
   "Toon physics",
   "Budget & art",
   "Intel vault",
-  "Co-op",
+  "Know your enemies",
   "Roadmap & ask",
 ] as const;
 

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Crosshair,
+  ExternalLink,
+  Film,
   Flame,
   Gauge,
   Music,
@@ -13,6 +15,12 @@ import {
 } from "lucide-react";
 import { ArmoryCustomizer3D } from "./components/ArmoryCustomizer3D";
 import { ColdWar1987Deck } from "./decks/ColdWar1987Deck";
+import {
+  getArchivalReelEmbedUrl,
+  getArchivalReelSourceUrl,
+  getEnemyTheaterBriefing,
+  type EnemyTheaterId,
+} from "./data/knowYourEnemies";
 import {
   buildDeckUrl,
   detectDeckFromLocation,
@@ -2023,590 +2031,166 @@ function Slide08({ onInspect }: SlideProps) {
 }
 
 function Slide09(_: SlideProps) {
-  const [theater, setTheater] = useState<"pacific" | "europe">("pacific");
-  const [phase, setPhase] = useState<"all" | "mark" | "suppress" | "strike">("all");
+  const [theater, setTheater] = useState<EnemyTheaterId>("pacific");
+  const [selectedFactionId, setSelectedFactionId] = useState<string>("ija");
+  const [selectedReelId, setSelectedReelId] = useState<string>("kye_japan");
 
-  const scenario =
-    theater === "pacific"
-      ? {
-          p1Unit: "P01 · BUGS · 1ST MARINES",
-          p1Action: "Pops red smoke at coral ridge",
-          p2Unit: "P02 · DONALD · FLETCHER DD",
-          p2Action: "5-in barrage pins AA nest",
-          p3Unit: "P03 · PANCHITO · F6F HELLCAT",
-          p3Action: "Dives cleared corridor to breach",
-          bunkerName: "CORAL PILLBOX + 25MM AA",
-          suppressedTag: "AA CREW PINNED",
-          strikeTag: "500-LB AP BREACH",
-          markDetail:
-            "Bugs spots the fortified coral pillbox from forward crater cover and pops red smoke—broadcasting live grid coordinates to Donald offshore and Panchito overhead.",
-          suppressDetail:
-            "Donald's Fletcher-class destroyer arcs 5-inch HE shells onto the ridge—forcing enemy 25mm AA crews into cover so air support isn't shredded on approach.",
-          strikeDetail:
-            "With AA suppressed and smoke clear, Panchito's F6F-5 Hellcat plunges down the corridor with a 500-lb AP bomb, cracking the bunker so Bugs's squad can storm inside.",
-        }
-      : {
-          p1Unit: "P01 · ZÉ · 9TH INFANTRY",
-          p1Action: "Marks Atlantikwall casemate",
-          p2Unit: "P02 · GOOFY · M4 SHERMAN",
-          p2Action: "75mm HE suppresses embrasure",
-          p3Unit: "P03 · PORKY · P-47D",
-          p3Action: "Rocket dive-pass cracks roof",
-          bunkerName: "CONCRETE CASEMATE + FLAK",
-          suppressedTag: "FLAK SILENCED",
-          strikeTag: "HVAR ROCKET BREACH",
-          markDetail:
-            "Zé & 9th Infantry hug the orchard stone wall, tossing red target smoke beside the concrete casemate to paint the firing slit for armor and air.",
-          suppressDetail:
-            "Goofy crashes his M4 Sherman through the bocage hedgerow and hammers the pillbox slit with 75mm HE—blinding MG gunners and silencing the roof Flak gun.",
-          strikeDetail:
-            "Porky swoops over the treeline in his P-47D Thunderbolt, firing rockets straight into the stunned casemate so 9th Infantry can breach the hedgerow line.",
-        };
+  const briefing = getEnemyTheaterBriefing(theater);
+  const activeFaction =
+    briefing.combatants.find((f) => f.id === selectedFactionId) ?? briefing.combatants[0];
+  const activeReel =
+    briefing.reels.find((r) => r.id === selectedReelId) ?? briefing.reels[0];
 
-  const togglePhase = (target: "mark" | "suppress" | "strike") =>
-    setPhase((prev) => (prev === target ? "all" : target));
+  const handleSelectTheater = (nextTheater: EnemyTheaterId) => {
+    setTheater(nextTheater);
+    const nextBriefing = getEnemyTheaterBriefing(nextTheater);
+    setSelectedFactionId(nextBriefing.combatants[0].id);
+    setSelectedReelId(nextBriefing.combatants[0].reelId);
+  };
 
-  const isMark = phase === "all" || phase === "mark";
-  const isSuppress = phase === "all" || phase === "suppress";
-  const isStrike = phase === "all" || phase === "strike";
-  const accent = theater === "pacific" ? "#d95d41" : "#d4a656";
+  const handleSelectFaction = (factionId: string, reelId: string) => {
+    setSelectedFactionId(factionId);
+    setSelectedReelId(reelId);
+  };
 
   return (
-    <article className="slide coop-slide">
-      <header className="slide-head horizontal">
+    <article className={`slide kye-slide is-${theater}`}>
+      <header className="slide-head horizontal kye-head">
         <div>
-          <Kicker>Co-op &amp; replayability</Kicker>
+          <Kicker>War Department orientation · Two-front adversaries</Kicker>
           <h2>
-            SYNCHRONIZED
+            KNOW YOUR
             <br />
-            <em>SEA–AIR–LAND CO-OP</em>
+            <em>ENEMIES</em>
           </h2>
         </div>
-        <p>Three Players. One Battlefield. Real-Time Coordination.</p>
-      </header>
-      <div className="coop-layout">
-        <div className={`battle-map is-${theater}`}>
-          <div className="coop-topbar">
-            <div className="coop-seg" role="group" aria-label="Select theater scenario">
-              <button
-                type="button"
-                aria-pressed={theater === "pacific"}
-                className={theater === "pacific" ? "active" : ""}
-                onClick={() => setTheater("pacific")}
-              >
-                PACIFIC · PELELIU
-              </button>
-              <button
-                type="button"
-                aria-pressed={theater === "europe"}
-                className={theater === "europe" ? "active" : ""}
-                onClick={() => setTheater("europe")}
-              >
-                EUROPE · NORMANDY
-              </button>
-            </div>
-            <div className="coop-seg" role="group" aria-label="Filter synchronized co-op phase">
-              {(
-                [
-                  ["all", "OVERVIEW"],
-                  ["mark", "01 MARK"],
-                  ["suppress", "02 SUPPRESS"],
-                  ["strike", "03 STRIKE"],
-                ] as const
-              ).map(([key, label]) => (
+        <div className="kye-head-controls">
+          <div className="kye-theater-tabs" role="tablist" aria-label="Select enemy theater">
+            {(["pacific", "europe"] as const).map((tid) => {
+              const t = getEnemyTheaterBriefing(tid);
+              const isSelected = theater === tid;
+              return (
                 <button
-                  key={key}
+                  key={tid}
                   type="button"
-                  aria-pressed={phase === key}
-                  className={phase === key ? "active" : ""}
-                  onClick={() => setPhase(key)}
+                  role="tab"
+                  aria-selected={isSelected}
+                  className={`kye-theater-tab is-${tid} ${isSelected ? "active" : ""}`}
+                  onClick={() => handleSelectTheater(tid)}
                 >
-                  {label}
+                  {t.tabLabel}
                 </button>
-              ))}
-            </div>
+              );
+            })}
+          </div>
+          <p className="kye-subline">{briefing.shortCountLabel}</p>
+        </div>
+      </header>
+
+      <div className="kye-layout">
+        <div className="kye-dossier-col">
+          <div className="kye-composition-brief">
+            <h3>{briefing.theaterTitle}</h3>
+            <p>{briefing.compositionNote}</p>
           </div>
 
-          <div className="coop-svg-stage">
-            <svg
-              viewBox="0 0 760 350"
-              className="coop-svg"
-              role="img"
-              aria-label="Interactive cross-section diagram showing P01 Land marking target, P02 Sea or Armor suppressing bunker AA, and P03 Air executing dive strike"
+          <div
+            className={`kye-faction-list count-${briefing.combatants.length}`}
+            role="list"
+            aria-label={`${briefing.theaterTitle} enemy combatants`}
+          >
+            {briefing.combatants.map((faction) => {
+              const isCurrent = activeFaction.id === faction.id;
+              return (
+                <button
+                  key={faction.id}
+                  type="button"
+                  aria-pressed={isCurrent}
+                  className={`kye-faction-card ${isCurrent ? "is-active" : ""}`}
+                  onClick={() => handleSelectFaction(faction.id, faction.reelId)}
+                >
+                  <div className="kye-faction-top">
+                    <span className="kye-faction-meta">
+                      {faction.orderCode} · {faction.campaignPhase}
+                    </span>
+                    <span className="kye-reel-cue">
+                      <Film className="w-3 h-3 shrink-0" aria-hidden="true" />
+                      <span>CUE REEL</span>
+                    </span>
+                  </div>
+                  <h4>{faction.name}</h4>
+                  <span className="kye-faction-designation">{faction.designation}</span>
+                  <p>{faction.tacticalSummary}</p>
+                  <span className="kye-faction-gear">{faction.equipment}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <section
+          className="kye-screening-col"
+          aria-label={`Archival documentary screening room: ${activeReel.title}`}
+        >
+          <div className="kye-screening-bar">
+            <div className="kye-screening-title-group">
+              <span className="kye-reel-kicker">PERIOD ARCHIVAL DOCUMENTARY</span>
+              <h3>{activeReel.title}</h3>
+            </div>
+            <a
+              href={getArchivalReelSourceUrl(activeReel.archiveId)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="kye-archive-link"
+              aria-label={`Open ${activeReel.title} on Internet Archive`}
             >
-              <defs>
-                <marker
-                  id="arrow-mark"
-                  viewBox="0 0 10 10"
-                  refX="8"
-                  refY="5"
-                  markerWidth="6"
-                  markerHeight="6"
-                  orient="auto-start-reverse"
-                >
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#e05c43" />
-                </marker>
-                <marker
-                  id="arrow-suppress"
-                  viewBox="0 0 10 10"
-                  refX="8"
-                  refY="5"
-                  markerWidth="6"
-                  markerHeight="6"
-                  orient="auto-start-reverse"
-                >
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill={accent} />
-                </marker>
-                <marker
-                  id="arrow-strike"
-                  viewBox="0 0 10 10"
-                  refX="8"
-                  refY="5"
-                  markerWidth="7"
-                  markerHeight="7"
-                  orient="auto-start-reverse"
-                >
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#f0c878" />
-                </marker>
-                <marker
-                  id="arrow-breach"
-                  viewBox="0 0 10 10"
-                  refX="8"
-                  refY="5"
-                  markerWidth="6"
-                  markerHeight="6"
-                  orient="auto-start-reverse"
-                >
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#9bc28c" />
-                </marker>
-              </defs>
-
-              {/* Tactical Grid & Elevation Bands */}
-              <g stroke="#9ca18a" strokeOpacity="0.12" strokeWidth="1">
-                <line x1="0" y1="115" x2="760" y2="115" strokeDasharray="4 5" />
-                <line x1="0" y1="225" x2="760" y2="225" strokeDasharray="4 5" />
-                <line x1="230" y1="0" x2="230" y2="350" />
-                <line x1="480" y1="0" x2="480" y2="350" />
-              </g>
-              <text x="16" y="20" fill="#8b907c" fontFamily="monospace" fontSize="9" fontWeight="700">
-                ALT 1,200 FT · AIR CORRIDOR
-              </text>
-              <text x="16" y="132" fill="#8b907c" fontFamily="monospace" fontSize="9" fontWeight="700">
-                {theater === "pacific" ? "OFFSHORE · NAVAL FIRE SUPPORT" : "FLANK · ARMOR BREACH LANE"}
-              </text>
-
-              {/* Cross-Section Terrain */}
-              {theater === "pacific" ? (
-                <g>
-                  {/* Pacific Water & Reef Shelf */}
-                  <path d="M0 262 Q115 256 238 265 L238 350 L0 350 Z" fill="#1b2a2f" />
-                  <path d="M0 262 Q60 257 120 262 T238 265" fill="none" stroke="#5b7f86" strokeWidth="2" />
-                  {/* Coral Beach & Ridge */}
-                  <path
-                    d="M225 266 L295 248 L352 252 L390 240 L445 247 L525 224 L595 204 L760 202 L760 350 L225 350 Z"
-                    fill="#2b2f26"
-                    stroke="#5a5f4d"
-                    strokeWidth="1.5"
-                  />
-                  {/* Forward Crater Cover */}
-                  <path d="M325 251 Q358 232 392 246" fill="#3a3f33" stroke="#7c806b" strokeWidth="1.5" />
-                </g>
-              ) : (
-                <g>
-                  {/* Sunken Lane & Bocage Hedgerow */}
-                  <path
-                    d="M0 258 L165 256 L195 218 L242 222 L270 250 L355 248 L392 238 L470 244 L545 215 L760 202 L760 350 L0 350 Z"
-                    fill="#272c23"
-                    stroke="#5a5f4d"
-                    strokeWidth="1.5"
-                  />
-                  {/* Hedgerow Foliage Silhouette */}
-                  <path
-                    d="M175 232 Q192 198 220 208 Q242 196 254 224 Z"
-                    fill="#34402d"
-                    stroke="#6b785d"
-                    strokeWidth="1.2"
-                  />
-                  {/* Stone Wall Forward Cover */}
-                  <rect x="348" y="233" width="38" height="16" rx="2" fill="#46493d" stroke="#858872" strokeWidth="1.2" />
-                </g>
-              )}
-
-              {/* Enemy Fortified Bunker / Hardpoint */}
-              <g transform="translate(570, 174)">
-                <path
-                  d="M0 54 L14 18 L108 18 L126 54 Z"
-                  fill="#373a32"
-                  stroke="#8b8e78"
-                  strokeWidth="1.5"
-                />
-                {/* Concrete Embrasure Slit */}
-                <rect x="16" y="28" width="44" height="10" fill="#121410" stroke="#767966" strokeWidth="1" />
-                {/* Roof AA / Flak Nest */}
-                <path d="M44 18 L52 4 L78 4 L86 18 Z" fill="#292c24" stroke="#767966" strokeWidth="1.2" />
-                <line
-                  x1="64"
-                  y1="6"
-                  x2={isSuppress ? "84" : "42"}
-                  y2={isSuppress ? "12" : "-10"}
-                  stroke={isSuppress ? "#8e9185" : "#d95d41"}
-                  strokeWidth="2.5"
-                />
-                <text x="62" y="69" textAnchor="middle" fill="#b4b6a8" fontFamily="monospace" fontSize="8.5" fontWeight="700">
-                  {scenario.bunkerName}
-                </text>
-              </g>
-
-              {/* PHASE 01: MARK (Red Smoke + Radio Uplink) */}
-              <g style={{ opacity: isMark ? 1 : 0.2, transition: "opacity 0.18s ease" }}>
-                {/* Smoke Grenade Throw Arc */}
-                <path
-                  d="M366 232 Q455 182 544 225"
-                  fill="none"
-                  stroke="#e05c43"
-                  strokeWidth="2"
-                  strokeDasharray="5 4"
-                  markerEnd="url(#arrow-mark)"
-                />
-                {/* Rising Red Smoke Plume */}
-                <g>
-                  <circle cx="548" cy="222" r="5" fill="#e05c43" />
-                  <path
-                    d="M548 218 C540 198, 558 182, 546 160 C538 144, 558 128, 550 112"
-                    fill="none"
-                    stroke="#e05c43"
-                    strokeWidth="8"
-                    strokeLinecap="round"
-                    opacity="0.34"
-                  />
-                  <path
-                    d="M548 218 C556 196, 540 176, 553 150"
-                    fill="none"
-                    stroke="#f07e68"
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                    opacity="0.65"
-                  />
-                </g>
-                {/* Radio Coordinate Links to P02 & P03 */}
-                <line
-                  x1="544"
-                  y1="196"
-                  x2="180"
-                  y2="232"
-                  stroke="#e05c43"
-                  strokeWidth="1.2"
-                  strokeDasharray="3 5"
-                  opacity="0.7"
-                />
-                <line
-                  x1="544"
-                  y1="178"
-                  x2="255"
-                  y2="78"
-                  stroke="#e05c43"
-                  strokeWidth="1.2"
-                  strokeDasharray="3 5"
-                  opacity="0.7"
-                />
-                <g transform="translate(454, 186)">
-                  <circle r="11" fill="#171a16" stroke="#e05c43" strokeWidth="1.5" />
-                  <text y="3.5" textAnchor="middle" fill="#f3c48c" fontFamily="monospace" fontSize="9" fontWeight="800">
-                    01
-                  </text>
-                </g>
-              </g>
-
-              {/* PHASE 02: SUPPRESS (Naval Barrage / Sherman HE Fire) */}
-              <g style={{ opacity: isSuppress ? 1 : 0.2, transition: "opacity 0.18s ease" }}>
-                {theater === "pacific" ? (
-                  <path
-                    d="M158 232 Q370 92 612 180"
-                    fill="none"
-                    stroke={accent}
-                    strokeWidth="2.5"
-                    strokeDasharray="7 4"
-                    markerEnd="url(#arrow-suppress)"
-                  />
-                ) : (
-                  <path
-                    d="M210 226 Q400 185 585 204"
-                    fill="none"
-                    stroke={accent}
-                    strokeWidth="2.5"
-                    strokeDasharray="7 4"
-                    markerEnd="url(#arrow-suppress)"
-                  />
-                )}
-                {/* Suppression Impact Shockwave */}
-                <circle
-                  cx={theater === "pacific" ? 616 : 590}
-                  cy={theater === "pacific" ? 182 : 204}
-                  r="16"
-                  fill={accent}
-                  fillOpacity="0.22"
-                  stroke={accent}
-                  strokeWidth="1.5"
-                />
-                <text
-                  x={theater === "pacific" ? 632 : 610}
-                  y={theater === "pacific" ? 156 : 162}
-                  textAnchor="middle"
-                  fill={accent}
-                  fontFamily="monospace"
-                  fontSize="8.5"
-                  fontWeight="800"
-                >
-                  {scenario.suppressedTag}
-                </text>
-                <g transform={theater === "pacific" ? "translate(372, 134)" : "translate(396, 198)"}>
-                  <circle r="11" fill="#171a16" stroke={accent} strokeWidth="1.5" />
-                  <text y="3.5" textAnchor="middle" fill="#f3c48c" fontFamily="monospace" fontSize="9" fontWeight="800">
-                    02
-                  </text>
-                </g>
-              </g>
-
-              {/* PHASE 03: STRIKE (Air Dive Run + Infantry Breach) */}
-              <g style={{ opacity: isStrike ? 1 : 0.2, transition: "opacity 0.18s ease" }}>
-                {/* Dive Corridor */}
-                <line
-                  x1="258"
-                  y1="78"
-                  x2="604"
-                  y2="188"
-                  stroke="#f0c878"
-                  strokeWidth="2.8"
-                  markerEnd="url(#arrow-strike)"
-                />
-                {/* Ordnance Falling */}
-                <g transform="translate(448, 138) rotate(18)">
-                  <ellipse cx="0" cy="0" rx="8" ry="3.2" fill="#f0c878" />
-                  <path d="M-8 -3 L-12 -5 L-10 0 L-12 5 L-8 3 Z" fill="#d95d41" />
-                </g>
-                {/* Bunker Breach Burst */}
-                <path
-                  d="M602 188 L612 172 L620 185 L636 176 L628 192 L642 202 L624 202 L618 216 L610 202 L594 204 Z"
-                  fill="#f0c878"
-                  fillOpacity="0.88"
-                />
-                {/* P01 Forward Breach Advance Arrow */}
-                <path
-                  d="M385 256 Q485 268 576 232"
-                  fill="none"
-                  stroke="#9bc28c"
-                  strokeWidth="2"
-                  strokeDasharray="5 3"
-                  markerEnd="url(#arrow-breach)"
-                />
-                <text x="488" y="274" textAnchor="middle" fill="#9bc28c" fontFamily="monospace" fontSize="8.5" fontWeight="700">
-                  {scenario.strikeTag} → BREACH OPEN
-                </text>
-                <g transform="translate(362, 110)">
-                  <circle r="11" fill="#171a16" stroke="#f0c878" strokeWidth="1.5" />
-                  <text y="3.5" textAnchor="middle" fill="#f0c878" fontFamily="monospace" fontSize="9" fontWeight="800">
-                    03
-                  </text>
-                </g>
-              </g>
-
-              {/* Interactive Player Nodes */}
-              {/* P01 LAND */}
-              <g
-                className="coop-node-btn"
-                role="button"
-                tabIndex={0}
-                aria-label="Inspect Phase 01 Mark: Land Infantry"
-                onClick={() => togglePhase("mark")}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    togglePhase("mark");
-                  }
-                }}
-              >
-                <circle cx="355" cy="236" r="8" fill="#ddd3b5" stroke="#171a16" strokeWidth="2" />
-                <path d="M348 228 Q355 220 362 228 Z" fill="#6b7459" />
-                <rect
-                  x="248"
-                  y="272"
-                  width="184"
-                  height="40"
-                  fill="#121511"
-                  fillOpacity="0.92"
-                  stroke={phase === "mark" ? "#e05c43" : "#686b5a"}
-                  strokeWidth={phase === "mark" ? "2" : "1"}
-                />
-                <rect x="248" y="272" width="184" height="3" fill="#e05c43" />
-                <text x="256" y="288" fill="#e05c43" fontFamily="monospace" fontSize="8.5" fontWeight="800">
-                  {scenario.p1Unit}
-                </text>
-                <text x="256" y="303" fill="#ddd3b5" fontFamily="sans-serif" fontSize="10" fontWeight="600">
-                  {scenario.p1Action}
-                </text>
-              </g>
-
-              {/* P02 SEA / ARMOR */}
-              <g
-                className="coop-node-btn"
-                role="button"
-                tabIndex={0}
-                aria-label="Inspect Phase 02 Suppress: Sea or Armor"
-                onClick={() => togglePhase("suppress")}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    togglePhase("suppress");
-                  }
-                }}
-              >
-                {theater === "pacific" ? (
-                  <g transform="translate(36, 224)">
-                    <path d="M0 36 L142 36 L154 22 L10 22 Z" fill="#70786c" stroke="#cfd5c4" strokeWidth="1" />
-                    <rect x="44" y="8" width="42" height="14" fill="#5e655a" />
-                    <rect x="60" y="0" width="10" height="8" fill="#4f564b" />
-                    <line x1="112" y1="16" x2="128" y2="8" stroke="#ddd3b5" strokeWidth="2.5" />
-                  </g>
-                ) : (
-                  <g transform="translate(86, 214)">
-                    <rect x="6" y="22" width="84" height="16" rx="6" fill="#4f5443" stroke="#aeb29a" strokeWidth="1" />
-                    <path d="M14 14 L82 14 L90 24 L8 24 Z" fill="#6b715a" />
-                    <rect x="34" y="4" width="32" height="11" rx="3" fill="#7e856c" />
-                    <line x1="66" y1="9" x2="112" y2="5" stroke="#ddd3b5" strokeWidth="3" />
-                  </g>
-                )}
-                <rect
-                  x="16"
-                  y="148"
-                  width="192"
-                  height="40"
-                  fill="#121511"
-                  fillOpacity="0.92"
-                  stroke={phase === "suppress" ? accent : "#686b5a"}
-                  strokeWidth={phase === "suppress" ? "2" : "1"}
-                />
-                <rect x="16" y="148" width="192" height="3" fill={accent} />
-                <text x="24" y="164" fill={accent} fontFamily="monospace" fontSize="8.5" fontWeight="800">
-                  {scenario.p2Unit}
-                </text>
-                <text x="24" y="179" fill="#ddd3b5" fontFamily="sans-serif" fontSize="10" fontWeight="600">
-                  {scenario.p2Action}
-                </text>
-              </g>
-
-              {/* P03 AIR */}
-              <g
-                className="coop-node-btn"
-                role="button"
-                tabIndex={0}
-                aria-label="Inspect Phase 03 Strike: Close Air Support"
-                onClick={() => togglePhase("strike")}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    togglePhase("strike");
-                  }
-                }}
-              >
-                <g transform="translate(206, 66) rotate(18)">
-                  <path d="M-28 0 L18 -4 L28 0 L18 4 Z" fill="#9ba28e" />
-                  <path d="M-6 -16 L6 -16 L10 16 L-4 16 Z" fill="#cfd4be" />
-                  <path d="M-26 -8 L-18 -8 L-16 0 L-26 0 Z" fill="#7d8471" />
-                  <circle cx="29" cy="0" r="3" fill="#f0c878" />
-                </g>
-                <rect
-                  x="278"
-                  y="24"
-                  width="206"
-                  height="40"
-                  fill="#121511"
-                  fillOpacity="0.92"
-                  stroke={phase === "strike" ? "#f0c878" : "#686b5a"}
-                  strokeWidth={phase === "strike" ? "2" : "1"}
-                />
-                <rect x="278" y="24" width="206" height="3" fill="#f0c878" />
-                <text x="286" y="40" fill="#f0c878" fontFamily="monospace" fontSize="8.5" fontWeight="800">
-                  {scenario.p3Unit}
-                </text>
-                <text x="286" y="55" fill="#ddd3b5" fontFamily="sans-serif" fontSize="10" fontWeight="600">
-                  {scenario.p3Action}
-                </text>
-              </g>
-            </svg>
+              <span>ARCHIVE RECORD</span>
+              <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+            </a>
           </div>
 
-          <div className="coop-readout">
-            {phase === "all" ? (
-              <div className="coop-readout-grid">
-                <div>
-                  <b>01 MARK</b>
-                  <span>{scenario.p1Action}</span>
-                </div>
-                <div>
-                  <b>02 SUPPRESS</b>
-                  <span>{scenario.p2Action}</span>
-                </div>
-                <div>
-                  <b>03 STRIKE</b>
-                  <span>{scenario.p3Action}</span>
-                </div>
-              </div>
-            ) : (
-              <div className="coop-readout-detail">
-                <b>
-                  {phase === "mark"
-                    ? "PHASE 01 · MARK"
-                    : phase === "suppress"
-                      ? "PHASE 02 · SUPPRESS"
-                      : "PHASE 03 · STRIKE"}
-                </b>
-                <p>
-                  {phase === "mark"
-                    ? scenario.markDetail
-                    : phase === "suppress"
-                      ? scenario.suppressDetail
-                      : scenario.strikeDetail}
-                </p>
-              </div>
-            )}
+          <div className="kye-reel-switcher" role="group" aria-label="Select archival documentary film">
+            {briefing.reels.map((reel, idx) => {
+              const active = activeReel.id === reel.id;
+              return (
+                <button
+                  key={reel.id}
+                  type="button"
+                  aria-pressed={active}
+                  className={`kye-reel-btn ${active ? "is-active" : ""}`}
+                  onClick={() => setSelectedReelId(reel.id)}
+                >
+                  <span>0{idx + 1} · {reel.title} ({reel.year})</span>
+                </button>
+              );
+            })}
           </div>
-        </div>
-        <div className="coop-copy">
-          <div className="coop-feature">
-            <span>DROP-IN CAMPAIGN</span>
-            <b>3</b>
-            <p>
-              players control all three domains simultaneously at Peleliu, Okinawa, Tunis, Bastogne,
-              and Remagen.
-            </p>
+
+          <div className="kye-video-frame">
+            <iframe
+              key={activeReel.archiveId}
+              src={getArchivalReelEmbedUrl(activeReel.archiveId)}
+              title={`${activeReel.title} (${activeReel.year})`}
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
           </div>
-          <div className="coop-loop">
-            <div>
-              <b>01</b>
-              <span>MARK</span>
+
+          <div className="kye-placard">
+            <div className="kye-placard-meta">
+              <span>{activeReel.year}</span>
+              <span aria-hidden="true">·</span>
+              <span>{activeReel.agency}</span>
+              <span aria-hidden="true">·</span>
+              <span>Dir. {activeReel.director}</span>
+              <span aria-hidden="true">·</span>
+              <span>{activeReel.duration}</span>
             </div>
-            <i>→</i>
-            <div>
-              <b>02</b>
-              <span>SUPPRESS</span>
-            </div>
-            <i>→</i>
-            <div>
-              <b>03</b>
-              <span>STRIKE</span>
-            </div>
+            <p>{activeReel.briefingNote}</p>
           </div>
-          <div className="survival-card">
-            <span>CLASSIC SURVIVAL MODE</span>
-            <h3>“BUNKER HOLDOUT”</h3>
-            <p>
-              Escalating Banzai charges or Panzer assaults. Authentic weapons, with rare Mystery
-              Crate ACME ordnance.
-            </p>
-          </div>
-        </div>
+        </section>
       </div>
-      <SlideNumber n="09" label="CO-OP" />
+      <SlideNumber n="09" label="KNOW YOUR ENEMIES" />
     </article>
   );
 }
@@ -2713,7 +2297,7 @@ const slideNames = [
   "Toon physics",
   "Budget & art",
   "Archival vault",
-  "Co-op",
+  "Know your enemies",
   "Roadmap & ask",
 ];
 

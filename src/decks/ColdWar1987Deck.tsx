@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  ChevronDown,
+  ChevronUp,
   Crosshair,
+  ExternalLink,
+  Film,
   Flame,
   Gauge,
   Music,
@@ -17,7 +21,6 @@ import {
   DECK_1987_PROGRESSION_AXES,
   DECK_1987_ROSTER,
   DECK_1987_SLIDE_NAMES,
-  get1987CoopScenario,
   get1987ProgressionRowsByTheater,
   get1987RosterByTheater,
   type ColdWarSfxCategory,
@@ -25,6 +28,13 @@ import {
   type ColdWarUnitProfile,
   type Deck1987TheaterKey,
 } from "../data/coldWar1987";
+import {
+  get1987EnemyTheaterBriefing,
+  getColdWarArchivalEmbedUrl,
+  getColdWarArchivalSourceUrl,
+  type ColdWarEnemyTheaterId,
+  type WarsawPactAllyDossier,
+} from "../data/knowYourEnemies1987";
 import {
   coldWarAudio,
   COLD_WAR_SCORE_TRACKS,
@@ -1502,350 +1512,257 @@ function Slide08_1987({ onInspect }: Slide1987Props) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* SLIDE 09 · SYNCHRONIZED 1987 CO-OP                                         */
+/* SLIDE 09 · KNOW YOUR ENEMIES (1987 COLD WAR)                             */
 /* -------------------------------------------------------------------------- */
 function Slide09_1987() {
-  const [theater, setTheater] = useState<Deck1987TheaterKey>("central");
-  const [phase, setPhase] = useState<"all" | "mark" | "suppress" | "strike">(
-    "all"
-  );
+  const [theater, setTheater] = useState<ColdWarEnemyTheaterId>("naval");
+  const [selectedFactionId, setSelectedFactionId] = useState<string>("cuba_far");
+  const [selectedReelId, setSelectedReelId] = useState<string>("urgent_fury");
+  const [pactDrawerOpen, setPactDrawerOpen] = useState<boolean>(false);
+  const [selectedAllyId, setSelectedAllyId] =
+    useState<WarsawPactAllyDossier["id"]>("hungary");
 
-  const scenario = get1987CoopScenario(theater);
-  const togglePhase = (target: "mark" | "suppress" | "strike") =>
-    setPhase((prev) => (prev === target ? "all" : target));
+  const briefing = get1987EnemyTheaterBriefing(theater);
+  const activeFaction =
+    briefing.combatants.find((item) => item.id === selectedFactionId) ??
+    briefing.combatants[0];
+  const activeReel =
+    briefing.reels.find((reel) => reel.id === selectedReelId) ?? briefing.reels[0];
+  const pactAllies = briefing.warsawPactAllies ?? [];
+  const activeAlly =
+    pactAllies.find((ally) => ally.id === selectedAllyId) ?? pactAllies[0];
 
-  const isMark = phase === "all" || phase === "mark";
-  const isSuppress = phase === "all" || phase === "suppress";
-  const isStrike = phase === "all" || phase === "strike";
-  const accent = theater === "central" ? "#e29a3b" : "#4bb8a9";
+  const handleSelectTheater = (nextTheater: ColdWarEnemyTheaterId) => {
+    const nextBriefing = get1987EnemyTheaterBriefing(nextTheater);
+    setTheater(nextTheater);
+    setSelectedFactionId(nextBriefing.combatants[0].id);
+    setSelectedReelId(nextBriefing.combatants[0].reelId);
+    if (nextTheater === "naval") {
+      setPactDrawerOpen(false);
+    }
+  };
+
+  const handleSelectFaction = (factionId: string, reelId: string) => {
+    setSelectedFactionId(factionId);
+    setSelectedReelId(reelId);
+  };
+
+  const handleSelectPactAlly = (ally: WarsawPactAllyDossier) => {
+    setSelectedAllyId(ally.id);
+    setSelectedReelId(ally.reelId);
+  };
 
   return (
-    <article className="slide coop-slide">
-      <header className="slide-head horizontal">
+    <article className={`slide kye-slide is-${theater}`}>
+      <header className="slide-head horizontal kye-head">
         <div>
-          <Kicker87>1987 Combined-Arms Tri-Domain Co-Op</Kicker87>
+          <Kicker87>1987 Threat Dossier · Two-Campaign Adversaries</Kicker87>
           <h2>
-            SYNCHRONIZED
+            KNOW YOUR
             <br />
-            <em>COLD WAR CO-OP</em>
+            <em>ENEMIES</em>
           </h2>
         </div>
-        <p>Three Players. Laser Paint → Heavy Suppress → Stealth / Jet Strike.</p>
-      </header>
-      <div className="coop-layout">
-        <div
-          className={`battle-map ${
-            theater === "maritime" ? "is-europe" : "is-pacific"
-          }`}
-        >
-          <div className="coop-topbar">
-            <div className="coop-seg" role="group" aria-label="Select 1987 scenario">
-              <button
-                type="button"
-                aria-pressed={theater === "central"}
-                className={theater === "central" ? "active" : ""}
-                onClick={() => setTheater("central")}
-              >
-                CENTRAL · FULDA GAP
-              </button>
-              <button
-                type="button"
-                aria-pressed={theater === "maritime"}
-                className={theater === "maritime" ? "active" : ""}
-                onClick={() => setTheater("maritime")}
-              >
-                MARITIME · GIUK GAP
-              </button>
-            </div>
-            <div className="coop-seg" role="group" aria-label="Filter co-op phase">
-              {(
-                [
-                  ["all", "OVERVIEW"],
-                  ["mark", "01 PAINT"],
-                  ["suppress", "02 SUPPRESS"],
-                  ["strike", "03 STRIKE"],
-                ] as const
-              ).map(([key, label]) => (
+        <div className="kye-head-controls">
+          <div className="kye-theater-tabs" role="tablist" aria-label="Select 1987 enemy campaign">
+            {(["naval", "europe"] as const).map((tid) => {
+              const t = get1987EnemyTheaterBriefing(tid);
+              const isSelected = theater === tid;
+              return (
                 <button
-                  key={key}
+                  key={tid}
                   type="button"
-                  aria-pressed={phase === key}
-                  className={phase === key ? "active" : ""}
-                  onClick={() => setPhase(key)}
+                  role="tab"
+                  aria-selected={isSelected}
+                  className={`kye-theater-tab is-${tid} ${isSelected ? "active" : ""}`}
+                  onClick={() => handleSelectTheater(tid)}
                 >
-                  {label}
+                  {t.tabLabel}
                 </button>
-              ))}
-            </div>
+              );
+            })}
+          </div>
+          <p className="kye-subline">{briefing.shortCountLabel}</p>
+        </div>
+      </header>
+
+      <div className="kye-layout">
+        <div className="kye-dossier-col">
+          <div className="kye-composition-brief">
+            <h3>{briefing.theaterTitle}</h3>
+            <p>{briefing.compositionNote}</p>
           </div>
 
-          <div className="coop-svg-stage">
-            <svg
-              viewBox="0 0 760 350"
-              className="coop-svg"
-              role="img"
-              aria-label="Interactive 1987 co-op diagram showing P01 Laser Paint, P02 Abrams or Aegis Suppress, and P03 F-117 or F/A-18 and F-14 Strike"
+          <div
+            className={`kye-faction-list count-${briefing.combatants.length} ${
+              pactDrawerOpen && theater === "europe" ? "has-drawer-open" : ""
+            }`}
+            role="list"
+            aria-label={`${briefing.theaterTitle} enemy combatants`}
+          >
+            {briefing.combatants.map((faction) => {
+              const isCurrent = activeFaction.id === faction.id;
+              return (
+                <button
+                  key={faction.id}
+                  type="button"
+                  aria-pressed={isCurrent}
+                  className={`kye-faction-card ${isCurrent ? "is-active" : ""}`}
+                  onClick={() => handleSelectFaction(faction.id, faction.reelId)}
+                >
+                  <div className="kye-faction-top">
+                    <span className="kye-faction-meta">
+                      {faction.orderCode} · {faction.campaignPhase}
+                    </span>
+                    <span className="kye-reel-cue">
+                      <Film className="w-3 h-3 shrink-0" aria-hidden="true" />
+                      <span>CUE REEL</span>
+                    </span>
+                  </div>
+                  <h4>{faction.name}</h4>
+                  <span className="kye-faction-designation">{faction.designation}</span>
+                  <p>{faction.tacticalSummary}</p>
+                  <span className="kye-faction-gear">{faction.equipment}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {theater === "europe" && pactAllies.length > 0 ? (
+            <div className={`kye-pact-drawer ${pactDrawerOpen ? "is-open" : ""}`}>
+              <button
+                type="button"
+                className="kye-pact-toggle"
+                aria-expanded={pactDrawerOpen}
+                onClick={() => {
+                  const nextOpen = !pactDrawerOpen;
+                  setPactDrawerOpen(nextOpen);
+                  if (nextOpen && activeAlly) {
+                    setSelectedReelId(activeAlly.reelId);
+                  }
+                }}
+              >
+                <span className="kye-pact-toggle-title">
+                  WARSAW PACT SATELLITE ARMIES · HUNGARY · POLAND · CZECHOSLOVAKIA
+                </span>
+                <span className="kye-pact-toggle-state">
+                  {pactDrawerOpen ? "HIDE ALLIES" : "INSPECT ALLIES"}
+                  {pactDrawerOpen ? (
+                    <ChevronUp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  )}
+                </span>
+              </button>
+
+              {pactDrawerOpen && activeAlly ? (
+                <div className="kye-pact-panel">
+                  <div
+                    className="kye-pact-tabs"
+                    role="tablist"
+                    aria-label="Select Warsaw Pact member state"
+                  >
+                    {pactAllies.map((ally) => {
+                      const active = ally.id === activeAlly.id;
+                      return (
+                        <button
+                          key={ally.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          className={`kye-pact-tab ${active ? "is-active" : ""}`}
+                          onClick={() => handleSelectPactAlly(ally)}
+                        >
+                          {ally.country.toUpperCase()}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="kye-pact-detail">
+                    <div className="kye-pact-detail-head">
+                      <div>
+                        <strong>{activeAlly.forceName}</strong>
+                        <span>{activeAlly.sector}</span>
+                      </div>
+                      <button
+                        type="button"
+                        className="kye-pact-cue-btn"
+                        onClick={() => setSelectedReelId(activeAlly.reelId)}
+                      >
+                        <Film className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        <span>PACT REEL</span>
+                      </button>
+                    </div>
+                    <p>{activeAlly.roleSummary}</p>
+                    <span className="kye-faction-gear">{activeAlly.equipment}</span>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+
+        <section
+          className="kye-screening-col"
+          aria-label={`1980s archival documentary screening room: ${activeReel.title}`}
+        >
+          <div className="kye-screening-bar">
+            <div className="kye-screening-title-group">
+              <span className="kye-reel-kicker">1980S ARCHIVAL MILITARY DOCUMENTARY</span>
+              <h3>{activeReel.title}</h3>
+            </div>
+            <a
+              href={getColdWarArchivalSourceUrl(activeReel.archiveId)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="kye-archive-link"
+              aria-label={`Open ${activeReel.title} on Internet Archive`}
             >
-              <defs>
-                <marker
-                  id="cw87-arrow-mark"
-                  viewBox="0 0 10 10"
-                  refX="8"
-                  refY="5"
-                  markerWidth="6"
-                  markerHeight="6"
-                  orient="auto-start-reverse"
+              <span>ARCHIVE RECORD</span>
+              <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+            </a>
+          </div>
+
+          <div className="kye-reel-switcher" role="group" aria-label="Select 1980s archival film">
+            {briefing.reels.map((reel, idx) => {
+              const active = activeReel.id === reel.id;
+              return (
+                <button
+                  key={reel.id}
+                  type="button"
+                  aria-pressed={active}
+                  className={`kye-reel-btn ${active ? "is-active" : ""}`}
+                  onClick={() => setSelectedReelId(reel.id)}
                 >
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#5ce075" />
-                </marker>
-                <marker
-                  id="cw87-arrow-sup"
-                  viewBox="0 0 10 10"
-                  refX="8"
-                  refY="5"
-                  markerWidth="6"
-                  markerHeight="6"
-                  orient="auto-start-reverse"
-                >
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill={accent} />
-                </marker>
-                <marker
-                  id="cw87-arrow-str"
-                  viewBox="0 0 10 10"
-                  refX="8"
-                  refY="5"
-                  markerWidth="7"
-                  markerHeight="7"
-                  orient="auto-start-reverse"
-                >
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#f3c46b" />
-                </marker>
-              </defs>
-
-              <g stroke="#85969c" strokeOpacity="0.14" strokeWidth="1">
-                <line x1="0" y1="115" x2="760" y2="115" strokeDasharray="4 5" />
-                <line x1="0" y1="225" x2="760" y2="225" strokeDasharray="4 5" />
-                <line x1="230" y1="0" x2="230" y2="350" />
-                <line x1="480" y1="0" x2="480" y2="350" />
-              </g>
-              <text x="16" y="20" fill="#92a4aa" fontFamily="monospace" fontSize="9" fontWeight="700">
-                {scenario.altAltitudeLabel}
-              </text>
-              <text x="16" y="132" fill="#92a4aa" fontFamily="monospace" fontSize="9" fontWeight="700">
-                {scenario.flankZoneLabel}
-              </text>
-
-              {/* Terrain Profile */}
-              {theater === "central" ? (
-                <path
-                  d="M0 256 L175 246 L260 228 L355 246 L465 236 L555 210 L760 202 L760 350 L0 350 Z"
-                  fill="#1f2822"
-                  stroke="#536154"
-                  strokeWidth="1.5"
-                />
-              ) : (
-                <g>
-                  <path d="M0 264 Q120 258 250 266 L250 350 L0 350 Z" fill="#14262e" />
-                  <path
-                    d="M235 266 L310 242 L385 246 L495 218 L575 198 L760 198 L760 350 L235 350 Z"
-                    fill="#21292e"
-                    stroke="#4f6670"
-                    strokeWidth="1.5"
-                  />
-                </g>
-              )}
-
-              {/* Hardpoint Target */}
-              <g transform="translate(568, 174)">
-                <path
-                  d="M0 54 L16 18 L108 18 L128 54 Z"
-                  fill="#2f373b"
-                  stroke="#90a0a6"
-                  strokeWidth="1.5"
-                />
-                <rect x="44" y="2" width="38" height="16" fill="#1e2427" stroke="#85949a" />
-                <line
-                  x1="63"
-                  y1="4"
-                  x2={isSuppress ? "84" : "38"}
-                  y2={isSuppress ? "10" : "-12"}
-                  stroke={isSuppress ? "#7c888c" : "#e65b45"}
-                  strokeWidth="2.5"
-                />
-                <text x="64" y="69" textAnchor="middle" fill="#ced8dc" fontFamily="monospace" fontSize="8" fontWeight="700">
-                  {scenario.targetName}
-                </text>
-              </g>
-
-              {/* Phase 01: Laser Designation */}
-              <g style={{ opacity: isMark ? 1 : 0.18, transition: "opacity 0.18s ease" }}>
-                <line
-                  x1="364"
-                  y1="234"
-                  x2="582"
-                  y2="196"
-                  stroke="#5ce075"
-                  strokeWidth="2"
-                  strokeDasharray="5 3"
-                  markerEnd="url(#cw87-arrow-mark)"
-                />
-                <circle cx="585" cy="195" r="7" fill="#5ce075" fillOpacity="0.32" stroke="#5ce075" />
-              </g>
-
-              {/* Phase 02: Suppress */}
-              <g style={{ opacity: isSuppress ? 1 : 0.18, transition: "opacity 0.18s ease" }}>
-                <path
-                  d={theater === "central" ? "M188 228 Q390 194 585 204" : "M162 232 Q365 92 608 182"}
-                  fill="none"
-                  stroke={accent}
-                  strokeWidth="2.6"
-                  strokeDasharray="7 4"
-                  markerEnd="url(#cw87-arrow-sup)"
-                />
-                <text x="625" y="160" textAnchor="middle" fill={accent} fontFamily="monospace" fontSize="8.2" fontWeight="800">
-                  {scenario.suppressedTag}
-                </text>
-              </g>
-
-              {/* Phase 03: Stealth / Jet Strike */}
-              <g style={{ opacity: isStrike ? 1 : 0.18, transition: "opacity 0.18s ease" }}>
-                <line
-                  x1="258"
-                  y1="78"
-                  x2="604"
-                  y2="188"
-                  stroke="#f3c46b"
-                  strokeWidth="2.8"
-                  markerEnd="url(#cw87-arrow-str)"
-                />
-                <text x="488" y="274" textAnchor="middle" fill="#5ce075" fontFamily="monospace" fontSize="8.5" fontWeight="700">
-                  {scenario.strikeTag} → SECTOR CLEARED
-                </text>
-              </g>
-
-              {/* P01 Node */}
-              <g
-                className="coop-node-btn"
-                role="button"
-                tabIndex={0}
-                onClick={() => togglePhase("mark")}
-              >
-                <circle cx="356" cy="236" r="8" fill="#e4dcc4" stroke="#111" strokeWidth="2" />
-                <rect x="242" y="272" width="198" height="40" fill="#101518" fillOpacity="0.94" stroke="#5ce075" />
-                <text x="250" y="288" fill="#5ce075" fontFamily="monospace" fontSize="8" fontWeight="800">
-                  {scenario.p1Unit}
-                </text>
-                <text x="250" y="303" fill="#e4dcc4" fontFamily="sans-serif" fontSize="9.5" fontWeight="600">
-                  {scenario.p1Action}
-                </text>
-              </g>
-
-              {/* P02 Node */}
-              <g
-                className="coop-node-btn"
-                role="button"
-                tabIndex={0}
-                onClick={() => togglePhase("suppress")}
-              >
-                <rect x="16" y="148" width="204" height="40" fill="#101518" fillOpacity="0.94" stroke={accent} />
-                <text x="24" y="164" fill={accent} fontFamily="monospace" fontSize="8" fontWeight="800">
-                  {scenario.p2Unit}
-                </text>
-                <text x="24" y="179" fill="#e4dcc4" fontFamily="sans-serif" fontSize="9.5" fontWeight="600">
-                  {scenario.p2Action}
-                </text>
-              </g>
-
-              {/* P03 Node */}
-              <g
-                className="coop-node-btn"
-                role="button"
-                tabIndex={0}
-                onClick={() => togglePhase("strike")}
-              >
-                <rect x="272" y="24" width="228" height="40" fill="#101518" fillOpacity="0.94" stroke="#f3c46b" />
-                <text x="280" y="40" fill="#f3c46b" fontFamily="monospace" fontSize="8" fontWeight="800">
-                  {scenario.p3Unit}
-                </text>
-                <text x="280" y="55" fill="#e4dcc4" fontFamily="sans-serif" fontSize="9.5" fontWeight="600">
-                  {scenario.p3Action}
-                </text>
-              </g>
-            </svg>
+                  <span>0{idx + 1} · {reel.title} ({reel.year})</span>
+                </button>
+              );
+            })}
           </div>
 
-          <div className="coop-readout">
-            {phase === "all" ? (
-              <div className="coop-readout-grid">
-                <div>
-                  <b>01 LASER PAINT</b>
-                  <span>{scenario.p1Action}</span>
-                </div>
-                <div>
-                  <b>02 SUPPRESS</b>
-                  <span>{scenario.p2Action}</span>
-                </div>
-                <div>
-                  <b>03 STRIKE</b>
-                  <span>{scenario.p3Action}</span>
-                </div>
-              </div>
-            ) : (
-              <div className="coop-readout-detail">
-                <b>
-                  {phase === "mark"
-                    ? "PHASE 01 · PAINT"
-                    : phase === "suppress"
-                      ? "PHASE 02 · SUPPRESS"
-                      : "PHASE 03 · STRIKE"}
-                </b>
-                <p>
-                  {phase === "mark"
-                    ? scenario.markDetail
-                    : phase === "suppress"
-                      ? scenario.suppressDetail
-                      : scenario.strikeDetail}
-                </p>
-              </div>
-            )}
+          <div className="kye-video-frame">
+            <iframe
+              key={activeReel.archiveId}
+              src={getColdWarArchivalEmbedUrl(activeReel.archiveId)}
+              title={`${activeReel.title} (${activeReel.year})`}
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
           </div>
-        </div>
-        <div className="coop-copy">
-          <div className="coop-feature">
-            <span>DROP-IN SQUAD CAMPAIGN</span>
-            <b>3</b>
-            <p>
-              players operate Delta/Marines on the ground, Abrams/Destroyers on
-              the flank, and F-117/F/A-18/F-14 wings overhead.
-            </p>
-          </div>
-          <div className="coop-loop">
-            <div>
-              <b>01</b>
-              <span>PAINT</span>
+
+          <div className="kye-placard">
+            <div className="kye-placard-meta">
+              <span>{activeReel.year}</span>
+              <span aria-hidden="true">·</span>
+              <span>{activeReel.agency}</span>
+              <span aria-hidden="true">·</span>
+              <span>{activeReel.duration}</span>
             </div>
-            <i>→</i>
-            <div>
-              <b>02</b>
-              <span>SUPPRESS</span>
-            </div>
-            <i>→</i>
-            <div>
-              <b>03</b>
-              <span>STRIKE</span>
-            </div>
+            <p>{activeReel.briefingNote}</p>
           </div>
-          <div className="survival-card">
-            <span>CO-OP SURVIVAL MODE</span>
-            <h3>“FULDA HOLDOUT”</h3>
-            <p>
-              Endless Pact armored waves &amp; Hind gunships—call in Standard
-              Missiles and rare ACME Mystery Crate traps to hold the valley.
-            </p>
-          </div>
-        </div>
+        </section>
       </div>
-      <SlideNumber87 n="09" label="CO-OP" />
+      <SlideNumber87 n="09" label="KNOW YOUR ENEMIES" />
     </article>
   );
 }
