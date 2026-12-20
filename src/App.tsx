@@ -198,10 +198,27 @@ function Slide01(_: SlideProps) {
           <span>HIGH CONCEPT</span>
           <p>
             A gritty, late-2000s-style combined-arms WWII shooter anthology inspired by Steven
-            Spielberg’s unmade <em>Who Framed Roger Rabbit</em> prequel and{" "}
+            Spielberg’s unmade <em>Who Framed Roger Rabbit</em> prequel (<em>Toon Platoon</em>) and{" "}
             <em>Call of Duty: World at War</em>—splicing drafted 1940s animation icons into
             authentic campaigns across the Pacific and European Theaters.
           </p>
+        </div>
+        <div className="hero-specs" aria-label="Standout pitch pillars">
+          <div className="hero-spec-cell">
+            <span>STANDOUT USP</span>
+            <strong>2D Toon × WWII Realism</strong>
+            <small>Gritty tactical warfare collides with ink-drawn slapstick physics.</small>
+          </div>
+          <div className="hero-spec-cell">
+            <span>AGE RATING</span>
+            <strong>ESRB M · PEGI 18</strong>
+            <small>Gritty, realistic graphical violence, blood, gore &amp; dark WWII combat.</small>
+          </div>
+          <div className="hero-spec-cell">
+            <span>TARGET AUDIENCE</span>
+            <strong>Millennials &amp; Gen X</strong>
+            <small>Retro animation fans &amp; tactical WWII shooter veterans.</small>
+          </div>
         </div>
       </div>
       <div className="hero-stamp">
@@ -2261,14 +2278,14 @@ function Slide10(_: SlideProps) {
     <article className="slide roadmap-slide">
       <header className="slide-head horizontal">
         <div>
-          <Kicker>Production roadmap &amp; the ask</Kicker>
+          <Kicker>Production roadmap, market strategy &amp; antecedents</Kicker>
           <h2>
             THE ROAD
             <br />
             <em>TO LAUNCH</em>
           </h2>
         </div>
-        <p>Phased Anthology Rollout &amp; Dual-Studio Partnership</p>
+        <p>Phased Anthology Rollout, Market Case, Gameplay Loops &amp; Cultural Lineage</p>
       </header>
       <div className="roadmap-layout">
         <div className="roadmap-copy">
@@ -2295,6 +2312,45 @@ function Slide10(_: SlideProps) {
             <strong>DELIVERABLE</strong>
             <small>2.5D SHADER + SEA–AIR–LAND COMBAT</small>
           </div>
+        </div>
+      </div>
+      <div className="roadmap-pillars" aria-label="Market analysis, gameplay loops, and antecedents">
+        <div className="pillar-card">
+          <div className="pillar-card-head">
+            <span>01 · MARKET &amp; STANDOUT USP</span>
+            <em>TAM · IP SYNERGY</em>
+          </div>
+          <h4>GOLDEN-AGE IP × TACTICAL SHOOTER</h4>
+          <p>
+            <strong>White-space hook:</strong> Bridges the $300B+ shooter market with cross-generational
+            Disney and Warner Bros. recognition—lowering acquisition cost through surreal 2D-in-3D
+            wartime spectacle and viral co-op replayability.
+          </p>
+        </div>
+        <div className="pillar-card">
+          <div className="pillar-card-head">
+            <span>02 · CORE GAMEPLAY LOOPS</span>
+            <em>SEA · AIR · LAND</em>
+          </div>
+          <h4>ASYMMETRIC TOON–MILITARY SQUAD PLAY</h4>
+          <p>
+            <strong>Four-role loop:</strong> Bunker-clearing infantry &amp; ACME anvil/dynamite physics,
+            M4 Sherman armor pushes, P-51 &amp; Corsair dogfighting, and social-stealth sabotage across
+            4-player drop-in campaigns and Firefight waves.
+          </p>
+        </div>
+        <div className="pillar-card">
+          <div className="pillar-card-head">
+            <span>03 · GAMES &amp; FILM ANTECEDENTS</span>
+            <em>DESIGN LINEAGE</em>
+          </div>
+          <h4>PROVEN HYBRID TOON &amp; WARTIME DNA</h4>
+          <p>
+            <strong>Lineage:</strong> Pairs the rubber-hose grit of <em>Mouse: P.I. For Hire</em> and
+            Steven Spielberg’s unmade <em>Roger Rabbit: Toon Platoon</em> script with{" "}
+            <em>The Three Caballeros</em>, <em>Looney Tunes: Back in Action</em>, and{" "}
+            <em>Coyote v. Acme</em>.
+          </p>
         </div>
       </div>
       <div className="gantt">
