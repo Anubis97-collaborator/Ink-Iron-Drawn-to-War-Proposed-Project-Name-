@@ -426,9 +426,9 @@ export const DECK_1987_ROSTER: ColdWarUnitProfile[] = [
     insigniaAlt: "U.S. Navy SEAL Team One circular emblem with brown seal in black beret and purple cloak",
     copy: "Before Darkwing Duck ever gets greenlit—SEAL Team 1 operator Drake Mallard conducts 1980s VBSS boardings, oil-platform raids & Crimean harbor clears.",
     accent: "#4bb8a9",
-    voiceProfile: "Pre-Darkwing SEAL Team 1 Whisper Profile",
+    voiceProfile: "Pre-Darkwing Noir Bravado · Bone-Conduction Profile",
     quote:
-      "No cape yet—just Nomex coveralls, Protec helmet, and an MP5-N. Let's get dangerous on those Iranian oil platforms and clear Sevastopol!",
+      "No cape, just a Protec helmet and an MP5-N. Stand by on the reef... Let's get dangerous!",
     hardware: {
       weapons: "Suppressed H&K MP5-N & Smith & Wesson Mk 22 'Hush Puppy'",
       propulsion: "1980s VBSS Boarding Craft & Mk 8 Swimmer Delivery Vehicle",

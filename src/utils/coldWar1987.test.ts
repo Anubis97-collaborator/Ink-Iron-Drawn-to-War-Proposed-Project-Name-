@@ -98,6 +98,7 @@ test("1987 Duology deck enforces strict 5 Europe + 5 Maritime rosters without le
   assert.match(byId.get("seal_drake")?.name ?? "", /Drake Mallard/);
   assert.match(byId.get("seal_drake")?.unit ?? "", /SEAL TEAM 1/i);
   assert.match(byId.get("seal_drake")?.eraTag ?? "", /PRE-DARKWING/i);
+  assert.match(byId.get("seal_drake")?.quote ?? "", /MP5-N.*Let's get dangerous!/);
 });
 
 test("1987-1989 multi-year war progression charts map Germany->Baltics and Atlantic->Kyiv routes", () => {

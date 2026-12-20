@@ -118,7 +118,7 @@ export const CW87_VOICE_META: Record<ColdWarUnitId, ColdWarVoiceMeta> = {
     url: `${CW87_VOICES_DIR}/seal_drake.mp3`,
     baseGain: 0.96,
     radioBand: "NSWG-1 Bone-Conduction Rig",
-    sourceLabel: "Stylized character voice · Stealth headset + harbor bed",
+    sourceLabel: "Stylized husky noir voice · Tighter bravado cadence + harbor bed",
   },
 };
 
