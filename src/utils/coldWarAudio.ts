@@ -24,6 +24,22 @@ export {
 } from "./coldWarScorePresets";
 
 export type ColdWarSfxKey = `${ColdWarUnitId}:${ColdWarSfxCategory}`;
+export type ColdWarAudioMode = "loop" | "oneshot";
+
+export interface ColdWarSfxMeta {
+  url: string;
+  mode: ColdWarAudioMode;
+  baseGain: number;
+  sourceLabel: string;
+  synthMode: string;
+}
+
+export interface ColdWarVoiceMeta {
+  url: string;
+  baseGain: number;
+  radioBand: string;
+  sourceLabel: string;
+}
 
 export function makeColdWarSfxKey(
   unitId: ColdWarUnitId,
@@ -36,74 +52,392 @@ const BASE_URL =
   typeof import.meta !== "undefined" && import.meta.env?.BASE_URL
     ? import.meta.env.BASE_URL
     : "/";
-const SFX_DIR = `${BASE_URL}assets/audio/sfx`;
 const CW87_AUDIO_DIR = `${BASE_URL}assets/audio/cw87`;
+const CW87_SFX_DIR = `${CW87_AUDIO_DIR}/sfx`;
+const CW87_VOICES_DIR = `${CW87_AUDIO_DIR}/voices`;
 
-const UNIT_AUDIO_BACKING: Record<
-  ColdWarUnitId,
-  Record<ColdWarSfxCategory, { url?: string; synthMode: string; gain: number }>
-> = {
+const LOOP_DUCK_FACTOR = 0.36;
+const ONESHOT_DUCK_FACTOR = 0.72;
+
+export const CW87_VOICE_META: Record<ColdWarUnitId, ColdWarVoiceMeta> = {
   mech_mortimer: {
-    weapons: { url: `${SFX_DIR}/9th_inf_gunfire.mp3`, synthMode: "bradley", gain: 0.82 },
-    propulsion: { url: `${SFX_DIR}/9th_inf_engine.mp3`, synthMode: "bradley", gain: 0.72 },
-    ordnance: { url: `${SFX_DIR}/9th_inf_artillery.mp3`, synthMode: "m16a2", gain: 0.82 },
-    comms: { synthMode: "default", gain: 0.82 },
+    url: `${CW87_VOICES_DIR}/mech_mortimer.mp3`,
+    baseGain: 0.96,
+    radioBand: "SINCGARS VHF Handset",
+    sourceLabel: "Stylized character voice · 8th ID radio filter + M113 bed",
   },
   armor_goofy: {
-    weapons: { url: `${SFX_DIR}/2nd_armd_artillery.mp3`, synthMode: "turbine", gain: 0.92 },
-    propulsion: { url: `${SFX_DIR}/2nd_armd_engine.mp3`, synthMode: "turbine", gain: 0.78 },
-    ordnance: { url: `${SFX_DIR}/2nd_armd_gunfire.mp3`, synthMode: "cvc", gain: 0.85 },
-    comms: { synthMode: "cvc", gain: 0.82 },
+    url: `${CW87_VOICES_DIR}/armor_goofy.mp3`,
+    baseGain: 0.96,
+    radioBand: "VIC-1 CVC Tank Intercom",
+    sourceLabel: "Stylized character voice · 2nd Armored helmet mic + turbine bed",
   },
   a10_porky: {
-    weapons: { url: `${SFX_DIR}/8th_af_gunfire.mp3`, synthMode: "gau8", gain: 0.86 },
-    propulsion: { url: `${SFX_DIR}/8th_af_engine.mp3`, synthMode: "gau8", gain: 0.72 },
-    ordnance: { url: `${SFX_DIR}/8th_af_artillery.mp3`, synthMode: "fox2", gain: 0.86 },
-    comms: { synthMode: "rwr", gain: 0.84 },
+    url: `${CW87_VOICES_DIR}/a10_porky.mp3`,
+    baseGain: 0.96,
+    radioBand: "Have Quick UHF Oxygen Mask",
+    sourceLabel: "Stylized character voice · 354th FS cockpit mask + TF34 bed",
   },
   delta_coyote: {
-    weapons: { url: `${SFX_DIR}/1st_mar_gunfire.mp3`, synthMode: "frogman", gain: 0.72 },
-    propulsion: { url: `${SFX_DIR}/9th_inf_engine.mp3`, synthMode: "default", gain: 0.65 },
-    ordnance: { url: `${SFX_DIR}/1st_mar_artillery.mp3`, synthMode: "meep", gain: 0.82 },
-    comms: { synthMode: "meep", gain: 0.85 },
+    url: `${CW87_VOICES_DIR}/delta_coyote.mp3`,
+    baseGain: 0.96,
+    radioBand: "KY-57 SATCOM Burst Link",
+    sourceLabel: "Stylized character voice · Encrypted SATCOM EQ",
   },
   apache_elmer: {
-    weapons: { url: `${SFX_DIR}/8th_af_gunfire.mp3`, synthMode: "apache", gain: 0.82 },
-    propulsion: { url: `${SFX_DIR}/8th_af_engine.mp3`, synthMode: "apache", gain: 0.72 },
-    ordnance: { url: `${SFX_DIR}/2nd_armd_artillery.mp3`, synthMode: "fox2", gain: 0.86 },
-    comms: { synthMode: "apache", gain: 0.85 },
+    url: `${CW87_VOICES_DIR}/apache_elmer.mp3`,
+    baseGain: 0.96,
+    radioBand: "IHADSS Army Aviation Mic",
+    sourceLabel: "Stylized character voice · 1-6 Cav headset + T700 rotor bed",
   },
   asw_donald: {
-    weapons: { url: `${SFX_DIR}/usn_gunfire.mp3`, synthMode: "ciws", gain: 0.88 },
-    propulsion: { url: `${SFX_DIR}/usn_engine.mp3`, synthMode: "lm2500", gain: 0.7 },
-    ordnance: { url: `${SFX_DIR}/usn_artillery.mp3`, synthMode: "vls", gain: 0.92 },
-    comms: { synthMode: "sonar", gain: 0.85 },
+    url: `${CW87_VOICES_DIR}/asw_donald.mp3`,
+    baseGain: 0.96,
+    radioBand: "1MC Shipboard CIC Speaker",
+    sourceLabel: "Stylized character voice · Naval 1MC overdrive + sonar ping",
   },
   cia_caballeros: {
-    weapons: { synthMode: "frogman", gain: 0.74 },
-    propulsion: { synthMode: "default", gain: 0.62 },
-    ordnance: { synthMode: "numbers", gain: 0.75 },
-    comms: { url: `${CW87_AUDIO_DIR}/havana_cienfuegos_v02a.mp3`, synthMode: "numbers", gain: 0.85 },
+    url: `${CW87_VOICES_DIR}/cia_caballeros.mp3`,
+    baseGain: 0.96,
+    radioBand: "Shortwave Pocket Rig (V02a)",
+    sourceLabel: "Stylized 3-speaker trio skit · Covert shortwave filter",
   },
   navair_panchito: {
-    weapons: { url: `${SFX_DIR}/cv6_gunfire.mp3`, synthMode: "vulcan", gain: 0.84 },
-    propulsion: { url: `${SFX_DIR}/8th_af_engine.mp3`, synthMode: "f404", gain: 0.76 },
-    ordnance: { url: `${SFX_DIR}/cv6_artillery.mp3`, synthMode: "fox2", gain: 0.86 },
-    comms: { synthMode: "rwr", gain: 0.84 },
+    url: `${CW87_VOICES_DIR}/navair_panchito.mp3`,
+    baseGain: 0.96,
+    radioBand: "Carrier Strike UHF Mask",
+    sourceLabel: "Stylized character voice · VFA-113 headset + F404 bed",
   },
   usmc_bugs: {
-    weapons: { url: `${SFX_DIR}/1st_mar_gunfire.mp3`, synthMode: "m16a2", gain: 0.85 },
-    propulsion: { url: `${SFX_DIR}/1st_mar_engine.mp3`, synthMode: "nvg", gain: 0.72 },
-    ordnance: { url: `${SFX_DIR}/1st_mar_artillery.mp3`, synthMode: "m16a2", gain: 0.86 },
-    comms: { synthMode: "nvg", gain: 0.82 },
+    url: `${CW87_VOICES_DIR}/usmc_bugs.mp3`,
+    baseGain: 0.96,
+    radioBand: "AN/PRC-77 Field Handset",
+    sourceLabel: "Stylized character voice · 1st Marine tac radio + AAV bed",
   },
   seal_drake: {
-    weapons: { url: `${SFX_DIR}/1st_mar_gunfire.mp3`, synthMode: "frogman", gain: 0.74 },
-    propulsion: { synthMode: "sonar", gain: 0.68 },
-    ordnance: { synthMode: "frogman", gain: 0.82 },
-    comms: { synthMode: "frogman", gain: 0.85 },
+    url: `${CW87_VOICES_DIR}/seal_drake.mp3`,
+    baseGain: 0.96,
+    radioBand: "NSWG-1 Bone-Conduction Rig",
+    sourceLabel: "Stylized character voice · Stealth headset + harbor bed",
   },
 };
+
+export const CW87_SFX_META: Record<
+  ColdWarUnitId,
+  Record<ColdWarSfxCategory, ColdWarSfxMeta>
+> = {
+  mech_mortimer: {
+    weapons: {
+      url: `${CW87_SFX_DIR}/mech_mortimer_weapons.mp3`,
+      mode: "oneshot",
+      baseGain: 0.85,
+      sourceLabel: "DoD archival M16 night fire & M240/Bradley range audio",
+      synthMode: "bradley",
+    },
+    propulsion: {
+      url: `${CW87_SFX_DIR}/mech_mortimer_propulsion.mp3`,
+      mode: "loop",
+      baseGain: 0.56,
+      sourceLabel: "DoD archival M113 RCWS & Bradley diesel track bed",
+      synthMode: "bradley",
+    },
+    ordnance: {
+      url: `${CW87_SFX_DIR}/mech_mortimer_ordnance.mp3`,
+      mode: "oneshot",
+      baseGain: 0.86,
+      sourceLabel: "Archival TOW-2 launch layer + M2 Bradley range blast",
+      synthMode: "m16a2",
+    },
+    comms: {
+      url: `${CW87_SFX_DIR}/mech_mortimer_comms.mp3`,
+      mode: "loop",
+      baseGain: 0.54,
+      sourceLabel: "CENTAG NATO phonetic shortwave net (Conet Archive)",
+      synthMode: "default",
+    },
+  },
+  armor_goofy: {
+    weapons: {
+      url: `${CW87_SFX_DIR}/armor_goofy_weapons.mp3`,
+      mode: "oneshot",
+      baseGain: 0.9,
+      sourceLabel: "DoD archival M1 Abrams 120mm main gun firing",
+      synthMode: "turbine",
+    },
+    propulsion: {
+      url: `${CW87_SFX_DIR}/armor_goofy_propulsion.mp3`,
+      mode: "loop",
+      baseGain: 0.58,
+      sourceLabel: "DoD archival M1 Abrams driver-seat AGT1500 gas turbine",
+      synthMode: "turbine",
+    },
+    ordnance: {
+      url: `${CW87_SFX_DIR}/armor_goofy_ordnance.mp3`,
+      mode: "oneshot",
+      baseGain: 0.88,
+      sourceLabel: "DoD archival M1 Abrams sabot boom + breech recoil",
+      synthMode: "cvc",
+    },
+    comms: {
+      url: `${CW87_SFX_DIR}/armor_goofy_comms.mp3`,
+      mode: "loop",
+      baseGain: 0.52,
+      sourceLabel: "CENTAG NATO net blended with VIC-1 intercom hum",
+      synthMode: "cvc",
+    },
+  },
+  a10_porky: {
+    weapons: {
+      url: `${CW87_SFX_DIR}/a10_porky_weapons.mp3`,
+      mode: "oneshot",
+      baseGain: 0.88,
+      sourceLabel: "Archival rotary cannon BRRRT acoustic layer (DoD CIWS/GAU)",
+      synthMode: "gau8",
+    },
+    propulsion: {
+      url: `${CW87_SFX_DIR}/a10_porky_propulsion.mp3`,
+      mode: "loop",
+      baseGain: 0.54,
+      sourceLabel: "DoD archival jet pass blended for twin TF34 turbofans",
+      synthMode: "gau8",
+    },
+    ordnance: {
+      url: `${CW87_SFX_DIR}/a10_porky_ordnance.mp3`,
+      mode: "oneshot",
+      baseGain: 0.86,
+      sourceLabel: "AGM-65D Maverick ignition & cluster impact layer",
+      synthMode: "fox2",
+    },
+    comms: {
+      url: `${CW87_SFX_DIR}/a10_porky_comms.mp3`,
+      mode: "loop",
+      baseGain: 0.52,
+      sourceLabel: "USAF HFGCS 8.992 MHz EAM alert traffic (Archive.org)",
+      synthMode: "rwr",
+    },
+  },
+  delta_coyote: {
+    weapons: {
+      url: `${CW87_SFX_DIR}/delta_coyote_weapons.mp3`,
+      mode: "oneshot",
+      baseGain: 0.78,
+      sourceLabel: "DoD M16 rifle transient shaped for suppressed CAR-15",
+      synthMode: "frogman",
+    },
+    propulsion: {
+      url: `${CW87_SFX_DIR}/delta_coyote_propulsion.mp3`,
+      mode: "loop",
+      baseGain: 0.48,
+      sourceLabel: "Covert LRRP field insertion & reconnaissance engine bed",
+      synthMode: "default",
+    },
+    ordnance: {
+      url: `${CW87_SFX_DIR}/delta_coyote_ordnance.mp3`,
+      mode: "oneshot",
+      baseGain: 0.84,
+      sourceLabel: "AN/PAQ laser lock tone & C4 breach charge detonation",
+      synthMode: "meep",
+    },
+    comms: {
+      url: `${CW87_SFX_DIR}/delta_coyote_comms.mp3`,
+      mode: "loop",
+      baseGain: 0.5,
+      sourceLabel: "HFGCS encrypted burst telemetry & KY-57 sync tone",
+      synthMode: "meep",
+    },
+  },
+  apache_elmer: {
+    weapons: {
+      url: `${CW87_SFX_DIR}/apache_elmer_weapons.mp3`,
+      mode: "oneshot",
+      baseGain: 0.86,
+      sourceLabel: "DoD archival AH-64 Apache 30mm M230 chain gun burst",
+      synthMode: "apache",
+    },
+    propulsion: {
+      url: `${CW87_SFX_DIR}/apache_elmer_propulsion.mp3`,
+      mode: "loop",
+      baseGain: 0.56,
+      sourceLabel: "DoD archival AH-64 Apache twin T700 rotor blade slap",
+      synthMode: "apache",
+    },
+    ordnance: {
+      url: `${CW87_SFX_DIR}/apache_elmer_ordnance.mp3`,
+      mode: "oneshot",
+      baseGain: 0.86,
+      sourceLabel: "AGM-114 Hellfire whoosh + archival tank strike boom",
+      synthMode: "fox2",
+    },
+    comms: {
+      url: `${CW87_SFX_DIR}/apache_elmer_comms.mp3`,
+      mode: "loop",
+      baseGain: 0.56,
+      sourceLabel: "DoD archival AH-64 onboard cockpit radio comms",
+      synthMode: "apache",
+    },
+  },
+  asw_donald: {
+    weapons: {
+      url: `${CW87_SFX_DIR}/asw_donald_weapons.mp3`,
+      mode: "oneshot",
+      baseGain: 0.88,
+      sourceLabel: "DoD archival 20mm Phalanx CIWS live firing burst",
+      synthMode: "ciws",
+    },
+    propulsion: {
+      url: `${CW87_SFX_DIR}/asw_donald_propulsion.mp3`,
+      mode: "loop",
+      baseGain: 0.52,
+      sourceLabel: "LM2500 destroyer gas turbine & bow wake bed",
+      synthMode: "lm2500",
+    },
+    ordnance: {
+      url: `${CW87_SFX_DIR}/asw_donald_ordnance.mp3`,
+      mode: "oneshot",
+      baseGain: 0.88,
+      sourceLabel: "SM-2 / ASROC booster ignition & sea splashdown",
+      synthMode: "vls",
+    },
+    comms: {
+      url: `${CW87_SFX_DIR}/asw_donald_comms.mp3`,
+      mode: "loop",
+      baseGain: 0.54,
+      sourceLabel: "Mainsail 11.175 MHz HF net + SQS-53 active sonar ping",
+      synthMode: "sonar",
+    },
+  },
+  cia_caballeros: {
+    weapons: {
+      url: `${CW87_SFX_DIR}/cia_caballeros_weapons.mp3`,
+      mode: "oneshot",
+      baseGain: 0.78,
+      sourceLabel: "Suppressed Walther PPK pop & mechanical camera shutter",
+      synthMode: "frogman",
+    },
+    propulsion: {
+      url: `${CW87_SFX_DIR}/cia_caballeros_propulsion.mp3`,
+      mode: "loop",
+      baseGain: 0.48,
+      sourceLabel: "Tour coach idle & harbor ferry covert ambience",
+      synthMode: "default",
+    },
+    ordnance: {
+      url: `${CW87_SFX_DIR}/cia_caballeros_ordnance.mp3`,
+      mode: "oneshot",
+      baseGain: 0.8,
+      sourceLabel: "Press telephoto motor-drive & microcassette latch",
+      synthMode: "numbers",
+    },
+    comms: {
+      url: `${CW87_SFX_DIR}/cia_caballeros_comms.mp3`,
+      mode: "loop",
+      baseGain: 0.58,
+      sourceLabel: "Archival Havana / Cienfuegos V02a shortwave numbers net",
+      synthMode: "numbers",
+    },
+  },
+  navair_panchito: {
+    weapons: {
+      url: `${CW87_SFX_DIR}/navair_panchito_weapons.mp3`,
+      mode: "oneshot",
+      baseGain: 0.86,
+      sourceLabel: "DoD archival 20mm rotary cannon burst (M61A1 Vulcan profile)",
+      synthMode: "vulcan",
+    },
+    propulsion: {
+      url: `${CW87_SFX_DIR}/navair_panchito_propulsion.mp3`,
+      mode: "loop",
+      baseGain: 0.56,
+      sourceLabel: "DoD archival F/A-18 Hornet F404 carrier break pass",
+      synthMode: "f404",
+    },
+    ordnance: {
+      url: `${CW87_SFX_DIR}/navair_panchito_ordnance.mp3`,
+      mode: "oneshot",
+      baseGain: 0.86,
+      sourceLabel: "AIM-9M lock growl & AGM-84 Harpoon launch whoosh",
+      synthMode: "fox2",
+    },
+    comms: {
+      url: `${CW87_SFX_DIR}/navair_panchito_comms.mp3`,
+      mode: "loop",
+      baseGain: 0.54,
+      sourceLabel: "Mainsail 11.175 MHz naval HF check + RWR lock warning",
+      synthMode: "rwr",
+    },
+  },
+  usmc_bugs: {
+    weapons: {
+      url: `${CW87_SFX_DIR}/usmc_bugs_weapons.mp3`,
+      mode: "oneshot",
+      baseGain: 0.86,
+      sourceLabel: "DoD archival M16 night rifle qualification & M240 fire",
+      synthMode: "m16a2",
+    },
+    propulsion: {
+      url: `${CW87_SFX_DIR}/usmc_bugs_propulsion.mp3`,
+      mode: "loop",
+      baseGain: 0.54,
+      sourceLabel: "DoD archival armored diesel & surf amphib approach bed",
+      synthMode: "nvg",
+    },
+    ordnance: {
+      url: `${CW87_SFX_DIR}/usmc_bugs_ordnance.mp3`,
+      mode: "oneshot",
+      baseGain: 0.86,
+      sourceLabel: "M47 Dragon ATGM launch & bunker demolition charge",
+      synthMode: "m16a2",
+    },
+    comms: {
+      url: `${CW87_SFX_DIR}/usmc_bugs_comms.mp3`,
+      mode: "loop",
+      baseGain: 0.54,
+      sourceLabel: "NATO phonetic tactical net over AN/PRC-77 field hiss",
+      synthMode: "nvg",
+    },
+  },
+  seal_drake: {
+    weapons: {
+      url: `${CW87_SFX_DIR}/seal_drake_weapons.mp3`,
+      mode: "oneshot",
+      baseGain: 0.78,
+      sourceLabel: "DoD M16 transient shaped for suppressed H&K MP5-N bursts",
+      synthMode: "frogman",
+    },
+    propulsion: {
+      url: `${CW87_SFX_DIR}/seal_drake_propulsion.mp3`,
+      mode: "loop",
+      baseGain: 0.5,
+      sourceLabel: "Night harbor surf, VBSS wake & SDV submersible hum",
+      synthMode: "sonar",
+    },
+    ordnance: {
+      url: `${CW87_SFX_DIR}/seal_drake_ordnance.mp3`,
+      mode: "oneshot",
+      baseGain: 0.84,
+      sourceLabel: "Mk 138 limpet mine timer & muffled hull detonation",
+      synthMode: "frogman",
+    },
+    comms: {
+      url: `${CW87_SFX_DIR}/seal_drake_comms.mp3`,
+      mode: "loop",
+      baseGain: 0.52,
+      sourceLabel: "Mainsail HF crypto carrier & underwater sonar modem",
+      synthMode: "frogman",
+    },
+  },
+};
+
+export function getUnitVoiceMeta(unitId: ColdWarUnitId): ColdWarVoiceMeta {
+  return CW87_VOICE_META[unitId];
+}
+
+export function getUnitSfxMeta(
+  unitId: ColdWarUnitId,
+  category: ColdWarSfxCategory
+): ColdWarSfxMeta {
+  return CW87_SFX_META[unitId][category];
+}
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === "undefined") return null;
@@ -114,110 +448,20 @@ function getAudioContext(): AudioContext | null {
   return new Ctx();
 }
 
-function playSynthCue(ctx: AudioContext, mode: string, baseGain = 0.25) {
+function playSquelchTick(ctx: AudioContext, baseGain = 0.08) {
   const now = ctx.currentTime;
-  const master = ctx.createGain();
-  master.gain.setValueAtTime(baseGain, now);
-  master.connect(ctx.destination);
-
-  const tone = (
-    freq: number,
-    start: number,
-    dur: number,
-    type: OscillatorType = "sine",
-    endFreq?: number,
-    vol = 0.35
-  ) => {
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now + start);
-    if (endFreq !== undefined) {
-      osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + start + dur);
-    }
-    g.gain.setValueAtTime(0.001, now + start);
-    g.gain.linearRampToValueAtTime(vol, now + start + 0.015);
-    g.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
-    osc.connect(g);
-    g.connect(master);
-    osc.start(now + start);
-    osc.stop(now + start + dur + 0.02);
-  };
-
-  switch (mode) {
-    case "meep": {
-      tone(980, 0.02, 0.12, "triangle", 1120, 0.55);
-      tone(1140, 0.18, 0.14, "triangle", 1240, 0.55);
-      tone(2200, 0.38, 0.22, "sine", 1600, 0.22);
-      break;
-    }
-    case "gau8": {
-      // A-10 Warthog 30mm GAU-8 rotary cannon BRRRT buzz
-      tone(92, 0.02, 0.52, "sawtooth", 78, 0.55);
-      tone(184, 0.02, 0.52, "square", 145, 0.28);
-      break;
-    }
-    case "apache": {
-      // AH-64 Apache rotor pulse + target hunter chirp
-      [0.02, 0.12, 0.22, 0.32].forEach((t) => tone(95, t, 0.06, "triangle", 62, 0.42));
-      tone(1320, 0.42, 0.12, "sine", 1620, 0.3);
-      break;
-    }
-    case "bradley": {
-      // M242 25mm Bushmaster rhythmic autocannon + Bradley diesel
-      tone(110, 0.01, 0.45, "triangle", 95, 0.3);
-      [0.04, 0.18, 0.32].forEach((t) => tone(210, t, 0.07, "square", 85, 0.38));
-      break;
-    }
-    case "sonar": {
-      // Destroyer ASW active hull sonar ping + echo
-      tone(1480, 0.02, 0.28, "sine", 1440, 0.48);
-      tone(1480, 0.36, 0.24, "sine", 1420, 0.22);
-      break;
-    }
-    case "frogman": {
-      // SEAL Team 1 suppressed MP5-N bursts & underwater SDV pulse
-      [0.02, 0.11, 0.2].forEach((t) => tone(310, t, 0.045, "triangle", 110, 0.35));
-      tone(680, 0.32, 0.18, "sine", 940, 0.26);
-      break;
-    }
-    case "numbers": {
-      [659, 784, 587, 880].forEach((f, idx) => tone(f, idx * 0.16, 0.14, "sine", undefined, 0.36));
-      break;
-    }
-    case "fox2":
-    case "rwr": {
-      tone(1950, 0.02, 0.45, "sawtooth", 2450, 0.28);
-      tone(2850, 0.48, 0.22, "square", 2850, 0.25);
-      break;
-    }
-    case "spy1":
-    case "ciws":
-    case "vls": {
-      tone(1320, 0.02, 0.08, "sine", 1320, 0.42);
-      tone(1320, 0.18, 0.08, "sine", 1320, 0.42);
-      tone(160, 0.3, 0.5, "sawtooth", 70, 0.35);
-      break;
-    }
-    case "turbine":
-    case "cvc": {
-      tone(420, 0.02, 0.55, "sine", 1380, 0.3);
-      tone(150, 0.02, 0.45, "triangle", 190, 0.3);
-      break;
-    }
-    case "nvg":
-    case "m16a2": {
-      tone(3200, 0.02, 0.5, "sine", 3150, 0.14);
-      [0.1, 0.18, 0.26].forEach((t) => tone(190, t, 0.05, "square", 70, 0.35));
-      break;
-    }
-    default: {
-      tone(1650, 0.01, 0.05, "square", 2100, 0.26);
-      tone(1150, 0.08, 0.06, "sine", 950, 0.32);
-      tone(1850, 0.16, 0.08, "triangle", 1400, 0.24);
-      break;
-    }
-  }
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(1680, now);
+  osc.frequency.exponentialRampToValueAtTime(920, now + 0.045);
+  g.gain.setValueAtTime(0.001, now);
+  g.gain.linearRampToValueAtTime(baseGain, now + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+  osc.connect(g);
+  g.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.06);
 }
 
 class ColdWarAudioEngine {
@@ -225,11 +469,13 @@ class ColdWarAudioEngine {
   private activeSfx = new Set<ColdWarSfxKey>();
   private activeLabels = new Map<ColdWarSfxKey, string>();
   private sfxAudioEls = new Map<ColdWarSfxKey, HTMLAudioElement>();
+  private sfxMetaByKey = new Map<ColdWarSfxKey, ColdWarSfxMeta>();
   private activeVoiceId: ColdWarUnitId | null = null;
+  private voiceAudioEl: HTMLAudioElement | null = null;
+  private voiceTimer: number | null = null;
   private activeBriefingId: ColdWarBriefingClip["id"] | null = null;
   private briefingAudioEl: HTMLAudioElement | null = null;
   private briefingTimer: number | null = null;
-  private voiceTimer: number | null = null;
   private scorePlaying = false;
   private scoreTrack: ColdWarScoreTrack = "sdi87";
   private scoreAudioEl: HTMLAudioElement | null = null;
@@ -260,12 +506,34 @@ class ColdWarAudioEngine {
     return this.ctx;
   }
 
+  private isDucked(): boolean {
+    return this.activeVoiceId !== null && this.activeSfx.size > 0;
+  }
+
+  private computeSfxVolume(meta: ColdWarSfxMeta): number {
+    if (this.activeVoiceId === null) {
+      return meta.baseGain;
+    }
+    return meta.baseGain * (meta.mode === "loop" ? LOOP_DUCK_FACTOR : ONESHOT_DUCK_FACTOR);
+  }
+
+  private applyDuckingLevels() {
+    this.sfxAudioEls.forEach((el, key) => {
+      const meta = this.sfxMetaByKey.get(key);
+      if (!meta) return;
+      el.volume = Math.max(0.05, Math.min(1, this.computeSfxVolume(meta)));
+    });
+  }
+
   getState() {
+    const activeLayerCount = this.activeSfx.size + (this.activeVoiceId ? 1 : 0);
     return {
       activeSfx: new Set(this.activeSfx),
       activeLabels: Array.from(this.activeLabels.values()),
       activeVoiceId: this.activeVoiceId,
       activeBriefingId: this.activeBriefingId,
+      ducked: this.isDucked(),
+      activeLayerCount,
       scorePlaying: this.scorePlaying,
       scoreTrack: this.scoreTrack,
       scoreSlots: {
@@ -284,39 +552,35 @@ class ColdWarAudioEngine {
       return;
     }
 
-    this.stopVoice();
+    // Stop Intel Vault long-form briefing if open, but KEEP any active voice & other SFX layers!
     this.stopBriefing();
 
-    const backing = UNIT_AUDIO_BACKING[unitId][category];
+    const meta = CW87_SFX_META[unitId][category];
     this.activeSfx.add(key);
     this.activeLabels.set(key, hardwareLabel);
+    this.sfxMetaByKey.set(key, meta);
 
     const ctx = this.ensureContext();
-    if (ctx) {
-      playSynthCue(ctx, backing.synthMode, 0.22);
+    if (ctx && category === "comms") {
+      playSquelchTick(ctx, 0.06);
     }
 
-    if (backing.url && typeof Audio !== "undefined") {
-      const audio = new Audio(backing.url);
-      audio.volume = backing.gain;
-      audio.loop = false;
+    if (typeof Audio !== "undefined") {
+      const audio = new Audio(meta.url);
+      audio.volume = Math.max(0.05, Math.min(1, this.computeSfxVolume(meta)));
+      audio.loop = meta.mode === "loop";
       this.sfxAudioEls.set(key, audio);
-      audio.addEventListener("ended", () => {
-        this.stopSingleSfx(key);
-        this.emit();
-      });
+      if (meta.mode === "oneshot") {
+        audio.addEventListener("ended", () => {
+          this.stopSingleSfx(key);
+          this.emit();
+        });
+      }
       audio.addEventListener("error", () => {
         this.stopSingleSfx(key);
         this.emit();
       });
       void audio.play().catch(() => {});
-    } else if (typeof window !== "undefined") {
-      window.setTimeout(() => {
-        if (this.activeSfx.has(key)) {
-          this.stopSingleSfx(key);
-          this.emit();
-        }
-      }, 950);
     }
 
     this.emit();
@@ -325,6 +589,7 @@ class ColdWarAudioEngine {
   private stopSingleSfx(key: ColdWarSfxKey) {
     this.activeSfx.delete(key);
     this.activeLabels.delete(key);
+    this.sfxMetaByKey.delete(key);
     const el = this.sfxAudioEls.get(key);
     if (el) {
       try {
@@ -341,26 +606,47 @@ class ColdWarAudioEngine {
   playVoice(unitId: ColdWarUnitId) {
     if (this.activeVoiceId === unitId) {
       this.stopVoice();
+      this.applyDuckingLevels();
       this.emit();
       return;
     }
-    this.stopAllSfx();
+
+    // Keep active SFX soundscape layers running and smoothly duck them behind the lead voice!
     this.stopBriefing();
     this.stopVoice();
 
     this.activeVoiceId = unitId;
-    const ctx = this.ensureContext();
-    if (ctx) {
-      const mode = UNIT_AUDIO_BACKING[unitId].comms.synthMode;
-      playSynthCue(ctx, mode, 0.28);
-    }
-    if (typeof window !== "undefined") {
-      this.voiceTimer = window.setTimeout(() => {
+    this.applyDuckingLevels();
+
+    const meta = CW87_VOICE_META[unitId];
+    if (typeof Audio !== "undefined") {
+      const audio = new Audio(meta.url);
+      audio.volume = meta.baseGain;
+      audio.loop = false;
+      this.voiceAudioEl = audio;
+      audio.addEventListener("ended", () => {
         if (this.activeVoiceId === unitId) {
-          this.activeVoiceId = null;
+          this.stopVoice();
+          this.applyDuckingLevels();
           this.emit();
         }
-      }, 4200);
+      });
+      audio.addEventListener("error", () => {
+        if (this.activeVoiceId === unitId) {
+          this.stopVoice();
+          this.applyDuckingLevels();
+          this.emit();
+        }
+      });
+      void audio.play().catch(() => {});
+    } else if (typeof window !== "undefined") {
+      this.voiceTimer = window.setTimeout(() => {
+        if (this.activeVoiceId === unitId) {
+          this.stopVoice();
+          this.applyDuckingLevels();
+          this.emit();
+        }
+      }, 6500);
     }
     this.emit();
   }
@@ -369,6 +655,16 @@ class ColdWarAudioEngine {
     if (this.voiceTimer !== null && typeof window !== "undefined") {
       window.clearTimeout(this.voiceTimer);
       this.voiceTimer = null;
+    }
+    if (this.voiceAudioEl) {
+      try {
+        this.voiceAudioEl.pause();
+        this.voiceAudioEl.removeAttribute("src");
+        this.voiceAudioEl.load();
+      } catch {
+        // ignore
+      }
+      this.voiceAudioEl = null;
     }
     this.activeVoiceId = null;
   }
@@ -386,14 +682,14 @@ class ColdWarAudioEngine {
     this.activeBriefingId = clip.id;
     const ctx = this.ensureContext();
     if (ctx) {
-      // Brief KY-57 tactical radio squelch chirp right before archived HF audio
-      playSynthCue(ctx, "default", 0.14);
+      playSquelchTick(ctx, 0.09);
     }
 
     if (typeof Audio !== "undefined" && clip.audioUrl) {
-      const audioUrl = clip.audioUrl.startsWith("http") || clip.audioUrl.startsWith("/")
-        ? clip.audioUrl
-        : `${BASE_URL}${clip.audioUrl}`;
+      const audioUrl =
+        clip.audioUrl.startsWith("http") || clip.audioUrl.startsWith("/")
+          ? clip.audioUrl
+          : `${BASE_URL}${clip.audioUrl}`;
       const audio = new Audio(audioUrl);
       audio.volume = 0.88;
       this.briefingAudioEl = audio;
@@ -476,7 +772,6 @@ class ColdWarAudioEngine {
       }
     }
   }
-
 
   async setTrackFile(
     trackId: ColdWarScoreTrack,

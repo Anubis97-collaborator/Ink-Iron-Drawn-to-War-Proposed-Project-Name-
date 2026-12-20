@@ -46,6 +46,8 @@ import {
   coldWarAudio,
   COLD_WAR_SCORE_TRACKS,
   COLD_WAR_SCORE_TRACK_META,
+  getUnitSfxMeta,
+  getUnitVoiceMeta,
   makeColdWarSfxKey,
   type ColdWarScoreTrack,
   type ColdWarSfxKey,
@@ -680,7 +682,7 @@ function RosterCard1987({
             aria-pressed={isVoicePlaying}
             className={`roster-voice-btn ${isVoicePlaying ? "is-playing" : ""}`}
             onClick={() => onPlayVoice(profile.id)}
-            title={`${profile.voiceProfile} · Click to hear tactical voice cue`}
+            title={`${profile.voiceProfile} · ${getUnitVoiceMeta(profile.id).radioBand} (${isVoicePlaying ? "Click to stop" : "Plays over active SFX layers"})`}
           >
             <Volume2 className="roster-voice-icon" aria-hidden="true" />
             <span>{isVoicePlaying ? "ON AIR" : "VOICE"}</span>
@@ -704,12 +706,14 @@ function RosterCard1987({
               const key = makeColdWarSfxKey(profile.id, category);
               const isPlaying = activeSfx.has(key);
               const hw = profile.hardware[category];
+              const sfxMeta = getUnitSfxMeta(profile.id, category);
+              const modeLabel = sfxMeta.mode === "loop" ? "Looping bed" : "One-shot cue";
               return (
                 <button
                   key={category}
                   type="button"
                   aria-pressed={isPlaying}
-                  title={`${hw} (${isPlaying ? "Click to stop" : "Click to toggle"})`}
+                  title={`${hw} · ${sfxMeta.sourceLabel} (${modeLabel} — ${isPlaying ? "click to stop" : "click to layer"})`}
                   className={`roster-sfx-btn ${isPlaying ? "is-playing" : ""}`}
                   onClick={() => onToggleSfx(profile.id, category, hw)}
                 >
@@ -763,9 +767,15 @@ function Slide03_1987({ active, duologyTitle, onInspect }: Slide1987Props) {
             <>
               <span className="theater-sfx-status is-active">
                 <Volume2 className="w-3 h-3 shrink-0" aria-hidden="true" />
-                <b>{activeVoiceUnit.name.toUpperCase()}</b>
+                <b>
+                  {activeVoiceUnit.name.toUpperCase()}
+                  {audioState.activeSfx.size > 0
+                    ? ` + ${audioState.activeSfx.size} MIXED`
+                    : ""}
+                </b>
                 <small>
-                  {activeVoiceUnit.voiceProfile} · “{activeVoiceUnit.quote}”
+                  {audioState.ducked ? "DUCKED BED · " : ""}
+                  {getUnitVoiceMeta(activeVoiceUnit.id).radioBand} · “{activeVoiceUnit.quote}”
                 </small>
               </span>
               <button
@@ -774,14 +784,14 @@ function Slide03_1987({ active, duologyTitle, onInspect }: Slide1987Props) {
                 onClick={() => coldWarAudio.stopAll()}
               >
                 <VolumeX className="w-3 h-3 shrink-0" aria-hidden="true" />
-                <span>SILENCE</span>
+                <span>{audioState.activeSfx.size > 0 ? "SILENCE ALL" : "SILENCE"}</span>
               </button>
             </>
           ) : audioState.activeSfx.size > 0 ? (
             <>
               <span className="theater-sfx-status is-active">
                 <Volume2 className="w-3 h-3 shrink-0" aria-hidden="true" />
-                <b>{audioState.activeSfx.size} ACTIVE</b>
+                <b>{audioState.activeSfx.size} MIXED</b>
                 <small>{audioState.activeLabels.join(" · ")}</small>
               </span>
               <button
@@ -797,7 +807,7 @@ function Slide03_1987({ active, duologyTitle, onInspect }: Slide1987Props) {
             <span className="theater-sfx-status">
               <Radio className="w-3 h-3 shrink-0" aria-hidden="true" />
               <span>
-                5+5 DUOLOGY ORDER OF BATTLE · CLICK UNIT INSIGNIA FOR DOSSIERS OR TEST VOICE/HARDWARE
+                5+5 DUOLOGY ORDER OF BATTLE · LAYER VOICE, WEAPONS, ENGINES, ORDNANCE &amp; COMMS
               </span>
             </span>
           )}

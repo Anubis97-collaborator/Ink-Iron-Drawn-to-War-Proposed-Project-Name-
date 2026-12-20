@@ -24,7 +24,12 @@ import {
   isSupportedAudioFile,
   parseYouTubeVideoId,
 } from "./coldWarScorePresets.ts";
-import { coldWarAudio } from "./coldWarAudio.ts";
+import {
+  coldWarAudio,
+  CW87_SFX_META,
+  CW87_VOICE_META,
+  makeColdWarSfxKey,
+} from "./coldWarAudio.ts";
 
 test("1987 Duology deck enforces strict 5 Europe + 5 Maritime rosters without legacy Marvin/Daffy/Launchpad", () => {
   assert.equal(DECK_1987_SLIDE_NAMES.length, 12);
@@ -221,3 +226,87 @@ test("coldWarAudio starts playing immediately on first click, switches tracks li
   await coldWarAudio.resetTrackToDefault("sdi87");
   coldWarAudio.shutdown();
 });
+
+test("all 50 Cold War 1987 Slide 04 roster audio clips exist under cw87/ with zero WWII reuse", () => {
+  const categories = ["weapons", "propulsion", "ordnance", "comms"] as const;
+  const seenUrls = new Set<string>();
+
+  for (const unit of DECK_1987_ROSTER) {
+    const voiceMeta = CW87_VOICE_META[unit.id];
+    assert.ok(voiceMeta, `Missing voice metadata for ${unit.id}`);
+    assert.match(voiceMeta.url, /assets\/audio\/cw87\/voices\/.+\.mp3$/);
+    assert.ok(!seenUrls.has(voiceMeta.url), `Duplicate voice URL: ${voiceMeta.url}`);
+    seenUrls.add(voiceMeta.url);
+
+    const voicePath = path.resolve(process.cwd(), "public", voiceMeta.url.replace(/^\//, ""));
+    assert.ok(fs.existsSync(voicePath), `Missing voice MP3: ${voicePath}`);
+    assert.ok(fs.statSync(voicePath).size > 20_000, `Voice MP3 too small: ${voicePath}`);
+
+    for (const cat of categories) {
+      const sfxMeta = CW87_SFX_META[unit.id][cat];
+      assert.ok(sfxMeta, `Missing SFX metadata for ${unit.id}:${cat}`);
+      assert.match(sfxMeta.url, /assets\/audio\/cw87\/sfx\/.+\.mp3$/);
+      assert.doesNotMatch(sfxMeta.url, /assets\/audio\/sfx\//);
+      assert.ok(!seenUrls.has(sfxMeta.url), `Duplicate SFX URL: ${sfxMeta.url}`);
+      seenUrls.add(sfxMeta.url);
+
+      if (cat === "propulsion" || cat === "comms") {
+        assert.equal(sfxMeta.mode, "loop", `${unit.id}:${cat} should loop`);
+      } else {
+        assert.equal(sfxMeta.mode, "oneshot", `${unit.id}:${cat} should be oneshot`);
+      }
+
+      const sfxPath = path.resolve(process.cwd(), "public", sfxMeta.url.replace(/^\//, ""));
+      assert.ok(fs.existsSync(sfxPath), `Missing SFX MP3: ${sfxPath}`);
+      assert.ok(fs.statSync(sfxPath).size > 8_000, `SFX MP3 too small: ${sfxPath}`);
+    }
+  }
+
+  assert.equal(seenUrls.size, 50);
+});
+
+test("coldWarAudio supports layering voice + looping beds + one-shots with automatic ducking and stopAll", () => {
+  coldWarAudio.stopAll();
+  assert.equal(coldWarAudio.getState().activeLayerCount, 0);
+  assert.equal(coldWarAudio.getState().ducked, false);
+
+  // Layer propulsion + comms + weapons
+  coldWarAudio.toggleSfx("armor_goofy", "propulsion", "AGT1500 Turbine");
+  coldWarAudio.toggleSfx("armor_goofy", "comms", "VIC-1 Intercom");
+  coldWarAudio.toggleSfx("armor_goofy", "weapons", "120mm M256");
+  let st = coldWarAudio.getState();
+  assert.equal(st.activeSfx.size, 3);
+  assert.equal(st.ducked, false);
+  assert.ok(st.activeSfx.has(makeColdWarSfxKey("armor_goofy", "propulsion")));
+
+  // Trigger lead voice — SFX layers must stay active and duck automatically
+  coldWarAudio.playVoice("armor_goofy");
+  st = coldWarAudio.getState();
+  assert.equal(st.activeVoiceId, "armor_goofy");
+  assert.equal(st.activeSfx.size, 3);
+  assert.equal(st.activeLayerCount, 4);
+  assert.equal(st.ducked, true);
+
+  // Toggle one SFX layer off while voice continues
+  coldWarAudio.toggleSfx("armor_goofy", "weapons", "120mm M256");
+  st = coldWarAudio.getState();
+  assert.equal(st.activeSfx.size, 2);
+  assert.equal(st.activeVoiceId, "armor_goofy");
+  assert.equal(st.ducked, true);
+
+  // Toggle voice off — remaining SFX layers continue unducked
+  coldWarAudio.playVoice("armor_goofy");
+  st = coldWarAudio.getState();
+  assert.equal(st.activeVoiceId, null);
+  assert.equal(st.activeSfx.size, 2);
+  assert.equal(st.ducked, false);
+
+  // SILENCE ALL clears every layer cleanly
+  coldWarAudio.stopAll();
+  st = coldWarAudio.getState();
+  assert.equal(st.activeSfx.size, 0);
+  assert.equal(st.activeVoiceId, null);
+  assert.equal(st.activeLayerCount, 0);
+  assert.equal(st.ducked, false);
+});
+
