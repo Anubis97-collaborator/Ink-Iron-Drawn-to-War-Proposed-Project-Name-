@@ -64,6 +64,15 @@ import {
   UnitBadge1987,
 } from "../components/coldwar1987/UnitArtwork1987";
 
+export interface Lightbox1987Variant {
+  id: string;
+  label: string;
+  tone?: "day" | "nvg";
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
 export interface Lightbox1987Item {
   src?: string;
   alt: string;
@@ -74,6 +83,7 @@ export interface Lightbox1987Item {
   secondarySrc?: string;
   secondaryAlt?: string;
   secondaryLabel?: string;
+  variants?: Lightbox1987Variant[];
 }
 
 type Slide1987Props = {
@@ -629,9 +639,27 @@ function getInspectItemForUnit(profile: ColdWarUnitProfile): Lightbox1987Item {
     case "seal_drake":
       return {
         src: DECK_1987_ASSETS.drakeSeal1Vbss,
-        alt: `${profile.name} (${profile.unit}) — solo toon duck in an olive 1980s boonie hat kneeling on a US Navy SH-60 Seahawk flight deck`,
+        alt: `${profile.name} (${profile.unit}) — solo toon duck in an olive 1980s boonie hat with brow goggles kneeling on a US Navy SH-60 Seahawk flight deck`,
         title: `${profile.unit} · ${profile.name}`,
         caption: `${profile.eraTag} — ${profile.copy} Signature Comms: "${profile.quote}"`,
+        variants: [
+          {
+            id: "day",
+            label: "DAY · BROW GOGGLES",
+            tone: "day",
+            src: DECK_1987_ASSETS.drakeSeal1Vbss,
+            alt: `${profile.name} (${profile.unit}) — daytime overcast SH-60 flight deck, clear goggles on boonie hat brow, deeper brim shadow and sharp smirk`,
+            caption: `${profile.eraTag} — Daytime overcast deck pass with clear tactical goggles on his boonie hat brow, deeper brim shadow, and sharp smirk. Signature Comms: "${profile.quote}"`,
+          },
+          {
+            id: "nvg",
+            label: "NVG · AN/PVS-5",
+            tone: "nvg",
+            src: DECK_1987_ASSETS.drakeSeal1Nvg,
+            alt: `${profile.name} (${profile.unit}) — dusk SH-60 flight deck with twin-tube AN/PVS-5 night-vision goggles glowing emerald green over his eyes`,
+            caption: `${profile.eraTag} — Dusk night-ops configuration with twin-tube AN/PVS-5 binocular night-vision goggles down and emerald phosphor glow spilling across his bill. Signature Comms: "${profile.quote}"`,
+          },
+        ],
       };
   }
 }
@@ -2181,6 +2209,7 @@ export function ColdWar1987Deck({
   const [duologyTitle, setDuologyTitle] = useState<Deck1987TheaterKey>("europe");
   const [transitioning, setTransitioning] = useState(false);
   const [lightbox, setLightbox] = useState<Lightbox1987Item | null>(null);
+  const [activeVariantId, setActiveVariantId] = useState<string | null>(null);
   const [armoryOpen, setArmoryOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [scorePlaying, setScorePlaying] = useState(
@@ -2258,7 +2287,10 @@ export function ColdWar1987Deck({
         return;
       }
       if (lightbox) {
-        if (event.key === "Escape") setLightbox(null);
+        if (event.key === "Escape") {
+          setLightbox(null);
+          setActiveVariantId(null);
+        }
         return;
       }
       if (["ArrowRight", "PageDown", " "].includes(event.key)) {
@@ -2511,69 +2543,109 @@ export function ColdWar1987Deck({
         </button>
       </nav>
 
-      {lightbox && (
-        <div
-          className="lightbox-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label={lightbox.title}
-          onClick={() => setLightbox(null)}
-        >
-          <div className="lightbox-dialog" onClick={(e) => e.stopPropagation()}>
-            <div className="lightbox-header">
-              <span>{lightbox.title}</span>
-              <button
-                type="button"
-                className="lightbox-close"
-                onClick={() => setLightbox(null)}
+      {lightbox && (() => {
+        const activeVariant = lightbox.variants?.length
+          ? lightbox.variants.find((v) => v.id === activeVariantId) ??
+            lightbox.variants[0]
+          : null;
+        const displaySrc = activeVariant?.src ?? lightbox.src;
+        const displayAlt = activeVariant?.alt ?? lightbox.alt;
+        const displayCaption = activeVariant?.caption ?? lightbox.caption;
+
+        return (
+          <div
+            className="lightbox-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-label={lightbox.title}
+            onClick={() => {
+              setLightbox(null);
+              setActiveVariantId(null);
+            }}
+          >
+            <div className="lightbox-dialog" onClick={(e) => e.stopPropagation()}>
+              <div className="lightbox-header">
+                <span>{lightbox.title}</span>
+                {lightbox.variants && lightbox.variants.length > 1 && (
+                  <div
+                    className="cw87-optic-toggle"
+                    role="group"
+                    aria-label="Toggle goggles and night-vision mode"
+                  >
+                    {lightbox.variants.map((variant) => {
+                      const isSelected = activeVariant?.id === variant.id;
+                      return (
+                        <button
+                          key={variant.id}
+                          type="button"
+                          aria-pressed={isSelected}
+                          className={`cw87-optic-btn ${
+                            variant.tone === "nvg" ? "is-nvg" : "is-day"
+                          } ${isSelected ? "is-active" : ""}`}
+                          onClick={() => setActiveVariantId(variant.id)}
+                        >
+                          {variant.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  className="lightbox-close"
+                  onClick={() => {
+                    setLightbox(null);
+                    setActiveVariantId(null);
+                  }}
+                >
+                  CLOSE (ESC)
+                </button>
+              </div>
+              <div
+                className={`lightbox-media ${lightbox.secondarySrc ? "is-split" : ""}`}
               >
-                CLOSE (ESC)
-              </button>
-            </div>
-            <div
-              className={`lightbox-media ${lightbox.secondarySrc ? "is-split" : ""}`}
-            >
-              {lightbox.customSvg === "abrams" ? (
-                <div className="w-[min(760px,84vw)] aspect-[16/9]">
-                  <AbramsTacticalPlateSvg className="w-full h-full" />
-                </div>
-              ) : lightbox.secondarySrc && lightbox.src ? (
-                <div className="lightbox-pair">
-                  <figure>
+                {lightbox.customSvg === "abrams" ? (
+                  <div className="w-[min(760px,84vw)] aspect-[16/9]">
+                    <AbramsTacticalPlateSvg className="w-full h-full" />
+                  </div>
+                ) : lightbox.secondarySrc && displaySrc ? (
+                  <div className="lightbox-pair">
+                    <figure>
+                      <img
+                        src={displaySrc}
+                        alt={displayAlt}
+                        referrerPolicy="no-referrer"
+                      />
+                      {lightbox.primaryLabel && (
+                        <figcaption>{lightbox.primaryLabel}</figcaption>
+                      )}
+                    </figure>
+                    <figure>
+                      <img
+                        src={lightbox.secondarySrc}
+                        alt={lightbox.secondaryAlt ?? displayAlt}
+                        referrerPolicy="no-referrer"
+                      />
+                      {lightbox.secondaryLabel && (
+                        <figcaption>{lightbox.secondaryLabel}</figcaption>
+                      )}
+                    </figure>
+                  </div>
+                ) : (
+                  displaySrc && (
                     <img
-                      src={lightbox.src}
-                      alt={lightbox.alt}
+                      src={displaySrc}
+                      alt={displayAlt}
                       referrerPolicy="no-referrer"
                     />
-                    {lightbox.primaryLabel && (
-                      <figcaption>{lightbox.primaryLabel}</figcaption>
-                    )}
-                  </figure>
-                  <figure>
-                    <img
-                      src={lightbox.secondarySrc}
-                      alt={lightbox.secondaryAlt ?? lightbox.alt}
-                      referrerPolicy="no-referrer"
-                    />
-                    {lightbox.secondaryLabel && (
-                      <figcaption>{lightbox.secondaryLabel}</figcaption>
-                    )}
-                  </figure>
-                </div>
-              ) : (
-                lightbox.src && (
-                  <img
-                    src={lightbox.src}
-                    alt={lightbox.alt}
-                    referrerPolicy="no-referrer"
-                  />
-                )
-              )}
+                  )
+                )}
+              </div>
+              <div className="lightbox-caption">{displayCaption}</div>
             </div>
-            <div className="lightbox-caption">{lightbox.caption}</div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       <Armory1987Modal open={armoryOpen} onClose={() => setArmoryOpen(false)} />
     </main>

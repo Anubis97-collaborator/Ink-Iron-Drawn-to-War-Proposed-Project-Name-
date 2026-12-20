@@ -105,7 +105,8 @@ export const DECK_1987_ASSETS = {
   bugsCubaLanding: "/src/assets/images/bugs_cuba_landing_1797492100326.jpg",
   mortimer8IdMech: "/src/assets/images/mortimer_8id_mech_1797686141877.jpg",
   elmerApacheGermany: "/src/assets/images/elmer_1_6_cav_apache_1797686141811.jpg",
-  drakeSeal1Vbss: "/src/assets/images/drake_boonie_deck_9x16_1797753697840.jpg",
+  drakeSeal1Vbss: "/src/assets/images/drake_boonie_day_v2_9x16_1797755560557.jpg",
+  drakeSeal1Nvg: "/src/assets/images/drake_boonie_nvg_9x16_1797755585596.jpg",
   porkyA10Warthog: "/src/assets/images/porky_354fs_a10_warthog_1797688624175.jpg",
 } as const;
 

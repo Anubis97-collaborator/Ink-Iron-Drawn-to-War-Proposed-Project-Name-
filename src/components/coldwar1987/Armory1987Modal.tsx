@@ -13,6 +13,17 @@ interface PinSpec {
   detail: string;
 }
 
+interface PlateVariant {
+  id: "day" | "nvg";
+  label: string;
+  src: string;
+  beforeLabel: string;
+  afterLabel: string;
+  subtitle: string;
+  pinTitle: string;
+  pinDetail: string;
+}
+
 interface PlateSpec {
   id: Armory1987PlateId;
   tabLabel: string;
@@ -23,6 +34,7 @@ interface PlateSpec {
   beforeLabel: string;
   afterLabel: string;
   portrait?: boolean;
+  variants?: PlateVariant[];
   pins: PinSpec[];
 }
 
@@ -173,22 +185,48 @@ const PLATES: Record<Armory1987PlateId, PlateSpec> = {
     id: "seal-asw",
     tabLabel: "SEAL TEAM 1 · NSWG-1",
     kicker: "PART II · SEAL TEAM 1 FLIGHT DECK COMPOSITE",
-    title: "SEAL TEAM 1 SOLO TOON INTEGRATION & FLIGHT DECK",
+    title: "SEAL TEAM 1 SOLO TOON INTEGRATION & OPTICS",
     subtitle:
-      "Pre-Darkwing Drake Mallard appears as the lone cartoon duck aboard a 1980s US Navy SH-60 Seahawk flight deck alongside human deck crew, shaded in overcast marine film light.",
+      "Pre-Darkwing Drake Mallard appears as the lone cartoon duck aboard a 1980s US Navy SH-60 Seahawk flight deck—toggle between clear brow goggles and dusk AN/PVS-5 night vision.",
     src: DECK_1987_ASSETS.drakeSeal1Vbss,
     beforeLabel: "OVERCAST RAW",
-    afterLabel: "35MM FILM + DECK BOUNCE",
+    afterLabel: "35MM FILM + BRIM SHADOW",
     portrait: true,
+    variants: [
+      {
+        id: "day",
+        label: "DAY · BROW GOGGLES",
+        src: DECK_1987_ASSETS.drakeSeal1Vbss,
+        beforeLabel: "OVERCAST RAW",
+        afterLabel: "35MM FILM + BRIM SHADOW",
+        subtitle:
+          "Daytime overcast deck pass with clear tactical goggles strapped on his boonie hat brow, deeper brim shadow, and sharp classic smirk.",
+        pinTitle: "1980s Boonie Hat · Clear Brow Goggles",
+        pinDetail:
+          "Clear dust goggles sit pushed up on the olive boonie hat crown above a deeper brim shadow, framing wide cheek tufts, narrow heavy-lidded eyes, and a sharp smirk.",
+      },
+      {
+        id: "nvg",
+        label: "NVG · AN/PVS-5",
+        src: DECK_1987_ASSETS.drakeSeal1Nvg,
+        beforeLabel: "DUSK BASE",
+        afterLabel: "AN/PVS-5 PHOSPHOR GLOW",
+        subtitle:
+          "Dusk night-ops deck with twin-tube matte-black AN/PVS-5 binocular goggles pulled down and emerald phosphor light spilling across his bill and cheeks.",
+        pinTitle: "AN/PVS-5 Night-Vision Binoculars",
+        pinDetail:
+          "Twin-tube 1980s AN/PVS-5 goggles strapped over the olive boonie hat emit soft emerald phosphor light across Drake's bill ridge and white cheek tufts under dusk mast lamps.",
+      },
+    ],
     pins: [
       {
         id: "boonie",
         num: "01",
         x: 68,
         y: 46,
-        title: "1980s Boonie Hat · Fedora Foreshadow",
+        title: "1980s Boonie Hat · Clear Brow Goggles",
         detail:
-          "Olive stitched boonie hat with foliage loops and chinstrap angled like his future Darkwing fedora, framing wide cheek tufts, narrow heavy-lidded eyes, and a cocky smirk.",
+          "Clear dust goggles sit pushed up on the olive boonie hat crown above a deeper brim shadow, framing wide cheek tufts, narrow heavy-lidded eyes, and a sharp smirk.",
       },
       {
         id: "deck",
@@ -211,13 +249,27 @@ export function Armory1987Modal({
   onClose: () => void;
 }) {
   const [plateId, setPlateId] = useState<Armory1987PlateId>("nvg-shader");
+  const [opticMode, setOpticMode] = useState<"day" | "nvg">("day");
   const [wipe, setWipe] = useState(64);
   const [selectedPinId, setSelectedPinId] = useState<string>("pasgt");
   const [showPins, setShowPins] = useState(true);
 
   const plate = PLATES[plateId];
-  const selectedPin =
+  const activeVariant = plate.variants?.find((v) => v.id === opticMode) ?? plate.variants?.[0];
+  const activeSrc = activeVariant?.src ?? plate.src;
+  const activeBeforeLabel = activeVariant?.beforeLabel ?? plate.beforeLabel;
+  const activeAfterLabel = activeVariant?.afterLabel ?? plate.afterLabel;
+  const activeSubtitle = activeVariant?.subtitle ?? plate.subtitle;
+  const rawSelectedPin =
     plate.pins.find((p) => p.id === selectedPinId) ?? plate.pins[0];
+  const selectedPin =
+    rawSelectedPin && activeVariant && rawSelectedPin.id === "boonie"
+      ? {
+          ...rawSelectedPin,
+          title: activeVariant.pinTitle,
+          detail: activeVariant.pinDetail,
+        }
+      : rawSelectedPin;
 
   useEffect(() => {
     if (!open) return;
@@ -242,7 +294,7 @@ export function Armory1987Modal({
           <div>
             <span>{plate.kicker}</span>
             <h3>{plate.title}</h3>
-            <p>{plate.subtitle}</p>
+            <p>{activeSubtitle}</p>
           </div>
           <div className="cw87-armory-actions">
             <button
@@ -266,10 +318,10 @@ export function Armory1987Modal({
 
         <div className="cw87-armory-stage">
           <div className="cw87-armory-canvas">
-            {plate.src && (
+            {activeSrc && (
               <>
                 <img
-                  src={plate.src}
+                  src={activeSrc}
                   alt={plate.title}
                   referrerPolicy="no-referrer"
                   className={`cw87-armory-img cw87-armory-img-base${plate.portrait ? " is-portrait" : ""}`}
@@ -279,7 +331,7 @@ export function Armory1987Modal({
                   style={{ clipPath: `inset(0 ${100 - wipe}% 0 0)` }}
                 >
                   <img
-                    src={plate.src}
+                    src={activeSrc}
                     alt={`${plate.title} unshaded comparison`}
                     referrerPolicy="no-referrer"
                     className={`cw87-armory-img cw87-armory-img-raw${plate.portrait ? " is-portrait" : ""}`}
@@ -291,8 +343,8 @@ export function Armory1987Modal({
               </>
             )}
 
-            <span className="cw87-tag-left">{plate.beforeLabel}</span>
-            <span className="cw87-tag-right">{plate.afterLabel}</span>
+            <span className="cw87-tag-left">{activeBeforeLabel}</span>
+            <span className="cw87-tag-right">{activeAfterLabel}</span>
 
             {showPins &&
               plate.pins.map((pin) => {
@@ -313,6 +365,31 @@ export function Armory1987Modal({
           </div>
 
           <aside className="cw87-armory-sidebar">
+            {plate.variants && plate.variants.length > 1 && (
+              <div
+                className="cw87-optic-toggle is-stacked"
+                role="group"
+                aria-label="Toggle goggles and night-vision mode"
+              >
+                {plate.variants.map((variant) => {
+                  const isSelected = activeVariant?.id === variant.id;
+                  return (
+                    <button
+                      key={variant.id}
+                      type="button"
+                      aria-pressed={isSelected}
+                      className={`cw87-optic-btn ${
+                        variant.id === "nvg" ? "is-nvg" : "is-day"
+                      } ${isSelected ? "is-active" : ""}`}
+                      onClick={() => setOpticMode(variant.id)}
+                    >
+                      {variant.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             <div className="cw87-armory-slider-box">
               <label htmlFor="cw87-wipe-range">
                 <span>SHADER WIPE COMPARISON</span>
@@ -346,6 +423,7 @@ export function Armory1987Modal({
                   className={plateId === id ? "active" : ""}
                   onClick={() => {
                     setPlateId(id);
+                    setOpticMode("day");
                     setSelectedPinId(PLATES[id].pins[0].id);
                   }}
                 >
