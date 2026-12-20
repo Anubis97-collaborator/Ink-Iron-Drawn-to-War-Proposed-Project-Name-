@@ -629,7 +629,7 @@ function getInspectItemForUnit(profile: ColdWarUnitProfile): Lightbox1987Item {
     case "seal_drake":
       return {
         src: DECK_1987_ASSETS.drakeSeal1Vbss,
-        alt: `${profile.name} (${profile.unit}) — 1980s SEAL Team 1 VBSS shipboarding operation`,
+        alt: `${profile.name} (${profile.unit}) — solo toon duck in an olive 1980s boonie hat kneeling on a US Navy SH-60 Seahawk flight deck`,
         title: `${profile.unit} · ${profile.name}`,
         caption: `${profile.eraTag} — ${profile.copy} Signature Comms: "${profile.quote}"`,
       };
@@ -903,11 +903,11 @@ function Slide04_1987({ onInspect }: Slide1987Props) {
                 alt: "8th Infantry Division Mortimer Mouse atop an M113 armored carrier in Germany",
                 primaryLabel: "PART I // 8TH ID MECH · MORTIMER MOUSE",
                 secondarySrc: DECK_1987_ASSETS.drakeSeal1Vbss,
-                secondaryAlt: "SEAL Team 1 SO1 Drake Mallard in 1980s VBSS tactical coveralls",
+                secondaryAlt: "SEAL Team 1 SO1 Drake Mallard in a 1980s olive boonie hat kneeling on an SH-60 Seahawk flight deck",
                 secondaryLabel: "PART II // SEAL TEAM 1 · DRAKE MALLARD",
                 title: "01 · INFANTRY, STEALTH & AMPHIBIOUS (1987–1989)",
                 caption:
-                  "Part I pairs Mortimer Mouse's 8th Infantry Division tracks with Wile E. Coyote's Delta Force demolitions. Part II shifts to SEAL Team 1 (NSWG-1) Drake Mallard's 1980s VBSS boardings, Bugs Bunny's 1st Marines, and CIA stealth.",
+                  "Part I pairs Mortimer Mouse's 8th Infantry Division tracks with Wile E. Coyote's Delta Force demolitions. Part II shifts to SEAL Team 1 (NSWG-1) Drake Mallard's 1980s shipboard operations, Bugs Bunny's 1st Marines, and CIA stealth.",
               })
             }
           >
@@ -919,7 +919,8 @@ function Slide04_1987({ onInspect }: Slide1987Props) {
               />
               <PlateImage
                 src={DECK_1987_ASSETS.drakeSeal1Vbss}
-                alt="SEAL Team 1 Drake Mallard in 1980s VBSS shipboarding gear"
+                alt="SEAL Team 1 Drake Mallard in an olive boonie hat kneeling on a 1980s SH-60 Seahawk flight deck"
+                className="split-img-drake"
                 fallbackTitle="SEAL Team 1 Drake Mallard"
               />
               <div className="split-divider">
@@ -1630,9 +1631,9 @@ function Slide07_1987({ onInspect }: Slide1987Props) {
       title: "SEAL TEAM 1 VBSS & PRESS",
       tag: "DRAKE // SEAL TEAM 1",
       src: DECK_1987_ASSETS.drakeSeal1Vbss,
-      alt: "SO1 Drake Mallard in 1980s Navy SEAL Team 1 Protec helmet and grey VBSS coveralls sweeping a ship deck",
+      alt: "SO1 Drake Mallard wearing an olive 1980s boonie hat kneeling alone on a US Navy SH-60 Seahawk flight deck",
       caption:
-        "While Zé, Nestor & Pedrão distract Soviet sentries as clumsy press tourists, SEAL Team 1's Drake Mallard boards hulls silently in Protec gear.",
+        "While Zé, Nestor & Pedrão distract Soviet sentries as clumsy press tourists, SEAL Team 1's lone toon operator Drake Mallard stages aboard an SH-60 flight deck in a boonie hat echoing his future fedora.",
     },
   ];
 
@@ -1882,7 +1883,7 @@ function Slide09_1987_Vault({ onInspect }: Slide1987Props) {
       note: "1980s VBSS deck clearance logs & Mk 8 SDV charts from Iranian oil platform raids and Black Sea sweeps before Drake puts on a cape.",
       stamp: "NAVSPECWAR GRP 1 // SECRET",
       src: DECK_1987_ASSETS.drakeSeal1Vbss,
-      alt: "SO1 Drake Mallard of SEAL Team 1 in 1980s Navy SEAL VBSS shipboard gear",
+      alt: "SO1 Drake Mallard of SEAL Team 1 in a 1980s olive boonie hat kneeling on an SH-60 Seahawk flight deck",
     },
     vhs: {
       tab: "BROADCAST // 1987–89",

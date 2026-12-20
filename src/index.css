@@ -1493,6 +1493,10 @@
   object-position: 28% 45%;
 }
 
+.split-img-drake {
+  object-position: 62% 56%;
+}
+
 .hud-scrim {
   position: absolute;
   inset: 0;
@@ -5941,6 +5945,11 @@
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.cw87-armory-img.is-portrait {
+  object-fit: contain;
+  background: #06090a;
 }
 
 .cw87-armory-img-raw {

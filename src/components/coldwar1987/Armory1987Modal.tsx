@@ -22,6 +22,7 @@ interface PlateSpec {
   src?: string;
   beforeLabel: string;
   afterLabel: string;
+  portrait?: boolean;
   pins: PinSpec[];
 }
 
@@ -171,31 +172,32 @@ const PLATES: Record<Armory1987PlateId, PlateSpec> = {
   "seal-asw": {
     id: "seal-asw",
     tabLabel: "SEAL TEAM 1 · NSWG-1",
-    kicker: "PART II · SEAL TEAM 1 VBSS & MARITIME",
-    title: "SEAL TEAM 1 VBSS BOARDING, ASW & CIA COVER",
+    kicker: "PART II · SEAL TEAM 1 FLIGHT DECK COMPOSITE",
+    title: "SEAL TEAM 1 SOLO TOON INTEGRATION & FLIGHT DECK",
     subtitle:
-      "Pre-Darkwing Drake Mallard in authentic 1980s Navy SEAL VBSS shipboard gear sweeps decks beside Donald's ASW screen and Zé, Nestor & Pedrão's tour cover.",
+      "Pre-Darkwing Drake Mallard appears as the lone cartoon duck aboard a 1980s US Navy SH-60 Seahawk flight deck alongside human deck crew, shaded in overcast marine film light.",
     src: DECK_1987_ASSETS.drakeSeal1Vbss,
-    beforeLabel: "SEA STATE RAW",
-    afterLabel: "VBSS + FLASHLIGHT RIM",
+    beforeLabel: "OVERCAST RAW",
+    afterLabel: "35MM FILM + DECK BOUNCE",
+    portrait: true,
     pins: [
       {
-        id: "protec",
+        id: "boonie",
         num: "01",
-        x: 56,
-        y: 34,
-        title: "1980s VBSS Nomex & Protec Kit",
+        x: 68,
+        y: 46,
+        title: "1980s Boonie Hat · Fedora Foreshadow",
         detail:
-          "Grey flight coveralls, U.S. flag patch, Protec helmet with dust goggles, and unmasked Drake Mallard silhouettes before Darkwing Duck ever airs.",
+          "Olive stitched boonie hat with foliage loops and chinstrap angled like his future Darkwing fedora, framing wide cheek tufts, narrow heavy-lidded eyes, and a cocky smirk.",
       },
       {
-        id: "mp5",
+        id: "deck",
         num: "02",
-        x: 42,
-        y: 36,
-        title: "Suppressed MP5-N Tactical Weapon Light",
+        x: 52,
+        y: 79,
+        title: "Deck Contact Shadows & Webbed Feet",
         detail:
-          "Warm tactical barrel-light blooms across wet frigate decking during 1988 Operation Praying Mantis platform raids and 1989 Sevastopol clears.",
+          "Orange webbed feet and white duck tail feathers rest directly on the wet non-skid carrier deck with cool ambient shadows matching the parked SH-60 Seahawk.",
       },
     ],
   },
@@ -270,7 +272,7 @@ export function Armory1987Modal({
                   src={plate.src}
                   alt={plate.title}
                   referrerPolicy="no-referrer"
-                  className="cw87-armory-img cw87-armory-img-base"
+                  className={`cw87-armory-img cw87-armory-img-base${plate.portrait ? " is-portrait" : ""}`}
                 />
                 <div
                   className="cw87-armory-wipe-layer"
@@ -280,7 +282,7 @@ export function Armory1987Modal({
                     src={plate.src}
                     alt={`${plate.title} unshaded comparison`}
                     referrerPolicy="no-referrer"
-                    className="cw87-armory-img cw87-armory-img-raw"
+                    className={`cw87-armory-img cw87-armory-img-raw${plate.portrait ? " is-portrait" : ""}`}
                   />
                 </div>
                 <div className="cw87-wipe-divider" style={{ left: `${wipe}%` }}>
