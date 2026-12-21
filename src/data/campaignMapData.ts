@@ -439,6 +439,8 @@ export const CAMPAIGN_MAPS: Record<CampaignTheaterId, CampaignTheaterMapConfig> 
         brief:
           "Goofy holds hull-down in an M60A3 TTS alongside Mortimer's 8th ID M113 patrols while Porky's Warthogs and Elmer's 1-6 Cavalry Apaches ambush the opening surge.",
         cumulativeKm: 0,
+        photo: "assets/slide6_87/cw87_fulda.jpg",
+        photoCaption: "M109A1 howitzer rolling through Schlitz-Willofs, Fulda Gap corridor · REFORGER '83 (U.S. DoD)",
         insignia: "assets/insignia1987/armor_2nd_div.svg",
         insigniaAlt: "2nd Armored Division Hell on Wheels patch",
         kind: "start",
@@ -459,6 +461,8 @@ export const CAMPAIGN_MAPS: Record<CampaignTheaterId, CampaignTheaterMapConfig> 
         brief:
           "Delta's Wile E. Coyote severs NVA bridge crossings as 8th ID mechanized squads punch eastward and 354th FS A-10As shred Autobahn armor columns.",
         cumulativeKm: 350,
+        photo: "assets/slide6_87/cw87_berlin.jpg",
+        photoCaption: "Checkpoint Charlie military border lanes, Berlin Wall · 1987",
         insignia: "assets/insignia1987/mech_inf_1987.svg",
         insigniaAlt: "8th Infantry Division Pathfinders patch",
         kind: "pivot",
@@ -479,6 +483,8 @@ export const CAMPAIGN_MAPS: Record<CampaignTheaterId, CampaignTheaterMapConfig> 
         brief:
           "Goofy's 2nd Armored upgrades mid-war to late-80s M1A1 Abrams variants as joint night TADS flights and Delta sabotage ignite Czech liberation.",
         cumulativeKm: 630,
+        photo: "assets/slide6_87/cw87_prague.jpg",
+        photoCaption: "Velvet Revolution crowd on Wenceslas Square, Prague · Dec 1989",
         insignia: "assets/insignia1987/cav_1_6_apache.svg",
         insigniaAlt: "1-6 Cavalry Fighting Sixth Apache shield patch",
         kind: "pivot",
@@ -499,6 +505,8 @@ export const CAMPAIGN_MAPS: Record<CampaignTheaterId, CampaignTheaterMapConfig> 
         brief:
           "Late-stage USSR exhaustion deepens: spare parts and fuel run dry as Hungarian liberation cuts off Moscow's southern Danube logistics.",
         cumulativeKm: 1080,
+        photo: "assets/slide6_87/cw87_budapest.jpg",
+        photoCaption: "Hungarian Parliament across the Danube, Budapest · Jan 1988",
         insignia: "assets/insignia1987/a10_warthog_354th.svg",
         insigniaAlt: "354th Fighter Squadron Bulldogs emblem",
         kind: "climax",
@@ -519,6 +527,8 @@ export const CAMPAIGN_MAPS: Record<CampaignTheaterId, CampaignTheaterMapConfig> 
         brief:
           "2nd Armored M1A1s overrun stalled Red Army columns across Poland while 354th FS and 1-6 Cavalry close Warsaw Pact rail pockets.",
         cumulativeKm: 1630,
+        photo: "assets/slide6_87/cw87_warsaw.png",
+        photoCaption: "Students rallying at Warsaw University main gate · May 1988",
         insignia: "assets/insignia1987/delta_usasoc.png",
         insigniaAlt: "1st SFOD-D Delta Force crest",
         kind: "climax",
@@ -539,6 +549,8 @@ export const CAMPAIGN_MAPS: Record<CampaignTheaterId, CampaignTheaterMapConfig> 
         brief:
           "Soviet rear guards collapse across Estonia, Latvia, and Lithuania by late 1989, sealing the European Warsaw Pact liberation campaign.",
         cumulativeKm: 2200,
+        photo: "assets/slide6_87/cw87_baltics.jpg",
+        photoCaption: "Baltic Way human chain along Lenin Street, Riga · Aug 1989",
         insignia: "assets/insignia1987/cav_1_6_apache.svg",
         insigniaAlt: "1-6 Cavalry Fighting Sixth Apache shield patch",
         kind: "victory",
@@ -579,6 +591,8 @@ export const CAMPAIGN_MAPS: Record<CampaignTheaterId, CampaignTheaterMapConfig> 
         brief:
           "Direct successor to WWII fleet duty: Donald guards Atlantic convoys and hunts Soviet Victor III & Akula submarines slipping southward.",
         cumulativeKm: 0,
+        photo: "assets/slide6_87/cw87_giuk.jpg",
+        photoCaption: "USS Truett (FF-1095) with SH-2F Seasprite, North Atlantic · Aug 1988 (U.S. Navy)",
         insignia: "assets/insignia1987/us_navy.svg",
         insigniaAlt: "U.S. Navy Fleet ASW crest",
         kind: "start",
@@ -599,6 +613,8 @@ export const CAMPAIGN_MAPS: Record<CampaignTheaterId, CampaignTheaterMapConfig> 
         brief:
           "José, Nestor & Pedrão run tour-operator cover inside Havana before Bugs leads 1st Marine Division amtracs onto Cuban beaches.",
         cumulativeKm: 6300,
+        photo: "assets/slide6_87/cw87_cuba.jpg",
+        photoCaption: "U.S. Chancery & Interests Section facade, Havana · 1988 (DPLA)",
         insignia: "assets/insignia1987/usmc_1st_div.svg",
         insigniaAlt: "1st Marine Division emblem",
         kind: "pivot",
@@ -619,6 +635,8 @@ export const CAMPAIGN_MAPS: Record<CampaignTheaterId, CampaignTheaterMapConfig> 
         brief:
           "Carrier strike wing rushes across the globe to reinforce U.S./ROK lines while SEAL Team 1 conducts beachhead reconnaissance.",
         cumulativeKm: 19200,
+        photo: "assets/slide6_87/cw87_korea.jpg",
+        photoCaption: "U.S. 1-506th Infantry patrol near Guard Post Ouellette, Korea DMZ · Mar 1987",
         insignia: "assets/insignia1987/vfa_113_hornet.svg",
         insigniaAlt: "VFA-113 Stingers F/A-18 Hornet emblem",
         kind: "pivot",
@@ -639,6 +657,8 @@ export const CAMPAIGN_MAPS: Record<CampaignTheaterId, CampaignTheaterMapConfig> 
         brief:
           "Escorts Gulf tankers under Operation Earnest Will and sinks IRGC frigates & seizes Sirri/Sassan platforms during 1988 Operation Praying Mantis.",
         cumulativeKm: 26300,
+        photo: "assets/slide6_87/cw87_iran.jpg",
+        photoCaption: "Iranian frigate Sahand burning in the Persian Gulf · Praying Mantis, Apr 1988 (U.S. Navy)",
         insignia: "assets/insignia1987/seal_team_1.svg",
         insigniaAlt: "SEAL Team One circular emblem",
         kind: "climax",
@@ -659,6 +679,8 @@ export const CAMPAIGN_MAPS: Record<CampaignTheaterId, CampaignTheaterMapConfig> 
         brief:
           "Pre-Darkwing Drake Mallard clears Black Sea harbor mines ahead of the 1st Marine Division amphibious landing on Crimea's cliffs.",
         cumulativeKm: 29100,
+        photo: "assets/slide6_87/cw87_crimea.jpg",
+        photoCaption: "USS Thomas S. Gates, USS Kauffman & Soviet cruiser at Sevastopol · Aug 1989 (U.S. Navy)",
         insignia: "assets/insignia1987/seal_team_1.svg",
         insigniaAlt: "SEAL Team One circular emblem",
         kind: "climax",
@@ -679,6 +701,8 @@ export const CAMPAIGN_MAPS: Record<CampaignTheaterId, CampaignTheaterMapConfig> 
         brief:
           "Bugs's Marines link up with José, Nestor & Pedrão's press cover inside Kyiv under Panchito's F/A-18 umbrella, ending the late-stage USSR threat.",
         cumulativeKm: 29800,
+        photo: "assets/slide6_87/cw87_kyiv.jpg",
+        photoCaption: "Kyiv Pechersk Lavra domes overlooking the Dnieper River · 1989",
         insignia: "assets/insignia1987/cia_cartoon_agency.svg",
         insigniaAlt: "Cartoon Intelligence Agency crest",
         kind: "victory",

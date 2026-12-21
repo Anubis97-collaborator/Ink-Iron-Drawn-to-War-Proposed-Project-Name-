@@ -466,32 +466,39 @@ export function CampaignWorldMap({
           </div>
 
           {activeStop.photo ? (
-            <button
-              type="button"
-              className={`cmap-dossier-photo ${onInspectPhoto ? "is-clickable" : ""}`}
-              onClick={() => {
-                if (!onInspectPhoto || !activeStop.photo) return;
-                onInspectPhoto({
-                  src: resolveAssetUrl(activeStop.photo),
-                  alt: activeStop.photoCaption || activeStop.title,
-                  title: `${activeStop.title} · ${activeStop.dateLabel}`,
-                  caption: `${activeStop.photoCaption || activeStop.title} — ${activeStop.brief}`,
-                });
-              }}
-              disabled={!onInspectPhoto}
-              title={onInspectPhoto ? "Inspect archival photograph" : undefined}
-            >
-              <img
-                src={resolveAssetUrl(activeStop.photo)}
-                alt={activeStop.photoCaption || activeStop.title}
-                referrerPolicy="no-referrer"
-              />
-              {onInspectPhoto && (
-                <span className="cmap-photo-expand">
-                  <Maximize2 size={10} /> ENLARGE
-                </span>
+            <figure className="cmap-dossier-figure">
+              <button
+                type="button"
+                className={`cmap-dossier-photo ${onInspectPhoto ? "is-clickable" : ""}`}
+                onClick={() => {
+                  if (!onInspectPhoto || !activeStop.photo) return;
+                  onInspectPhoto({
+                    src: resolveAssetUrl(activeStop.photo),
+                    alt: activeStop.photoCaption || activeStop.title,
+                    title: `${activeStop.title} · ${activeStop.dateLabel}`,
+                    caption: `${activeStop.photoCaption || activeStop.title} — ${activeStop.brief}`,
+                  });
+                }}
+                disabled={!onInspectPhoto}
+                title={onInspectPhoto ? "Inspect archival photograph" : undefined}
+              >
+                <img
+                  src={resolveAssetUrl(activeStop.photo)}
+                  alt={activeStop.photoCaption || activeStop.title}
+                  referrerPolicy="no-referrer"
+                />
+                {onInspectPhoto && (
+                  <span className="cmap-photo-expand">
+                    <Maximize2 size={10} /> ENLARGE
+                  </span>
+                )}
+              </button>
+              {activeStop.photoCaption && (
+                <figcaption className="cmap-dossier-caption">
+                  {activeStop.photoCaption}
+                </figcaption>
               )}
-            </button>
+            </figure>
           ) : (
             <div className="cmap-dossier-intel-card">
               <div className="cmap-intel-row">

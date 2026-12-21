@@ -9870,6 +9870,14 @@
   font-variant-numeric: tabular-nums;
 }
 
+.cmap-dossier-figure {
+  margin: 0;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
 .cmap-dossier-photo {
   position: relative;
   width: 100%;
@@ -9879,6 +9887,7 @@
   border: 1px solid var(--cmap-border);
   background: #10120f;
   overflow: hidden;
+  display: block;
 }
 
 .cmap-dossier-photo.is-clickable {
@@ -9891,7 +9900,7 @@
   object-fit: cover;
   display: block;
   filter: sepia(0.18) contrast(1.06);
-  transition: transform 0.2s ease, filter 0.2s ease;
+  transition: transform 0.22s ease, filter 0.22s ease;
 }
 
 .cmap-dossier-photo.is-clickable:hover img {
@@ -9899,10 +9908,40 @@
   filter: sepia(0.06) contrast(1.1);
 }
 
+/* 1987 Cold War Deck: 1980s Kodachrome photojournalism + subtle analog film grain */
+.cmap-shell.is-coldwar87 .cmap-dossier-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.14;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+.cmap-shell.is-coldwar87 .cmap-dossier-photo img {
+  transform: scale(1.04);
+  filter: contrast(1.09) saturate(1.14) sepia(0.07) brightness(0.99);
+}
+
+.cmap-shell.is-coldwar87 .cmap-dossier-photo.is-clickable:hover img {
+  transform: scale(1.08);
+  filter: contrast(1.12) saturate(1.2) sepia(0.03) brightness(1.02);
+}
+
+.cmap-dossier-caption {
+  margin: 0;
+  color: var(--cmap-muted);
+  font: 500 clamp(8.5px, 0.65vw, 10px)/1.28 var(--mono);
+  letter-spacing: 0.015em;
+}
+
 .cmap-photo-expand {
   position: absolute;
   right: 6px;
   bottom: 6px;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
   gap: 4px;

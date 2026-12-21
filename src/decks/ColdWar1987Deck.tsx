@@ -1187,7 +1187,7 @@ function Slide04_1987({ onInspect }: Slide1987Props) {
 /* -------------------------------------------------------------------------- */
 /* SLIDE 05 · 1987–1989 MULTI-YEAR WAR PROGRESSION                            */
 /* -------------------------------------------------------------------------- */
-function Slide05_1987({ duologyTitle }: Slide1987Props) {
+function Slide05_1987({ duologyTitle, onInspect }: Slide1987Props) {
   const [viewMode, setViewMode] = useState<"map" | "timeline">("map");
   const [activeTheater, setActiveTheater] =
     useState<Deck1987TheaterKey>(duologyTitle);
@@ -1300,6 +1300,7 @@ function Slide05_1987({ duologyTitle }: Slide1987Props) {
               ? CAMPAIGN_MAPS.cw87_europe
               : CAMPAIGN_MAPS.cw87_maritime
           }
+          onInspectPhoto={onInspect}
         />
       ) : (
         <>
