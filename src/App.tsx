@@ -934,6 +934,30 @@ function Slide04({ onInspect }: SlideProps) {
           lets the player operate a different part.
         </p>
       </header>
+      <div className="gameplay-loop-banner" aria-label="Core gameplay loop summary">
+        <div className="gameplay-loop-lead">
+          <span>CORE GAMEPLAY LOOP</span>
+          <p>
+            Plays like classic <strong>Call of Duty</strong>—tight infantry gunplay, armor, and air
+            support—with one twist: you play as a famous Toon, turning{" "}
+            <em>Toon logic &amp; slapstick physics</em> against your enemies.
+          </p>
+        </div>
+        <div className="gameplay-loop-pillars">
+          <div className="gameplay-loop-pillar">
+            <b>01 · CLASSIC COD FEEL</b>
+            <small>Crisp cover shooting, squad tactics &amp; rotating missions.</small>
+          </div>
+          <div className="gameplay-loop-pillar">
+            <b>02 · ICONIC TOON LEADS</b>
+            <small>Drafted golden-age icons with signature wit &amp; banter.</small>
+          </div>
+          <div className="gameplay-loop-pillar">
+            <b>03 · WEAPONIZED TOON PHYSICS</b>
+            <small>Anvils, painted tunnels &amp; sight-gags that shatter enemy lines.</small>
+          </div>
+        </div>
+      </div>
       <div className="mode-grid">
         <ModePanel
           id="01"
@@ -2270,12 +2294,68 @@ function Slide10_Firefight(_: SlideProps) {
 
 function Slide10(_: SlideProps) {
   const phases = [
-    ["01", "VERTICAL SLICE", "M01–09", "Peleliu + Okinawa showcase", "9"],
-    ["02", "PACIFIC PRODUCTION", "M10–30", "17 missions · Co-op · Vault", "21"],
-    ["03", "EUROPE SEQUEL", "M31–48", "30% lower development cost", "18"],
+    {
+      n: "01",
+      title: "VERTICAL SLICE",
+      range: "M01–09",
+      duration: 9,
+      shareLabel: "19%",
+      startPct: 0,
+      widthPct: 18.75,
+      colorKey: "phase-1",
+      copy: "Playable Peleliu + Okinawa showcase and dual-IP licensing lock.",
+      milestones: [
+        "15-min beachhead & bunker slice",
+        "2.5D ink-and-iron shader pass",
+        "WB & Disney co-licensing review",
+      ],
+      gate: "SLICE SIGN-OFF · M09",
+    },
+    {
+      n: "02",
+      title: "PACIFIC PRODUCTION",
+      range: "M10–30",
+      duration: 21,
+      shareLabel: "44%",
+      startPct: 18.75,
+      widthPct: 43.75,
+      colorKey: "phase-2",
+      copy: "17 missions, 4-player co-op, Firefight waves & archival Vault.",
+      milestones: [
+        "Sea–air–land combined-arms ops",
+        "Drop-in co-op & Firefight mode",
+        "Period newsreel Vault curation",
+      ],
+      gate: "PACIFIC LAUNCH · M30",
+    },
+    {
+      n: "03",
+      title: "EUROPE SEQUEL",
+      range: "M31–48",
+      duration: 18,
+      shareLabel: "37%",
+      startPct: 62.5,
+      widthPct: 37.5,
+      colorKey: "phase-3",
+      copy: "30% lower dev cost reusing core pipeline across Vichy, Italy & ETO.",
+      milestones: [
+        "Torch, Sicily, Normandy & Rhine",
+        "Axis & collaborator enemy sets",
+        "Shared Toon physics & UI suite",
+      ],
+      gate: "EUROPE LAUNCH · M48",
+    },
+  ];
+  const ticks = [
+    { label: "M01", pos: 0 },
+    { label: "M09", pos: 18.75 },
+    { label: "M18", pos: 37.5 },
+    { label: "M30", pos: 62.5 },
+    { label: "M39", pos: 81.25 },
+    { label: "M48", pos: 100 },
   ];
   return (
-    <article className="slide roadmap-slide">
+    <article className="slide roadmap-slide roadmap-has-pillars">
       <header className="slide-head horizontal">
         <div>
           <Kicker>Production roadmap, market strategy &amp; antecedents</Kicker>
@@ -2289,13 +2369,38 @@ function Slide10(_: SlideProps) {
       </header>
       <div className="roadmap-layout">
         <div className="roadmap-copy">
-          {phases.map(([n, title, months, copy]) => (
-            <div className="phase-card" key={n}>
-              <span>{n}</span>
-              <div>
-                <b>{title}</b>
-                <small>{months}</small>
-                <p>{copy}</p>
+          {phases.map((phase) => (
+            <div className={`phase-card ${phase.colorKey}`} key={phase.n}>
+              <div className="phase-card-top">
+                <div className="phase-card-head">
+                  <span className="phase-index">{phase.n}</span>
+                  <small className="phase-range">
+                    {phase.range} · {phase.duration} MO
+                  </small>
+                </div>
+                <b className="phase-title">{phase.title}</b>
+                <p className="phase-copy">{phase.copy}</p>
+              </div>
+              <div className="phase-meter-block">
+                <div className="phase-meter-meta">
+                  <span>TIME SHARE</span>
+                  <strong>{phase.shareLabel}</strong>
+                </div>
+                <div className="phase-meter-track" aria-hidden="true">
+                  <i
+                    className={`phase-meter-fill ${phase.colorKey}`}
+                    style={{ width: `${phase.widthPct}%` }}
+                  />
+                </div>
+              </div>
+              <ul className="phase-milestones">
+                {phase.milestones.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <div className="phase-gate">
+                <span>GATE</span>
+                <strong>{phase.gate}</strong>
               </div>
             </div>
           ))}
@@ -2353,36 +2458,72 @@ function Slide10(_: SlideProps) {
           </p>
         </div>
       </div>
-      <div className="gantt">
-        <div className="gantt-years">
-          <span>MONTH 01</span>
-          <span>09</span>
-          <span>18</span>
-          <span>30</span>
-          <span>39</span>
-          <span>48</span>
+      <div className="gantt" aria-label="48-month production schedule">
+        <div className="gantt-header">
+          <span className="gantt-caption">48-MONTH ANTHOLOGY SCHEDULE</span>
+          <div className="gantt-legend">
+            {phases.map((phase) => (
+              <span className="gantt-legend-item" key={phase.n}>
+                <i className={`gantt-swatch ${phase.colorKey}`} aria-hidden="true" />
+                {phase.n} · {phase.duration} MO
+              </span>
+            ))}
+          </div>
         </div>
-        {phases.map(([n, title, , , duration], i) => (
-          <div className="gantt-row" key={n}>
-            <b>{title}</b>
-            <div>
-              <i className={`gantt-bar bar-${i + 1}`}>
-                <span>{duration} MO</span>
+        <div className="gantt-years">
+          {ticks.map((tick) => (
+            <span
+              key={tick.label}
+              className={
+                tick.pos === 0 ? "is-start" : tick.pos === 100 ? "is-end" : undefined
+              }
+              style={{ left: `${tick.pos}%` }}
+            >
+              {tick.label}
+            </span>
+          ))}
+        </div>
+        {phases.map((phase) => (
+          <div className="gantt-row" key={phase.n}>
+            <div className="gantt-label">
+              <b>
+                <em>{phase.n}</em> {phase.title}
+              </b>
+              <small>{phase.range}</small>
+            </div>
+            <div className="gantt-track">
+              {ticks.map((tick) => (
+                <u
+                  key={tick.label}
+                  className="gantt-tick-line"
+                  style={{ left: `${tick.pos}%` }}
+                  aria-hidden="true"
+                />
+              ))}
+              <i
+                className={`gantt-bar ${phase.colorKey}`}
+                style={{ left: `${phase.startPct}%`, width: `${phase.widthPct}%` }}
+              >
+                <span>
+                  {phase.duration} MO · {phase.shareLabel}
+                </span>
               </i>
             </div>
           </div>
         ))}
       </div>
-      <div className="production-stamp">
-        <span>CLEARED FOR</span>
-        <b>PRODUCTION</b>
-        <small>INK &amp; IRON // 1941–1945</small>
+      <div className="roadmap-footer">
+        <div className="studio-mark">
+          <b>I&amp;I</b>
+          <span>STUDIO CONTACT // DEVELOPMENT DECK</span>
+        </div>
+        <div className="production-stamp">
+          <span>CLEARED FOR</span>
+          <b>PRODUCTION</b>
+          <small>INK &amp; IRON // 1941–1945</small>
+        </div>
+        <SlideNumber n="11" label="ROADMAP & ASK" />
       </div>
-      <div className="studio-mark">
-        <b>I&amp;I</b>
-        <span>STUDIO CONTACT // DEVELOPMENT DECK</span>
-      </div>
-      <SlideNumber n="11" label="ROADMAP & ASK" />
     </article>
   );
 }

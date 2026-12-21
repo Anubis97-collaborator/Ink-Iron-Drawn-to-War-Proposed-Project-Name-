@@ -169,6 +169,43 @@ function Bullet87({
   );
 }
 
+const HERO_SPLIT_ART: Record<
+  "europe" | "maritime",
+  {
+    left: { src: string; alt: string; className: string; fallbackTitle: string };
+    right: { src: string; alt: string; className: string; fallbackTitle: string };
+  }
+> = {
+  europe: {
+    left: {
+      src: DECK_1987_ASSETS.goofyAbrams1stCav,
+      alt: "Part I Europe: 2nd Armored Division Sgt. Goofy spearheading Warsaw Pact liberation from West Germany to the Baltic States",
+      className: "poster-split-img cw87-hero-img-europe-left",
+      fallbackTitle: "Part I · Goofy M1A1 Abrams",
+    },
+    right: {
+      src: DECK_1987_ASSETS.elmerApacheGermany,
+      alt: "Part I Europe: 1-6 Cavalry AH-64 Apache dusk Hellfire strike halting a Soviet armor column in snowy German pine forests",
+      className: "poster-split-img cw87-hero-img-europe-right",
+      fallbackTitle: "Part I · Elmer AH-64 Apache",
+    },
+  },
+  maritime: {
+    left: {
+      src: DECK_1987_ASSETS.donaldVirginiaCruiser,
+      alt: "Part II Maritime: Petty Officer Donald Duck coordinating North Atlantic fleet ASW and missile defense aboard USS Virginia CGN-38",
+      className: "poster-split-img cw87-hero-img-maritime-left",
+      fallbackTitle: "Part II · Donald USS Virginia",
+    },
+    right: {
+      src: DECK_1987_ASSETS.panchitoHornetHarpoon,
+      alt: "Part II Maritime: Cdr. Panchito Naval Aviation F/A-18 Hornet launching Harpoon missiles over warships from the Atlantic to Crimea and Kyiv",
+      className: "poster-split-img cw87-hero-img-maritime-right",
+      fallbackTitle: "Part II · Panchito F/A-18 Hornet",
+    },
+  },
+};
+
 /* -------------------------------------------------------------------------- */
 /* SLIDE 01 · HIGH CONCEPT (DUOLOGY ANCHOR)                                   */
 /* -------------------------------------------------------------------------- */
@@ -180,25 +217,37 @@ function Slide01_1987({
   const activeMeta = DECK_1987_DUOLOGY_META[duologyTitle];
 
   return (
-    <article className="slide hero-slide">
+    <article className={`slide hero-slide is-${duologyTitle}`}>
       <div className="poster-image">
         <div className="poster-split">
-          <div className="poster-panel poster-panel-left">
-            <PlateImage
-              src={DECK_1987_ASSETS.goofyAbrams1stCav}
-              alt="Part I Europe: 2nd Armored Division Sgt. Goofy spearheading Warsaw Pact liberation from West Germany to the Baltic States"
-              className="poster-split-img cw87-hero-left-img"
-              fallbackTitle="Part I · Germany to Baltic States"
-            />
-          </div>
-          <div className="poster-panel poster-panel-right">
-            <PlateImage
-              src={DECK_1987_ASSETS.panchitoHornetHarpoon}
-              alt="Part II Maritime: Cdr. Panchito Naval Aviation Hornets, Donald Duck fleet ASW, 1st Marines and Navy SEAL amphibious push from the Atlantic to Crimea and Kyiv"
-              className="poster-split-img cw87-hero-right-img"
-              fallbackTitle="Part II · Atlantic to Crimea & Kyiv"
-            />
-          </div>
+          {(["europe", "maritime"] as const).map((tid) => {
+            const pair = HERO_SPLIT_ART[tid];
+            const isLayerActive = duologyTitle === tid;
+            return (
+              <div
+                key={tid}
+                className={`cw87-poster-layer is-${tid} ${isLayerActive ? "is-active" : ""}`}
+                aria-hidden={!isLayerActive}
+              >
+                <div className="poster-panel poster-panel-left">
+                  <PlateImage
+                    src={pair.left.src}
+                    alt={pair.left.alt}
+                    className={pair.left.className}
+                    fallbackTitle={pair.left.fallbackTitle}
+                  />
+                </div>
+                <div className="poster-panel poster-panel-right">
+                  <PlateImage
+                    src={pair.right.src}
+                    alt={pair.right.alt}
+                    className={pair.right.className}
+                    fallbackTitle={pair.right.fallbackTitle}
+                  />
+                </div>
+              </div>
+            );
+          })}
         </div>
         <div className="poster-seam" />
         <div className="poster-vignette" />
@@ -249,6 +298,24 @@ function Slide01_1987({
         <div className="elevator">
           <span>{activeMeta.subtitle}</span>
           <p>{activeMeta.goalStatement}</p>
+        </div>
+
+        <div className="hero-specs" aria-label="Standout pitch pillars">
+          <div className="hero-spec-cell">
+            <span>STANDOUT USP</span>
+            <strong>2D Toon × Cold War Realism</strong>
+            <small>Gritty late-1980s combined-arms meets ink-drawn slapstick physics.</small>
+          </div>
+          <div className="hero-spec-cell">
+            <span>AGE RATING</span>
+            <strong>ESRB M · PEGI 18</strong>
+            <small>Gritty, realistic military violence, blood, gore &amp; dark Cold War combat.</small>
+          </div>
+          <div className="hero-spec-cell">
+            <span>TARGET AUDIENCE</span>
+            <strong>Millennials &amp; Gen X</strong>
+            <small>Retro animation fans &amp; tactical Cold War shooter veterans.</small>
+          </div>
         </div>
 
         <button
@@ -920,6 +987,30 @@ function Slide04_1987({ onInspect }: Slide1987Props) {
           heavy armor &amp; ASW ships, and close air support wings.
         </p>
       </header>
+      <div className="gameplay-loop-banner" aria-label="Core gameplay loop summary">
+        <div className="gameplay-loop-lead">
+          <span>CORE GAMEPLAY LOOP</span>
+          <p>
+            Plays like classic <strong>Call of Duty</strong>—fast squad gunplay, armor, and air/sea
+            support—with one twist: you play as a famous Toon, turning{" "}
+            <em>Toon logic &amp; slapstick physics</em> against Cold War enemies.
+          </p>
+        </div>
+        <div className="gameplay-loop-pillars">
+          <div className="gameplay-loop-pillar">
+            <b>01 · CLASSIC COD FEEL</b>
+            <small>Fast firefights, stealth ops &amp; rotating combined-arms roles.</small>
+          </div>
+          <div className="gameplay-loop-pillar">
+            <b>02 · ICONIC TOON LEADS</b>
+            <small>Play well-known Toons leading authentic 1987–89 squadrons.</small>
+          </div>
+          <div className="gameplay-loop-pillar">
+            <b>03 · WEAPONIZED TOON PHYSICS</b>
+            <small>Drop anvils, bend sight-gags &amp; outsmart Soviet armor lines.</small>
+          </div>
+        </div>
+      </div>
       <div className="mode-grid">
         <section className="mode-panel">
           <button
@@ -2101,9 +2192,65 @@ function Slide10_1987_Firefight({ duologyTitle }: Slide1987Props) {
 /* -------------------------------------------------------------------------- */
 function Slide11_1987_Roadmap({ duologyTitle }: Slide1987Props) {
   const phases = [
-    ["01", "VERTICAL SLICE", "M01–06", "Fulda M60A3/Bradley + GIUK ASW/Marines slice", "6"],
-    ["02", "PART I · EUROPE (1987–89)", "M07–22", "Germany, Czech, Hungary, Poland & Baltics campaign", "16"],
-    ["03", "PART II · MARITIME (1987–89)", "M23–36", "Atlantic, Cuba, Korea, Iran ’88 & Crimea→Kyiv", "14"],
+    {
+      n: "01",
+      title: "VERTICAL SLICE",
+      range: "M01–06",
+      duration: 6,
+      shareLabel: "17%",
+      startPct: 0,
+      widthPct: 16.67,
+      colorKey: "phase-1",
+      copy: "Fulda M60A3/Bradley + GIUK ASW & Marines playable slice.",
+      milestones: [
+        "Fulda armor & Apache holdout demo",
+        "GIUK ASW, Marines & SEAL stealth slice",
+        "Shared NVG + 2.5D shader sign-off",
+      ],
+      gate: "PLAYABLE DEMO · M06",
+    },
+    {
+      n: "02",
+      title: "PART I · EUROPE",
+      range: "M07–22",
+      duration: 16,
+      shareLabel: "44%",
+      startPct: 16.67,
+      widthPct: 44.44,
+      colorKey: "phase-2",
+      copy: "Germany, Czech, Hungary, Poland & Baltics Warsaw Pact campaign.",
+      milestones: [
+        "5-hero armored & air-ground campaign",
+        "NVA & Soviet armored doctrine AI",
+        "Warsaw Pact co-op & Firefight launch",
+      ],
+      gate: "PART I GOLD · M22",
+    },
+    {
+      n: "03",
+      title: "PART II · MARITIME",
+      range: "M23–36",
+      duration: 14,
+      shareLabel: "39%",
+      startPct: 61.11,
+      widthPct: 38.89,
+      colorKey: "phase-3",
+      copy: "Atlantic, Cuba, Korea, Iran ’88 & Crimea→Kyiv fleet campaign.",
+      milestones: [
+        "Carrier, cruiser & sub warfare suite",
+        "Cuba, KPA, IRGC & Ukraine theaters",
+        "Shared duology save & Vault sync",
+      ],
+      gate: "DUOLOGY COMPLETE · M36",
+    },
+  ];
+  const ticks = [
+    { label: "M01", pos: 0 },
+    { label: "M06", pos: 16.67 },
+    { label: "M12", pos: 33.33 },
+    { label: "M22", pos: 61.11 },
+    { label: "M30", pos: 83.33 },
+    { label: "M36", pos: 100 },
   ];
 
   return (
@@ -2124,13 +2271,38 @@ function Slide11_1987_Roadmap({ duologyTitle }: Slide1987Props) {
       </header>
       <div className="roadmap-layout">
         <div className="roadmap-copy">
-          {phases.map(([n, title, months, copy]) => (
-            <div className="phase-card" key={n}>
-              <span>{n}</span>
-              <div>
-                <b>{title}</b>
-                <small>{months}</small>
-                <p>{copy}</p>
+          {phases.map((phase) => (
+            <div className={`phase-card ${phase.colorKey}`} key={phase.n}>
+              <div className="phase-card-top">
+                <div className="phase-card-head">
+                  <span className="phase-index">{phase.n}</span>
+                  <small className="phase-range">
+                    {phase.range} · {phase.duration} MO
+                  </small>
+                </div>
+                <b className="phase-title">{phase.title}</b>
+                <p className="phase-copy">{phase.copy}</p>
+              </div>
+              <div className="phase-meter-block">
+                <div className="phase-meter-meta">
+                  <span>TIME SHARE</span>
+                  <strong>{phase.shareLabel}</strong>
+                </div>
+                <div className="phase-meter-track" aria-hidden="true">
+                  <i
+                    className={`phase-meter-fill ${phase.colorKey}`}
+                    style={{ width: `${phase.widthPct}%` }}
+                  />
+                </div>
+              </div>
+              <ul className="phase-milestones">
+                {phase.milestones.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <div className="phase-gate">
+                <span>GATE</span>
+                <strong>{phase.gate}</strong>
               </div>
             </div>
           ))}
@@ -2151,36 +2323,72 @@ function Slide11_1987_Roadmap({ duologyTitle }: Slide1987Props) {
           </div>
         </div>
       </div>
-      <div className="gantt">
-        <div className="gantt-years">
-          <span>M01</span>
-          <span>06</span>
-          <span>12</span>
-          <span>22</span>
-          <span>30</span>
-          <span>36</span>
+      <div className="gantt" aria-label="36-month duology schedule">
+        <div className="gantt-header">
+          <span className="gantt-caption">36-MONTH DUOLOGY SCHEDULE</span>
+          <div className="gantt-legend">
+            {phases.map((phase) => (
+              <span className="gantt-legend-item" key={phase.n}>
+                <i className={`gantt-swatch ${phase.colorKey}`} aria-hidden="true" />
+                {phase.n} · {phase.duration} MO
+              </span>
+            ))}
+          </div>
         </div>
-        {phases.map(([n, title, , , duration], i) => (
-          <div className="gantt-row" key={n}>
-            <b>{title}</b>
-            <div>
-              <i className={`gantt-bar bar-${i + 1}`}>
-                <span>{duration} MO</span>
+        <div className="gantt-years">
+          {ticks.map((tick) => (
+            <span
+              key={tick.label}
+              className={
+                tick.pos === 0 ? "is-start" : tick.pos === 100 ? "is-end" : undefined
+              }
+              style={{ left: `${tick.pos}%` }}
+            >
+              {tick.label}
+            </span>
+          ))}
+        </div>
+        {phases.map((phase) => (
+          <div className="gantt-row" key={phase.n}>
+            <div className="gantt-label">
+              <b>
+                <em>{phase.n}</em> {phase.title}
+              </b>
+              <small>{phase.range}</small>
+            </div>
+            <div className="gantt-track">
+              {ticks.map((tick) => (
+                <u
+                  key={tick.label}
+                  className="gantt-tick-line"
+                  style={{ left: `${tick.pos}%` }}
+                  aria-hidden="true"
+                />
+              ))}
+              <i
+                className={`gantt-bar ${phase.colorKey}`}
+                style={{ left: `${phase.startPct}%`, width: `${phase.widthPct}%` }}
+              >
+                <span>
+                  {phase.duration} MO · {phase.shareLabel}
+                </span>
               </i>
             </div>
           </div>
         ))}
       </div>
-      <div className="production-stamp">
-        <span>DEFCON 2</span>
-        <b>GREENLIGHT</b>
-        <small>DUOLOGY // 1987–89</small>
+      <div className="roadmap-footer">
+        <div className="studio-mark">
+          <b>I&amp;I II</b>
+          <span>COLD WAR DUOLOGY // 1987–89</span>
+        </div>
+        <div className="production-stamp">
+          <span>DEFCON 2</span>
+          <b>GREENLIGHT</b>
+          <small>DUOLOGY // 1987–89</small>
+        </div>
+        <SlideNumber87 n="12" label="ROADMAP & ASK" />
       </div>
-      <div className="studio-mark">
-        <b>I&amp;I II</b>
-        <span>COLD WAR DUOLOGY // 1987–89</span>
-      </div>
-      <SlideNumber87 n="12" label="ROADMAP & ASK" />
     </article>
   );
 }
