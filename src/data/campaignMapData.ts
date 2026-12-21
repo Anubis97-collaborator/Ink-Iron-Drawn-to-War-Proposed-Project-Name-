@@ -267,8 +267,8 @@ export const CAMPAIGN_MAPS: Record<CampaignTheaterId, CampaignTheaterMapConfig> 
         brief:
           "Hard desert lessons across Tunisia harden the 9th Infantry Division into a cohesive Allied spearhead preparing to jump across the Mediterranean.",
         cumulativeKm: 1700,
-        photo: "assets/slide5/op_torch_safi.png",
-        photoCaption: "North African Allied staging & combat logistics (1943)",
+        photo: "assets/aistudio/image_d4f41dd2.png",
+        photoCaption: "U.S. infantry columns advancing through the Kasserine Pass, Tunisia (February 1943)",
         insignia: "assets/slide5/patch_9th_id.svg",
         insigniaAlt: "9th Infantry Division WWII Old Reliables octofoil insignia",
         kind: "pivot",
