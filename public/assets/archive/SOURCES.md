@@ -26,3 +26,8 @@ Authentic 1980s archival photographs retrieved from Wikimedia Commons:
 - `cw87_crimea.jpg` — USS *Thomas S. Gates* (CG-51), USS *Kauffman* (FFG-59), and Soviet missile cruiser moored at Sevastopol, 4 August 1989. U.S. Navy / Public domain.
 - `cw87_kyiv.jpg` — Kyiv Pechersk Lavra domes overlooking the Dnieper River, 1989. Public domain.
 
+## 1941 Pacific Expansion (`public/assets/slide5/`)
+
+- `op_manila_luzon.jpg` — Battle of Manila across the Pasig River near the Post Office Building, 26 February 1945. U.S. Navy / National Archives `80-G-273368`, Public domain.
+- `op_manila_walled.jpg` — U.S. infantrymen searching ruins inside Intramuros, Manila, February 1945. U.S. Navy / National Archives `80-G-273411`, Public domain.
+

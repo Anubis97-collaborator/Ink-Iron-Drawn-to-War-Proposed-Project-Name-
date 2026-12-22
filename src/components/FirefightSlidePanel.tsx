@@ -37,8 +37,9 @@ export function FirefightSlidePanel({ era, slideBadge, syncTheaterId }: Firefigh
   const readiness = computeFirefightReadiness(config, session);
   const { wave, theater, hero, coverage, holdoutScorePct, statusLabel } = readiness;
   const theaterHeroes = getFirefightTheaterHeroes(config, theater);
-  const isSixRoster = theaterHeroes.length === 6;
-  const isFiveRoster = theaterHeroes.length === 5;
+  const gridItemCount = theaterHeroes.length + (theater.dlcTeaser ? 1 : 0);
+  const isSixRoster = gridItemCount === 6;
+  const isFiveRoster = !isSixRoster && gridItemCount === 5;
 
   const isNavalFront = theater.id === "pacific" || theater.id === "naval";
   const weaponItems = config.requisitions.filter((item) => item.category === "weapon");

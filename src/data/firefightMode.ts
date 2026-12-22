@@ -22,6 +22,20 @@ export const FIREFIGHT_1941_PACIFIC_HEROES = [
     perkLabel: "F6F Hellcat Strafe & Twin Six-Shooters",
     bonusCoverage: { infantry: 16, armor: 16, airNaval: 24 },
   },
+  {
+    id: "elmer",
+    name: "Elmer Fudd",
+    unit: "1st Cavalry Div · 6th Army (Luzon / Manila)",
+    perkLabel: "Hushed Recon Ambush & M1 Garand Squad Drill",
+    bonusCoverage: { infantry: 24, armor: 14, airNaval: 10 },
+  },
+  {
+    id: "cecil",
+    name: "Cecil Turtle",
+    unit: "1st Cav Armor Scout · M4 Sherman (Shorts)",
+    perkLabel: "Unhurried 75mm Sherman Hull-Down Fire Support",
+    bonusCoverage: { infantry: 16, armor: 26, airNaval: 8 },
+  },
 ];
 
 export const FIREFIGHT_1941_EUROPE_HEROES = [

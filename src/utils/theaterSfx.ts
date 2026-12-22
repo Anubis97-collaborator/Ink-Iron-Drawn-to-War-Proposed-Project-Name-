@@ -4,6 +4,8 @@ export type TheaterBranchId =
   | "usn"
   | "cv6"
   | "1st_mar"
+  | "1st_cav"
+  | "cav_sherman"
   | "9th_inf"
   | "2nd_armd"
   | "8th_af";
@@ -124,6 +126,74 @@ export const BRANCH_SFX_PRESETS: Record<TheaterBranchId, Record<SfxCategory, Sfx
       shortLabel: "COMMS",
       hardwareLabel: "1945 Iwo Jima Landing & Squad Shouts",
       audioUrl: `${SFX_DIR}/1st_mar_comms.mp3`,
+      gain: 0.88,
+    },
+  },
+  "1st_cav": {
+    gunfire: {
+      branchId: "1st_cav",
+      category: "gunfire",
+      shortLabel: "GUNFIRE",
+      hardwareLabel: "M1 Garand & Infantry Rifle Patrol Fire",
+      audioUrl: `${SFX_DIR}/9th_inf_gunfire.mp3`,
+      gain: 0.9,
+    },
+    engine: {
+      branchId: "1st_cav",
+      category: "engine",
+      shortLabel: "ENGINE",
+      hardwareLabel: "6th Army Luzon Truck & Scout Column",
+      audioUrl: `${SFX_DIR}/9th_inf_engine.mp3`,
+      gain: 0.72,
+    },
+    artillery: {
+      branchId: "1st_cav",
+      category: "artillery",
+      shortLabel: "ARTILLERY",
+      hardwareLabel: "105mm Field Battery · Manila Drive",
+      audioUrl: `${SFX_DIR}/9th_inf_artillery.mp3`,
+      gain: 0.95,
+    },
+    comms: {
+      branchId: "1st_cav",
+      category: "comms",
+      shortLabel: "COMMS",
+      hardwareLabel: "1st Cavalry Flying Column Radio Traffic",
+      audioUrl: `${SFX_DIR}/1st_mar_comms.mp3`,
+      gain: 0.86,
+    },
+  },
+  cav_sherman: {
+    gunfire: {
+      branchId: "cav_sherman",
+      category: "gunfire",
+      shortLabel: "GUNFIRE",
+      hardwareLabel: "M4 Sherman Coaxial & Cupola .50-Cal MG",
+      audioUrl: `${SFX_DIR}/2nd_armd_gunfire.mp3`,
+      gain: 0.92,
+    },
+    engine: {
+      branchId: "cav_sherman",
+      category: "engine",
+      shortLabel: "ENGINE",
+      hardwareLabel: "M4 Sherman Radial Engine & Steel Treads",
+      audioUrl: `${SFX_DIR}/2nd_armd_engine.mp3`,
+      gain: 0.8,
+    },
+    artillery: {
+      branchId: "cav_sherman",
+      category: "artillery",
+      shortLabel: "ARTILLERY",
+      hardwareLabel: "75mm M3 Sherman Main Gun Salvos",
+      audioUrl: `${SFX_DIR}/2nd_armd_artillery.mp3`,
+      gain: 0.96,
+    },
+    comms: {
+      branchId: "cav_sherman",
+      category: "comms",
+      shortLabel: "COMMS",
+      hardwareLabel: "Armored Cavalry Scout Tank Intercom",
+      audioUrl: `${SFX_DIR}/2nd_armd_comms.mp3`,
       gain: 0.88,
     },
   },

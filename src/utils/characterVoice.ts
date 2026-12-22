@@ -9,7 +9,7 @@ export interface CharacterVoicePreset {
   actor: string;
   quote: string;
   badge: string;
-  voiceUrl: string;
+  voiceUrl?: string;
 }
 
 const BASE_URL =
@@ -48,6 +48,24 @@ export const CHARACTER_VOICES: Record<string, CharacterVoicePreset> = {
       "Nyeaaah, what's up, Mac? Tell Tojo we brought fresh carrots straight to Shuri Castle! Heh-heh, ain't I a stinker?",
     badge: "POINT MAN",
     voiceUrl: `${VOICES_DIR}/1st_mar.mp3`,
+  },
+  "1st_cav": {
+    id: "1st_cav",
+    branchId: "1st_cav",
+    name: "Pvt. Elmer Fudd",
+    actor: "Arthur Q. Bryan Profile (1st Cavalry Div)",
+    quote:
+      "Shhh—be vewy, vewy quiet! Sixth Army's wanding on Wuzon, and First Cavawry's liberating Maniwa!",
+    badge: "LUZON FLYING COLUMN",
+  },
+  cav_sherman: {
+    id: "cav_sherman",
+    branchId: "cav_sherman",
+    name: "Cpl. Cecil Turtle",
+    actor: "Mel Blanc Slow-Drawl Profile (1st Cav Armor)",
+    quote:
+      "Yeeeah, don't rush me, Mac... my M4 Sherman gets to Manila just fine in my shorts. Nice and easy now.",
+    badge: "SCOUT TANK CREW",
   },
   "9th_inf": {
     id: "9th_inf",
@@ -94,6 +112,7 @@ type VoiceListener = (activeId: string | null) => void;
 class CharacterVoiceEngine {
   private activeId: string | null = null;
   private audioEl: HTMLAudioElement | null = null;
+  private fallbackTimer: ReturnType<typeof setTimeout> | null = null;
   private listeners = new Set<VoiceListener>();
 
   getActiveId(): string | null {
@@ -113,8 +132,19 @@ class CharacterVoiceEngine {
   }
 
   stop() {
-    const hadActive = this.activeId !== null || this.audioEl !== null;
+    const hadActive = this.activeId !== null || this.audioEl !== null || this.fallbackTimer !== null;
     this.activeId = null;
+    if (this.fallbackTimer) {
+      clearTimeout(this.fallbackTimer);
+      this.fallbackTimer = null;
+    }
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // ignore speech cancel issues
+      }
+    }
     if (this.audioEl) {
       try {
         this.audioEl.pause();
@@ -144,6 +174,35 @@ class CharacterVoiceEngine {
     theaterSfx.stopAll();
     newsreelAudio.stop();
     deckScore.setDucked("character-voice", true);
+
+    if (!preset.voiceUrl) {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        try {
+          const utter = new SpeechSynthesisUtterance(preset.quote);
+          utter.rate = preset.id === "cav_sherman" ? 0.84 : 0.96;
+          utter.pitch = preset.id === "cav_sherman" ? 0.85 : 1.08;
+          utter.onend = () => {
+            if (this.activeId === preset.id) this.stop();
+          };
+          utter.onerror = () => {
+            if (this.activeId === preset.id) this.stop();
+          };
+          window.speechSynthesis.speak(utter);
+          this.fallbackTimer = setTimeout(() => {
+            if (this.activeId === preset.id) this.stop();
+          }, 8000);
+          return;
+        } catch {
+          // fall through to display-quote timer
+        }
+      }
+      if (typeof setTimeout !== "undefined") {
+        this.fallbackTimer = setTimeout(() => {
+          if (this.activeId === preset.id) this.stop();
+        }, 5500);
+      }
+      return;
+    }
 
     if (typeof Audio === "undefined") {
       return;

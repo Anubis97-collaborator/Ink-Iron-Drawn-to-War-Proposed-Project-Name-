@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 144" role="img" aria-label="1st Cavalry Division WWII shoulder sleeve insignia">
+  <defs>
+    <clipPath id="cavShield">
+      <path d="M12 10 H108 V62 C108 102 60 134 60 134 C60 134 12 102 12 62 Z" />
+    </clipPath>
+  </defs>
+  <!-- Outer black/dark olive border & Cavalry yellow shield -->
+  <path
+    d="M12 10 H108 V62 C108 102 60 134 60 134 C60 134 12 102 12 62 Z"
+    fill="#e5b82e"
+    stroke="#161614"
+    stroke-width="6"
+    stroke-linejoin="round"
+  />
+  <!-- Classic diagonal black bend from upper-left to lower-right -->
+  <g clip-path="url(#cavShield)">
+    <path d="M-8 -4 L24 -4 L132 108 L104 138 L-8 24 Z" fill="#171715" />
+    <!-- Subtle inner highlight -->
+    <path
+      d="M15 13 H105 V62 C105 99 60 130 60 130 C60 130 15 99 15 62 Z"
+      fill="none"
+      stroke="rgba(255,255,255,0.22)"
+      stroke-width="1.5"
+    />
+    <!-- Silhouette of horse's head in upper right field -->
+    <path
+      d="M84 22 C88 26 93 33 95 41 C96 47 96 55 96 62 L76 62 C76 54 78 49 74 45 C70 43 63 45 58 44 C56 43 56 39 59 36 C63 32 69 27 72 22 C73 19 75 17 77 17 C78 20 80 21 84 22 Z"
+      fill="#171715"
+    />
+    <path d="M77 17 L81 12 L83 19 Z" fill="#171715" />
+  </g>
+</svg>

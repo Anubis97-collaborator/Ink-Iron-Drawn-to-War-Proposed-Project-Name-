@@ -80,6 +80,8 @@ const GENERATED_ASSETS = {
   shaderContactLayer: "/src/assets/images/shader_contact_bugs_m1a1_1797252843732.jpg",
   slide8BugsDossier: "/src/assets/images/slide8_bugs_usmc_dossier_clean_1797253978857.jpg",
   slide8JoseDossier: "/assets/aistudio/image_024c63b7.jpg",
+  slide3Elmer1stCav: "/src/assets/images/elmer_1st_cav_portrait_1797944863501.jpg",
+  slide3CecilSherman: "/src/assets/images/cecil_sherman_portrait_1797944868420.jpg",
 };
 
 function ArchivalImage({
@@ -569,7 +571,10 @@ function Slide03({ active, onInspect }: SlideProps) {
   };
 
   const pacCommsActive =
-    activeSfx.has("1st_mar:comms") || activeSfx.has("usn:comms");
+    activeSfx.has("1st_mar:comms") ||
+    activeSfx.has("usn:comms") ||
+    activeSfx.has("1st_cav:comms") ||
+    activeSfx.has("cav_sherman:comms");
   const etoCommsActive =
     activeSfx.has("9th_inf:comms") || activeSfx.has("2nd_armd:comms");
   const activeVoicePreset = activeVoiceId ? CHARACTER_VOICES[activeVoiceId] : undefined;
@@ -659,7 +664,7 @@ function Slide03({ active, onInspect }: SlideProps) {
             <b>TONE</b> <em>World at War’s</em> claustrophobic dread—115°F coral caves, monsoon mud,
             Banzai ambushes, and Kamikaze waves.
           </p>
-          <div className="roster">
+          <div className="roster is-five-cards">
             <RosterCard
               branchId="usn"
               accent="#c95436"
@@ -702,6 +707,38 @@ function Slide03({ active, onInspect }: SlideProps) {
               portraitAlt="Archival combat portrait of MSgt. Bugs Bunny in P42 frogskin helmet at Peleliu"
               insignia={`${base}assets/slide5/patch_1st_marines.svg`}
               insigniaAlt="1st Marine Division Guadalcanal diamond insignia"
+              activeSfx={activeSfx}
+              activeVoiceId={activeVoiceId}
+              onToggleSfx={handleToggleSfx}
+              onPlayVoice={handlePlayVoice}
+              onInspect={onInspect}
+            />
+            <RosterCard
+              branchId="1st_cav"
+              accent="#c95436"
+              unit="1ST CAV"
+              name="Pvt. Elmer Fudd"
+              copy="6th Army infantry fighting onto Luzon to liberate Manila."
+              portrait={GENERATED_ASSETS.slide3Elmer1stCav}
+              portraitAlt="Archival 1945 Pacific field portrait of Pvt. Elmer Fudd in U.S. Army 1st Cavalry Division helmet and fatigues on Luzon"
+              insignia={`${base}assets/slide5/patch_1st_cavalry.svg`}
+              insigniaAlt="1st Cavalry Division WWII First Team insignia"
+              activeSfx={activeSfx}
+              activeVoiceId={activeVoiceId}
+              onToggleSfx={handleToggleSfx}
+              onPlayVoice={handlePlayVoice}
+              onInspect={onInspect}
+            />
+            <RosterCard
+              branchId="cav_sherman"
+              accent="#c95436"
+              unit="M4 TANK"
+              name="Cpl. Cecil Turtle"
+              copy="Armored cav M4 Sherman tanker—unhurried & fighting in shorts."
+              portrait={GENERATED_ASSETS.slide3CecilSherman}
+              portraitAlt="Archival 1945 Luzon field portrait of Cpl. Cecil Turtle lounging in his shorts atop an M4 Sherman tank in 1st Cavalry Division service"
+              insignia={`${base}assets/slide5/patch_1st_cavalry.svg`}
+              insigniaAlt="1st Cavalry Division WWII First Team insignia"
               activeSfx={activeSfx}
               activeVoiceId={activeVoiceId}
               onToggleSfx={handleToggleSfx}
@@ -1173,6 +1210,47 @@ function Slide05({ onInspect }: SlideProps) {
       ],
     },
     {
+      theater: "pacific",
+      unit: "1ST CAVALRY DIVISION · 6TH ARMY",
+      cast: "ELMER FUDD · CECIL TURTLE",
+      insignia: `${base}assets/slide5/patch_1st_cavalry.svg`,
+      insigniaAlt: "1st Cavalry Division WWII First Team insignia",
+      trackStart: 6,
+      trackEnd: 10,
+      milestones: [
+        {
+          year: "1944",
+          label: "Admiralties & Leyte Valley",
+          colStart: 6,
+          colSpan: 2,
+          photo: `${base}assets/slide5/op_leyte_samar.jpg`,
+          photoCaption: "1st Cavalry & Sixth Army amphibious buildup across the Southwest Pacific (1944)",
+          brief:
+            "Dismounted 1st Cavalry riflemen under Elmer Fudd clear Admiralties airfields and Leyte coastal trails while Cecil Turtle inspects the troop's Sherman hatches.",
+        },
+        {
+          year: "JAN–MAR 1945",
+          label: "Luzon · Drive to Manila",
+          colStart: 8,
+          colSpan: 2,
+          photo: `${base}assets/slide5/op_manila_luzon.jpg`,
+          photoCaption: "Battle of Manila across the Pasig River as Sixth Army & 1st Cavalry drive in (Feb 1945)",
+          brief:
+            "Sixth Army lands at Lingayen Gulf before 1st Cavalry's 'Flying Column' races south to liberate Manila—Elmer sweeps sniper blocks beside Cecil's M4 Sherman crewed in khaki shorts.",
+        },
+        {
+          year: "SPRING 1945",
+          label: "Intramuros & Shimbu Line",
+          colStart: 10,
+          colSpan: 1,
+          photo: `${base}assets/slide5/op_manila_walled.jpg`,
+          photoCaption: "U.S. infantrymen sweeping Intramuros ruins during Manila liberation (Feb 1945)",
+          brief:
+            "House-to-house clearing of Intramuros and ridge pushes east against the Shimbu Group, pairing hushed point patrols with direct 75mm Sherman bunker fire.",
+        },
+      ],
+    },
+    {
       theater: "europe",
       unit: "9TH INFANTRY DIVISION",
       cast: "ZÉ · MICKEY · MORTIMER · DAFFY",
@@ -1391,7 +1469,7 @@ function Slide05({ onInspect }: SlideProps) {
                   setSelectedKey(null);
                 }}
               >
-                PACIFIC THEATER · 3
+                PACIFIC THEATER · 4
               </button>
               <button
                 type="button"

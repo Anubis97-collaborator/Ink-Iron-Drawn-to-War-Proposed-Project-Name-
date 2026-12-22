@@ -31,14 +31,14 @@ test("1941-45 and 1987 Firefight configs distinguish Pacific/Naval threats from 
   assert.ok(cw87.requisitions.some((r) => r.category === "toon"));
 });
 
-test("1941-45 Firefight enforces Pacific (Bugs, Donald, Panchito + DLC) and Europe (José, Mickey, Goofy, Daffy, Mortimer, Porky) rosters", () => {
+test("1941-45 Firefight enforces Pacific (Bugs, Donald, Panchito, Elmer, Cecil + DLC) and Europe (José, Mickey, Goofy, Daffy, Mortimer, Porky) rosters", () => {
   const ww2 = getFirefightEraConfig("1941");
   const pacHeroes = getFirefightTheaterHeroes(ww2, ww2.theaters[0]);
   const eurHeroes = getFirefightTheaterHeroes(ww2, ww2.theaters[1]);
 
   assert.deepEqual(
     pacHeroes.map((h) => h.name),
-    ["Bugs Bunny", "Donald Duck", "Panchito"]
+    ["Bugs Bunny", "Donald Duck", "Panchito", "Elmer Fudd", "Cecil Turtle"]
   );
   assert.ok(ww2.theaters[0].dlcTeaser);
   assert.deepEqual(

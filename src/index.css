@@ -1242,6 +1242,54 @@
   border: 1px solid rgba(201, 197, 173, 0.16);
 }
 
+.roster.is-five-cards {
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.roster.is-five-cards .roster-card {
+  min-height: 0;
+  grid-template-columns: clamp(38px, 3.8vw, 58px) clamp(44px, 4.5vw, 70px) 1fr;
+}
+
+.roster.is-five-cards .rank-tab {
+  gap: 2px;
+  padding: 3px;
+  font-size: clamp(5.5px, 0.48vw, 7.5px);
+}
+
+.roster.is-five-cards .rank-insignia {
+  width: clamp(16px, 1.55vw, 24px);
+  height: clamp(16px, 1.55vw, 24px);
+}
+
+.roster.is-five-cards .roster-info {
+  padding: 3px 2.6% 3px 3%;
+  gap: 2px;
+}
+
+.roster.is-five-cards .roster-card h4 {
+  font-size: clamp(9px, 0.86vw, 13.5px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.roster.is-five-cards .roster-card p {
+  font-size: clamp(9.5px, 0.8vw, 12.4px);
+  line-height: 1.14;
+}
+
+.roster.is-five-cards .roster-sfx-row {
+  margin-top: 1px;
+  gap: 3px;
+}
+
+.roster.is-five-cards .roster-sfx-btn {
+  padding: 2px 5px;
+  font-size: clamp(6px, 0.5vw, 7.8px);
+}
+
 .rank-tab {
   display: flex;
   flex-direction: column;
@@ -4412,45 +4460,57 @@
     line-height: 1.35;
   }
 
-  .stage > .slide .roster {
+  .stage > .slide .roster,
+  .stage > .slide .roster.is-five-cards {
     grid-template-rows: none;
     gap: 10px;
   }
 
-  .stage > .slide .roster-card {
+  .stage > .slide .roster-card,
+  .stage > .slide .roster.is-five-cards .roster-card {
     min-height: 76px;
     grid-template-columns: 58px 68px 1fr;
   }
 
-  .stage > .slide .rank-tab {
+  .stage > .slide .rank-tab,
+  .stage > .slide .roster.is-five-cards .rank-tab {
     font-size: 9px;
+    padding: 5px 4px;
+    gap: 4px;
   }
 
-  .stage > .slide .rank-insignia {
+  .stage > .slide .rank-insignia,
+  .stage > .slide .roster.is-five-cards .rank-insignia {
     width: 26px;
     height: 26px;
   }
 
-  .stage > .slide .roster-info {
+  .stage > .slide .roster-info,
+  .stage > .slide .roster.is-five-cards .roster-info {
     padding: 9px 10px;
     gap: 5px;
   }
 
-  .stage > .slide .roster-card h4 {
+  .stage > .slide .roster-card h4,
+  .stage > .slide .roster.is-five-cards .roster-card h4 {
     font-size: 16px;
+    white-space: normal;
   }
 
-  .stage > .slide .roster-card p {
+  .stage > .slide .roster-card p,
+  .stage > .slide .roster.is-five-cards .roster-card p {
     font-size: 14.5px;
     line-height: 1.28;
   }
 
-  .stage > .slide .roster-sfx-row {
+  .stage > .slide .roster-sfx-row,
+  .stage > .slide .roster.is-five-cards .roster-sfx-row {
     margin-top: 4px;
     gap: 6px;
   }
 
-  .stage > .slide .roster-sfx-btn {
+  .stage > .slide .roster-sfx-btn,
+  .stage > .slide .roster.is-five-cards .roster-sfx-btn {
     padding: 6px 9px;
     font-size: 9.5px;
   }
