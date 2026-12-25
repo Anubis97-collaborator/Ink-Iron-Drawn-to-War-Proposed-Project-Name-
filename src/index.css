@@ -1557,37 +1557,94 @@
   font-weight: 700;
 }
 
+.gameplay-loop-right {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 16px;
+  border-left: 1px solid rgba(230, 220, 194, 0.18);
+  min-width: 0;
+}
+
 .gameplay-loop-pillars {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
-  padding-left: 16px;
-  border-left: 1px solid rgba(230, 220, 194, 0.18);
 }
 
 .gameplay-loop-pillar b {
   display: block;
   margin-bottom: 2px;
   color: #f0e6cc;
-  font: 700 clamp(8px, 0.68vw, 10.5px)/1.18 var(--mono);
-  letter-spacing: 0.05em;
+  font: 700 clamp(8px, 0.66vw, 10px)/1.18 var(--mono);
+  letter-spacing: 0.04em;
 }
 
 .gameplay-loop-pillar small {
   display: block;
   color: #c2c6ba;
-  font: 500 clamp(9.5px, 0.8vw, 12px)/1.22 var(--condensed);
+  font: 500 clamp(9.5px, 0.78vw, 11.8px)/1.22 var(--condensed);
 }
 
 .deck-1987 .gameplay-loop-pillar small {
   color: #bfccd0;
 }
 
+.gameplay-loop-cadence {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cadence-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font: 700 clamp(7.5px, 0.6vw, 9px)/1 var(--mono);
+  letter-spacing: 0.07em;
+  color: #b7bcaf;
+}
+
+.cadence-labels span:last-child {
+  color: #ebb96b;
+}
+
+.deck-1987 .cadence-labels span:last-child {
+  color: #7ee3d7;
+}
+
+.cadence-track {
+  display: flex;
+  gap: 3px;
+  height: 5px;
+}
+
+.cadence-track i {
+  display: block;
+  height: 100%;
+}
+
+.cadence-track .is-foot {
+  background: rgba(200, 86, 60, 0.78);
+}
+
+.cadence-track .is-vehicle {
+  background: rgba(235, 185, 107, 0.9);
+}
+
+.deck-1987 .cadence-track .is-foot {
+  background: rgba(226, 154, 59, 0.82);
+}
+
+.deck-1987 .cadence-track .is-vehicle {
+  background: rgba(75, 184, 169, 0.9);
+}
+
 .mode-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 1.4%;
-  margin: 1.6% 5.2% 0;
+  margin: 1.4% 5.2% 0;
 }
 
 .mode-panel {
@@ -1596,7 +1653,7 @@
 
 .hud-image {
   position: relative;
-  height: clamp(130px, 16.2vw, 245px);
+  height: clamp(124px, 15vw, 224px);
   width: 100%;
   padding: 0;
   display: block;
@@ -4531,13 +4588,21 @@
     font-size: 14px;
   }
 
-  .stage > .slide .gameplay-loop-pillars {
-    grid-template-columns: 1fr;
-    gap: 8px;
+  .stage > .slide .gameplay-loop-right {
     padding-left: 0;
     padding-top: 10px;
     border-left: 0;
     border-top: 1px solid rgba(230, 220, 194, 0.18);
+    gap: 10px;
+  }
+
+  .stage > .slide .gameplay-loop-pillars {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .stage > .slide .cadence-labels {
+    font-size: 9px;
   }
 
   .stage > .slide .gameplay-loop-pillar b {

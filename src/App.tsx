@@ -973,25 +973,41 @@ function Slide04({ onInspect }: SlideProps) {
       </header>
       <div className="gameplay-loop-banner" aria-label="Core gameplay loop summary">
         <div className="gameplay-loop-lead">
-          <span>CORE GAMEPLAY LOOP</span>
+          <span>CORE GAMEPLAY LOOP · WWII (1941–1945)</span>
           <p>
-            Plays like classic <strong>Call of Duty</strong>—tight infantry gunplay, armor, and air
-            support—with one twist: you play as a famous Toon, turning{" "}
-            <em>Toon logic &amp; slapstick physics</em> against your enemies.
+            Built on <strong>Call of Duty</strong>-style <strong>run-and-gun</strong> infantry
+            combat—punctuated by occasional <strong>vehicle levels</strong> that reset pacing and
+            reveal the same theater from land, sea, and sky, with <em>Toon physics</em> woven in.
           </p>
         </div>
-        <div className="gameplay-loop-pillars">
-          <div className="gameplay-loop-pillar">
-            <b>01 · CLASSIC COD FEEL</b>
-            <small>Crisp cover shooting, squad tactics &amp; rotating missions.</small>
+        <div className="gameplay-loop-right">
+          <div className="gameplay-loop-pillars">
+            <div className="gameplay-loop-pillar">
+              <b>01 · RUN &amp; GUN CORE</b>
+              <small>Fast cover gunplay on foot with Bugs, Zé, Elmer &amp; squad banter.</small>
+            </div>
+            <div className="gameplay-loop-pillar">
+              <b>02 · VEHICLE SET-PIECES</b>
+              <small>Shermans, Fletcher destroyers &amp; Hellcat/P-47 sorties break fatigue.</small>
+            </div>
+            <div className="gameplay-loop-pillar">
+              <b>03 · ONE THEATER · TOON TWIST</b>
+              <small>Each perspective aids the same front—with slapstick Toon logic.</small>
+            </div>
           </div>
-          <div className="gameplay-loop-pillar">
-            <b>02 · ICONIC TOON LEADS</b>
-            <small>Drafted golden-age icons with signature wit &amp; banter.</small>
-          </div>
-          <div className="gameplay-loop-pillar">
-            <b>03 · WEAPONIZED TOON PHYSICS</b>
-            <small>Anvils, painted tunnels &amp; sight-gags that shatter enemy lines.</small>
+          <div className="gameplay-loop-cadence" aria-label="Mission pacing rhythm">
+            <div className="cadence-labels">
+              <span>INFANTRY RUN &amp; GUN (~70%)</span>
+              <span>VEHICLE SET-PIECES (~30%)</span>
+            </div>
+            <div className="cadence-track" aria-hidden="true">
+              <i className="is-foot" style={{ flex: 3 }} />
+              <i className="is-vehicle" style={{ flex: 1.4 }} />
+              <i className="is-foot" style={{ flex: 2.6 }} />
+              <i className="is-vehicle" style={{ flex: 1.2 }} />
+              <i className="is-foot" style={{ flex: 2.2 }} />
+              <i className="is-vehicle" style={{ flex: 1.1 }} />
+            </div>
           </div>
         </div>
       </div>

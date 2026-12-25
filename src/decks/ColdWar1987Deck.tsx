@@ -989,25 +989,41 @@ function Slide04_1987({ onInspect }: Slide1987Props) {
       </header>
       <div className="gameplay-loop-banner" aria-label="Core gameplay loop summary">
         <div className="gameplay-loop-lead">
-          <span>CORE GAMEPLAY LOOP</span>
+          <span>CORE GAMEPLAY LOOP · COLD WAR (1987–1989)</span>
           <p>
-            Plays like classic <strong>Call of Duty</strong>—fast squad gunplay, armor, and air/sea
-            support—with one twist: you play as a famous Toon, turning{" "}
-            <em>Toon logic &amp; slapstick physics</em> against Cold War enemies.
+            Built on <strong>Call of Duty</strong>-style <strong>run-and-gun</strong> firefights—broken
+            up by occasional <strong>vehicle levels</strong> that vary pacing and show the same
+            1987–89 front from street level, sea, and sky, with <em>Toon physics</em> woven in.
           </p>
         </div>
-        <div className="gameplay-loop-pillars">
-          <div className="gameplay-loop-pillar">
-            <b>01 · CLASSIC COD FEEL</b>
-            <small>Fast firefights, stealth ops &amp; rotating combined-arms roles.</small>
+        <div className="gameplay-loop-right">
+          <div className="gameplay-loop-pillars">
+            <div className="gameplay-loop-pillar">
+              <b>01 · RUN &amp; GUN + COVERT</b>
+              <small>Fast CQB, M113 dismounts, Delta raids, Marines &amp; SEAL VBSS.</small>
+            </div>
+            <div className="gameplay-loop-pillar">
+              <b>02 · VEHICLE SET-PIECES</b>
+              <small>M60A3→M1A1 armor, ASW cruisers, AH-64 Apaches &amp; A-10/F/A-18 runs.</small>
+            </div>
+            <div className="gameplay-loop-pillar">
+              <b>03 · ONE THEATER · TOON TWIST</b>
+              <small>Rotating arms advance the same war—with slapstick Toon logic.</small>
+            </div>
           </div>
-          <div className="gameplay-loop-pillar">
-            <b>02 · ICONIC TOON LEADS</b>
-            <small>Play well-known Toons leading authentic 1987–89 squadrons.</small>
-          </div>
-          <div className="gameplay-loop-pillar">
-            <b>03 · WEAPONIZED TOON PHYSICS</b>
-            <small>Drop anvils, bend sight-gags &amp; outsmart Soviet armor lines.</small>
+          <div className="gameplay-loop-cadence" aria-label="Mission pacing rhythm">
+            <div className="cadence-labels">
+              <span>INFANTRY / COVERT (~70%)</span>
+              <span>VEHICLE SET-PIECES (~30%)</span>
+            </div>
+            <div className="cadence-track" aria-hidden="true">
+              <i className="is-foot" style={{ flex: 2.8 }} />
+              <i className="is-vehicle" style={{ flex: 1.3 }} />
+              <i className="is-foot" style={{ flex: 2.6 }} />
+              <i className="is-vehicle" style={{ flex: 1.4 }} />
+              <i className="is-foot" style={{ flex: 2.2 }} />
+              <i className="is-vehicle" style={{ flex: 1.2 }} />
+            </div>
           </div>
         </div>
       </div>
